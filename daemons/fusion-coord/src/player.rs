@@ -52,13 +52,34 @@ pub struct Opening {
 /// Build a complete, honest player for the simulation: `inputs` are
 /// (txid, vout, pubkey_hex, amount) UTXOs; the outputs spend
 /// (input total − component fees − declared excess) across `n_outputs`
-/// fresh P2WPKH outputs; the rest of the 23-component budget is blanks.
+/// synthetic P2WPKH outputs; the rest of the 23-component budget is
+/// blanks.
 pub fn build_player(
     params: &RoundParams,
     inputs: &[([u8; 32], u32, String, u64)],
     n_outputs: usize,
     declared_excess: i64,
 ) -> PlayerMaterial {
+    assert!(inputs.len() + n_outputs <= params.components_per_player);
+    // The demo's synthetic output scripts (indexed placeholders).
+    let scripts: Vec<String> = (0..n_outputs)
+        .map(|i| format!("0014{}", hex::encode([0x42u8 + i as u8; 20])))
+        .collect();
+    build_player_scripts(params, inputs, &scripts, declared_excess)
+}
+
+/// Build a player with CALLER-SUPPLIED output scripts — the REAL-INPUT
+/// mode: the scripts are fresh keys the live player generates (its own
+/// addresses), so the fused outputs return to the player's wallet.
+/// Amounts are split evenly across `output_scripts` (remainder to the
+/// earlier outputs), dust-checked, with the same fee arithmetic.
+pub fn build_player_scripts(
+    params: &RoundParams,
+    inputs: &[([u8; 32], u32, String, u64)],
+    output_scripts: &[String],
+    declared_excess: i64,
+) -> PlayerMaterial {
+    let n_outputs = output_scripts.len();
     assert!(inputs.len() + n_outputs <= params.components_per_player);
     assert!(inputs.len() >= 1 && n_outputs >= 1);
 
@@ -104,13 +125,13 @@ pub fn build_player(
     // Outputs: even split of the spendable amount (dust-safe).
     let per_output = (spendable / n_outputs as i128) as u64;
     let mut remainder = spendable - per_output as i128 * n_outputs as i128;
-    for i in 0..n_outputs {
+    for script_hex in output_scripts {
         let mut amount = per_output;
         if remainder > 0 {
             amount += 1;
             remainder -= 1;
         }
-        let script_hex = format!("0014{}", hex::encode([0x42u8 + i as u8; 20]));
+        let script_hex = script_hex.clone();
         push(
             ComponentKind::Output,
             amount,

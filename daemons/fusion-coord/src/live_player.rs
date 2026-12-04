@@ -34,17 +34,18 @@
 // code (TypeScript) ports the same obligations into
 // packages/shared/src/fusion/ behind the same golden vectors.
 
+use crate::bip143;
 use crate::crypto::{point_hex_compressed, pubkey_x_only, random_scalar};
 use crate::event::NostrEvent;
 use crate::identity::verify_announcement;
 use crate::nip59;
-use crate::player::{build_player, PlayerMaterial};
+use crate::player::{build_player, build_player_scripts, PlayerMaterial};
 use crate::relay::RelayPool;
-use crate::round::RoundParams;
+use crate::round::{RoundParams, TxSkeleton, TxInput, TxOutput};
 use crate::wire::{
-    component_to_json, registration_to_json, verify_coordinator_event, FUSION_ANNOUNCE_KIND,
-    FUSION_COMPONENT_KIND, FUSION_JOIN_KIND, FUSION_REGISTER_KIND, FUSION_REPLY_KIND,
-    FUSION_ROUND_KIND,
+    component_to_json, registration_to_json, sigs_content, verify_coordinator_event,
+    SigEntry, FUSION_ANNOUNCE_KIND, FUSION_COMPONENT_KIND, FUSION_JOIN_KIND, FUSION_REGISTER_KIND,
+    FUSION_REPLY_KIND, FUSION_ROUND_KIND, FUSION_SIGS_KIND, FUSION_TX_KIND,
 };
 use k256::ProjectivePoint;
 use serde_json::{json, Value};
@@ -64,6 +65,28 @@ pub struct PlayerConfig {
     pub network_id: String,
     pub players: usize,
     pub excess: i64,
+    /// REAL-INPUT mode: one entry per player, each funding its round
+    /// input with a REAL on-chain UTXO under its own key. When set,
+    /// this overrides `players` (one player per entry) and — after the
+    /// published skeleton verifies — each player signs its inputs
+    /// (BIP-143 v0 P2WPKH) and submits the signatures (kind 21016)
+    /// until the coordinator broadcasts and the tx confirms on chain.
+    pub wallet: Option<Vec<RealUtxo>>,
+    /// The esplora-style chain API base (the tx confirmation poll:
+    /// GET {url}/api/tx/{txid}). Default: the signet explorer.
+    pub chain_url: String,
+}
+
+/// One real player's funding UTXO + key (the wallet material for the
+/// BIP-143 tranche).
+#[derive(Clone)]
+pub struct RealUtxo {
+    /// Display-order txid hex.
+    pub txid_hex: String,
+    pub vout: u32,
+    pub amount: u64,
+    /// The 32-byte private-key scalar hex.
+    pub key_hex: String,
 }
 
 struct LivePlayer {
@@ -78,6 +101,24 @@ struct LivePlayer {
     components_sent: bool,
     components_resent: bool,
     components_at: Option<Instant>,
+    /// Real mode: the funding key + UTXO + the fresh output keys the
+    /// fused outputs return to (printed in the receipts — they hold
+    /// real funds).
+    real: Option<RealSpec>,
+    sigs_acked: bool,
+}
+
+/// A real player's on-chain material.
+struct RealSpec {
+    key: [u8; 32],
+    txid: [u8; 32],
+    vout: u32,
+    amount: u64,
+    /// The compressed-pubkey hex declared in the input component.
+    pubkey_hex: String,
+    /// The fresh output keys (private), parallel to `out_scripts`.
+    out_keys: Vec<[u8; 32]>,
+    out_scripts: Vec<String>,
 }
 
 fn unix_now() -> u64 {
@@ -114,6 +155,41 @@ fn build_material(params: &RoundParams, excess: i64) -> PlayerMaterial {
     )
 }
 
+/// One REAL player's material: the funded UTXO as the single input
+/// component (declared under the wallet key's compressed pubkey), and
+/// the outputs as FRESH keys the player generates — the fused outputs
+/// return to the player's own wallet. Returns the spec alongside the
+/// engine material (the receipts print the output keys — they hold
+/// real funds).
+fn build_real_material(params: &RoundParams, entry: &RealUtxo, excess: i64) -> Result<(PlayerMaterial, RealSpec), String> {
+    let key: [u8; 32] = hex::decode(&entry.key_hex)
+        .map_err(|_| "real key is not hex".to_string())?
+        .try_into()
+        .map_err(|_| "real key must be 32 bytes".to_string())?;
+    let txid: [u8; 32] = hex::decode(&entry.txid_hex)
+        .map_err(|_| "real utxo txid is not hex".to_string())?
+        .try_into()
+        .map_err(|_| "real utxo txid must be 32 bytes".to_string())?;
+    let secret = crate::crypto::scalar_from_bytes_strict(&key)
+        .ok_or("real key is not a valid secp256k1 scalar".to_string())?;
+    let pubkey_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * secret));
+    // Two fresh output keys per player — the fused funds come home.
+    let out_keys: Vec<[u8; 32]> = (0..2).map(|_| random32()).collect();
+    let out_scripts: Vec<String> = out_keys
+        .iter()
+        .map(|k| {
+            let secret = crate::crypto::scalar_from_bytes_strict(k).expect("fresh key is a valid scalar");
+            let pub_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * secret));
+            let pub_bytes = hex::decode(&pub_hex).expect("compressed hex");
+            format!("0014{}", hex::encode(bip143::hash160(&pub_bytes)))
+        })
+        .collect();
+    let amount = entry.amount;
+    let material = build_player_scripts(params, &[(txid, entry.vout, pubkey_hex.clone(), amount)], &out_scripts, excess);
+    let spec = RealSpec { key, txid, vout: entry.vout, amount, pubkey_hex, out_keys, out_scripts };
+    Ok((material, spec))
+}
+
 /// Run the live player until one round completes. Prints the receipts.
 pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
     let pin_x: [u8; 32] = hex::decode(&cfg.coordinator_hex)
@@ -125,7 +201,8 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
 
     // The session keys are stable across attempts within this process —
     // only the per-round material is rebuilt per announcement.
-    let keys: Vec<k256::Scalar> = (0..cfg.players).map(|_| random_scalar()).collect();
+    let n_players = cfg.wallet.as_ref().map_or(cfg.players, |w| w.len());
+    let keys: Vec<k256::Scalar> = (0..n_players).map(|_| random_scalar()).collect();
     let player_pubs: Vec<String> = keys.iter().map(|k| hex::encode(pubkey_x_only(k))).collect();
 
     pool.subscribe(
@@ -134,7 +211,7 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
     );
     pool.subscribe(
         "lp-round",
-        &json!({"kinds": [FUSION_ROUND_KIND], "authors": [cfg.coordinator_hex], "limit": 0}),
+        &json!({"kinds": [FUSION_ROUND_KIND, FUSION_TX_KIND], "authors": [cfg.coordinator_hex], "limit": 0}),
     );
     pool.subscribe(
         "lp-intake",
@@ -143,9 +220,12 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
 
     println!(
         "live player — {} player(s) joining coordinator {}…",
-        cfg.players,
+        n_players,
         &cfg.coordinator_hex[..16]
     );
+    if cfg.wallet.is_some() {
+        println!("  REAL-INPUT mode: each player funds its round input on-chain and signs (BIP-143)");
+    }
     for (i, pub_hex) in player_pubs.iter().enumerate() {
         println!("  player {i} session key: {pub_hex}");
     }
@@ -233,27 +313,294 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
         let mut players: Vec<LivePlayer> = keys
             .iter()
             .zip(player_pubs.iter())
-            .map(|(secret, pub_hex)| LivePlayer {
-                secret: secret.clone(),
-                pub_x: hex::decode(pub_hex).unwrap().try_into().unwrap(),
-                material: build_material(&params, cfg.excess),
-                nonce_points: None,
-                registered_sent: false,
-                last_join: None,
-                last_register: None,
-                tokens_ready: false,
-                components_sent: false,
-                components_resent: false,
-                components_at: None,
+            .enumerate()
+            .map(|(i, (secret, pub_hex))| {
+                let (material, real) = match (&cfg.wallet, i) {
+                    (Some(wallet), _) if i < wallet.len() => {
+                        let entry = &wallet[i];
+                        let (m, spec) = build_real_material(&params, entry, cfg.excess)
+                            .unwrap_or_else(|e| panic!("real player {i}: {e}"));
+                        (m, Some(spec))
+                    }
+                    _ => (build_material(&params, cfg.excess), None),
+                };
+                LivePlayer {
+                    secret: secret.clone(),
+                    pub_x: hex::decode(pub_hex).unwrap().try_into().unwrap(),
+                    material,
+                    nonce_points: None,
+                    registered_sent: false,
+                    last_join: None,
+                    last_register: None,
+                    tokens_ready: false,
+                    components_sent: false,
+                    components_resent: false,
+                    components_at: None,
+                    real,
+                    sigs_acked: false,
+                }
             })
             .collect();
 
         match attempt_round(&pool, &mut players, &round_key_hex, &pin_x, &announcement) {
             Ok(round) => {
                 print_round_receipts(&round, &players, &round_key_hex, &pin_x);
+                if cfg.wallet.is_some() {
+                    // Real mode: sign the published skeleton, submit,
+                    // await the broadcast, verify the txid on chain.
+                    signature_phase(&pool, &mut players, &round, &round_key_hex, &pin_x, cfg)?;
+                }
                 return Ok(());
             }
             Err(reason) => println!("attempt ended: {reason} — waiting for the next round"),
+        }
+    }
+}
+
+/// The REAL-mode signature phase: each player finds its UTXOs in the
+/// published skeleton, signs them (BIP-143 v0 P2WPKH over the pinned
+/// consensus tx), submits kind 21016 until acked, and then waits for
+/// the broadcast — EITHER the coordinator's kind-21017 receipt (verified
+/// against the pin, round key, and the locally computed txid) OR the
+/// tx appearing on the chain API (polled directly — relays prune the
+/// ephemeral band, so the chain is the durable signal).
+fn signature_phase(
+    pool: &RelayPool,
+    players: &mut [LivePlayer],
+    round: &NostrEvent,
+    round_key_hex: &str,
+    pin_x: &[u8; 32],
+    cfg: &PlayerConfig,
+) -> Result<(), String> {
+    let content: Value = serde_json::from_str(&round.content).map_err(|e| e.to_string())?;
+    let session_hash_hex = content["sessionHash"].as_str().ok_or("round event has no session hash")?.to_string();
+    let skeleton = skeleton_from_round(&content)?;
+    let mut tx = bip143::skeleton_to_tx(&skeleton);
+    let expected_txid = tx.txid_hex();
+    let fee = tx.fee_sats();
+    println!("REAL MODE — signature phase");
+    println!("  expected broadcast txid (computed from the skeleton): {expected_txid}");
+    println!("  tx fee: {fee} sats");
+
+    // Sign + build the per-player submission entries.
+    let mut entries_by_player: Vec<Vec<SigEntry>> = Vec::with_capacity(players.len());
+    for (i, p) in players.iter().enumerate() {
+        let Some(real) = &p.real else {
+            return Err(format!("player {i} has no real funding spec"));
+        };
+        let mut entries = Vec::new();
+        // Collect our input indices first (immutable borrow), then sign.
+        let ours: Vec<(usize, u64, Vec<u8>)> = tx
+            .inputs
+            .iter()
+            .enumerate()
+            .filter(|(_, input)| input.txid == real.txid && input.vout == real.vout)
+            .map(|(idx, input)| (idx, input.amount, input.pubkey.clone()))
+            .collect();
+        for (idx, amount, pubkey) in ours {
+            if amount != real.amount {
+                return Err(format!("player {i}: skeleton input amount {amount} ≠ wallet amount {}", real.amount));
+            }
+            if hex::encode(&pubkey) != real.pubkey_hex {
+                return Err(format!("player {i}: skeleton input pubkey ≠ our declared pubkey"));
+            }
+            let sig = tx
+                .sign_input(idx, &real.key)
+                .map_err(|e| format!("player {i} signing input {idx}: {e}"))?;
+            let ok = tx.verify_sig_at(idx, &sig);
+            println!(
+                "  player {i} signed skeleton input {idx} ({amount} sats) — local verify: {}",
+                ok
+            );
+            if !ok {
+                return Err(format!("player {i}: local signature verification failed"));
+            }
+            entries.push(SigEntry { index: idx, sig, pubkey });
+        }
+        if entries.is_empty() {
+            return Err(format!("player {i}: our UTXO is not in the published skeleton"));
+        }
+        entries_by_player.push(entries);
+    }
+
+    // Submit (and resubmit on retry) until every player is acked.
+    let coordinator_x: [u8; 32] = pin_x.clone();
+    let mut last_submit = vec![None::<Instant>; players.len()];
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let sig_deadline = Instant::now() + Duration::from_secs(600);
+    let mut last_chain_poll = Instant::now() - Duration::from_secs(10);
+    loop {
+        for (i, p) in players.iter_mut().enumerate() {
+            if !p.sigs_acked && last_submit[i].map(|t| t.elapsed() >= RETRY).unwrap_or(true) {
+                let content_str = sigs_content(&session_hash_hex, &entries_by_player[i]).to_string();
+                send_gift_with_kind(pool, p, FUSION_SIGS_KIND, &content_str, &coordinator_x);
+                last_submit[i] = Some(Instant::now());
+            }
+        }
+        if let Some((_, frame)) = pool.recv_timeout(Duration::from_millis(300)) {
+            if let Some(arr) = frame.as_array() {
+                if arr.first().and_then(Value::as_str) == Some("EVENT") {
+                    if let Some(ev) = arr.get(2) {
+                        let id = ev.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                        if !id.is_empty() && seen.insert(id) {
+                            match ev.get("kind").and_then(Value::as_u64).unwrap_or_default() {
+                                k if k == FUSION_TX_KIND => {
+                                    let Ok(receipt) = serde_json::from_value::<NostrEvent>(ev.clone()) else { continue };
+                                    let Ok(rc) = serde_json::from_str::<Value>(&receipt.content) else { continue };
+                                    if rc["roundKey"].as_str() == Some(round_key_hex)
+                                        && rc["txid"].as_str() == Some(expected_txid.as_str())
+                                        && verify_coordinator_event(&receipt, pin_x)
+                                    {
+                                        println!("  BROADCAST RECEIPT received (kind 21017, event id {})", receipt.id);
+                                        print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                                        return Ok(());
+                                    }
+                                }
+                                k if k == nip59::GIFT_WRAP_KIND => {
+                                    if let Ok(gift) = serde_json::from_value::<NostrEvent>(ev.clone()) {
+                                        handle_sig_gift(&gift, players, round_key_hex);
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // The durable signal: the chain itself (relays prune the
+        // ephemeral band).
+        if last_chain_poll.elapsed() >= Duration::from_secs(10) {
+            if bip143::chain_has_tx(&cfg.chain_url, &expected_txid) {
+                println!("  TX SEEN ON CHAIN (chain API poll)");
+                print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                return Ok(());
+            }
+            last_chain_poll = Instant::now();
+        }
+        if Instant::now() > sig_deadline {
+            // One final chain check — the broadcast may have landed even
+            // if the receipt went unseen.
+            if bip143::chain_has_tx(&cfg.chain_url, &expected_txid) {
+                println!("  TX SEEN ON CHAIN (final poll)");
+                print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                return Ok(());
+            }
+            return Err("signature phase timed out".to_string());
+        }
+    }
+}
+
+/// Parse the published skeleton (the round event's `tx` object) into
+/// the engine's TxSkeleton shape.
+fn skeleton_from_round(content: &Value) -> Result<TxSkeleton, String> {
+    let tx_v = &content["tx"];
+    let inputs = tx_v["inputs"]
+        .as_array()
+        .ok_or("round event has no tx.inputs")?
+        .iter()
+        .map(|i| {
+            Ok(TxInput {
+                txid: hex::decode(i["txid"].as_str().ok_or("bad input txid")?)
+                    .map_err(|_| "input txid not hex".to_string())?
+                    .try_into()
+                    .map_err(|_| "input txid must be 32 bytes".to_string())?,
+                vout: i["vout"].as_u64().ok_or("bad input vout")? as u32,
+                pubkey_compressed_hex: i["pubkey"].as_str().ok_or("bad input pubkey")?.to_string(),
+                amount: i["amount"].as_u64().ok_or("bad input amount")?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let outputs = tx_v["outputs"]
+        .as_array()
+        .ok_or("round event has no tx.outputs")?
+        .iter()
+        .map(|o| {
+            Ok(TxOutput {
+                script_hex: o["script"].as_str().ok_or("bad output script")?.to_string(),
+                amount: o["amount"].as_u64().ok_or("bad output amount")?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(TxSkeleton { inputs, outputs })
+}
+
+/// A gift wrap carrying an explicit kind (the SIGS submission — 21016).
+fn send_gift_with_kind(
+    pool: &RelayPool,
+    p: &LivePlayer,
+    kind: u64,
+    content: &str,
+    coordinator_x: &[u8; 32],
+) {
+    let rumor = nip59::create_rumor(&p.pub_x, unix_now(), kind, json!([]), content);
+    if let Ok(gift) = nip59::wrap_rumor(&rumor, &p.secret, &p.pub_x, coordinator_x, unix_now()) {
+        pool.publish(&gift.to_json());
+    }
+}
+
+/// Route a signature-phase gift wrap (the coordinator's 21014 ack or
+/// error) to its player.
+fn handle_sig_gift(gift: &NostrEvent, players: &mut [LivePlayer], round_key_hex: &str) {
+    let Some(recipient) = gift
+        .tags
+        .as_array()
+        .and_then(|t| t.first().cloned())
+        .and_then(|t| t.get(1).cloned())
+        .and_then(|v| v.as_str().map(|s| s.to_string()))
+    else {
+        return;
+    };
+    let Some(player) = players.iter().position(|p| hex::encode(p.pub_x) == recipient) else {
+        return;
+    };
+    let player = &mut players[player];
+    let Some(round_key_x) = hex::decode(round_key_hex)
+        .ok()
+        .and_then(|b| b.split_first().map(|(_, xs)| xs.to_vec()))
+        .and_then(|xs: Vec<u8>| xs.try_into().ok())
+    else {
+        return;
+    };
+    if let Ok(unwrapped) = nip59::unwrap_gift_full(gift, &player.secret, Some(&round_key_x), unix_now()) {
+        if let Ok(reply) = serde_json::from_str::<Value>(
+            unwrapped.rumor.get("content").and_then(Value::as_str).unwrap_or(""),
+        ) {
+            if let Some(ack) = reply.get("sigAck") {
+                let covered = ack["covered"].as_u64().unwrap_or(0);
+                let total = ack["total"].as_u64().unwrap_or(0);
+                println!(
+                    "  player {}… signature ack: {covered}/{total} skeleton inputs covered",
+                    &hex::encode(player.pub_x)[..8]
+                );
+                player.sigs_acked = true;
+            } else if let Some(reason) = reply.get("error").and_then(Value::as_str) {
+                println!(
+                    "  coordinator rejected player {}… signatures: {}",
+                    &hex::encode(player.pub_x)[..8],
+                    reason
+                );
+            }
+        }
+    }
+}
+
+/// The real-mode completion receipts — the txid, the explorer link,
+/// and the fresh output keys (they hold the player's fused funds).
+fn print_real_receipts(txid: &str, fee: &i128, players: &[LivePlayer], network: &str) {
+    println!("FUSION TX BROADCAST — the round is complete");
+    println!("  txid     : {txid}");
+    println!("  fee      : {fee} sats");
+    match network {
+        "signet" => println!("  explorer : https://explorer.signet.drivechain.info/tx/{txid}"),
+        other => println!("  explorer : (no link template for network {other})"),
+    }
+    for (i, p) in players.iter().enumerate() {
+        if let Some(real) = &p.real {
+            println!("  player {i} output keys (hold the fused funds — archive them):");
+            for (j, k) in real.out_keys.iter().enumerate() {
+                println!("    output {j} key: {} → script {}", hex::encode(k), real.out_scripts[j]);
+            }
         }
     }
 }

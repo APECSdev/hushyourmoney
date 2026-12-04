@@ -326,3 +326,108 @@ fn stale_nonce_points_are_rejected() {
         other => panic!("expected Register, got {other:?}"),
     }
 }
+
+/// The BIP-143 tranche, end to end in-process: an engine round with
+/// REAL test keys as the input pubkeys → skeleton → each player signs
+/// its input (BIP-143 v0 P2WPKH) → the coordinator-side verification
+/// accepts every signature and rejects tampered/misplaced ones → the
+/// txid is unchanged by signing (witnesses never enter it) → the fee
+/// matches the engine's arithmetic → the 21016 codec round-trips the
+/// exact signature entries.
+#[test]
+fn full_round_signs_and_assembles_bip143() {
+    use fusion_coord::bip143;
+    use fusion_coord::wire::{decode_player_packet, sigs_content, PlayerPacket, SigEntry, FUSION_SIGS_KIND};
+
+    let identity = CoordinatorIdentity::generate();
+    let params = RoundParams::tier_default(100_000_000);
+    let mut coord = RoundCoordinator::new(params.clone(), identity.clone());
+
+    // Three players, each with ONE input funded under a REAL test key.
+    let keys: Vec<[u8; 32]> = (0..3).map(|i| [0x51 + i as u8; 32]).collect();
+    let txids: Vec<[u8; 32]> = (0..3).map(|i| [0x11 * (i + 1); 32]).collect();
+    let mut players = Vec::new();
+    for (i, key) in keys.iter().enumerate() {
+        let secret = fusion_coord::crypto::scalar_from_bytes_strict(key).expect("valid key");
+        let pubkey_hex = fusion_coord::crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
+        players.push(build_player(&params, &[(txids[i], 0, pubkey_hex, 150_000_000)], 2, 45));
+    }
+    for p in players.iter_mut() {
+        let nonce_points = coord.issue_nonces(params.components_per_player);
+        p.make_requests(&nonce_points, &coord.round_keypair.public_hex);
+    }
+    for p in players.iter_mut() {
+        let responses = coord.register(&p.registration).expect("registered");
+        p.unblind_tokens(&responses);
+    }
+    for p in &players {
+        for c in &p.components {
+            coord.accept_component(c).expect("component accepted");
+        }
+    }
+    coord.finalize_components().expect("assembly");
+    let skeleton = coord.tx_skeleton().expect("skeleton");
+    let session_hash = hex::encode(coord.session_hash.expect("session hash"));
+    assert_eq!(skeleton.inputs.len(), 3);
+
+    // The consensus tx under the pinned constants; the txid is known
+    // BEFORE any signature exists.
+    let mut tx = bip143::skeleton_to_tx(&skeleton);
+    let txid_before = tx.txid_hex();
+
+    // Fee arithmetic: 3 P2WPKH inputs + 6 P2WPKH outputs at feerate 2
+    // + 3 declared excesses of 45 = the engine's exact accounting.
+    assert_eq!(tx.fee_sats(), 3 * 136 + 6 * 62 + 3 * 45);
+
+    // Each player signs ITS input; every signature verifies.
+    let mut entries: Vec<SigEntry> = Vec::new();
+    for (i, p_key) in keys.iter().enumerate() {
+        let idx = tx.inputs.iter().position(|input| input.txid == txids[i]).expect("our input");
+        let sig = tx.sign_input(idx, p_key).expect("sign");
+        assert!(tx.verify_sig_at(idx, &sig), "own signature verifies");
+        entries.push(SigEntry { index: idx, sig, pubkey: tx.inputs[idx].pubkey.clone() });
+    }
+
+    // The txid never moved — witnesses do not enter it (the property
+    // the players use to predict the broadcast txid).
+    assert_eq!(tx.txid_hex(), txid_before);
+
+    // Negative checks: a tampered signature and a signature verified at
+    // the WRONG input index both fail.
+    let mut tampered = entries[0].sig.clone();
+    tampered[9] ^= 0x01;
+    assert!(!tx.verify_sig_at(entries[0].index, &tampered));
+    let wrong_index = (entries[0].index + 1) % tx.inputs.len();
+    assert!(!tx.verify_sig_at(wrong_index, &entries[0].sig));
+
+    // The 21016 codec round-trips the exact entries.
+    let sender_x: [u8; 32] = [0x77; 32];
+    let content = sigs_content(&session_hash, &entries).to_string();
+    let rumor = json!({
+        "pubkey": hex::encode(sender_x),
+        "kind": FUSION_SIGS_KIND,
+        "content": content,
+    });
+    match decode_player_packet(&rumor, &sender_x).expect("sigs packet decodes") {
+        PlayerPacket::Sigs { entries: decoded, .. } => {
+            assert_eq!(decoded.len(), entries.len());
+            for (d, e) in decoded.iter().zip(entries.iter()) {
+                assert_eq!(d.index, e.index);
+                assert_eq!(d.sig, e.sig);
+                assert_eq!(d.pubkey, e.pubkey);
+            }
+        }
+        _ => panic!("expected a Sigs packet"),
+    }
+
+    // Fully assembled: every input carries a signature that the
+    // coordinator-side verification accepts, and the raw hex is sane.
+    for input in tx.inputs.iter() {
+        assert!(input.sig.is_some(), "every input is signature-covered");
+    }
+    for idx in 0..tx.inputs.len() {
+        assert!(tx.verify_sig_at(idx, tx.inputs[idx].sig.as_ref().unwrap()));
+    }
+    let raw = tx.hex();
+    assert!(raw.len() / 2 > 500, "signed tx hex is substantial: {} B", raw.len() / 2);
+}

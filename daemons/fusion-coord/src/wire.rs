@@ -29,8 +29,19 @@
 //                        key.
 //   21015 ROUND           signed by the pinned identity: the shuffled
 //                         component list, the session hash, and the tx
-//                         skeleton (the players' input-signing surface,
-//                         next tranche).
+//                         skeleton (the players' input-signing surface).
+//   21016 SIGS            player→coordinator rumor: the player's BIP-143
+//                         input signatures over the published skeleton
+//                         (each names its skeleton input index; the
+//                         signature must verify against that input's
+//                         declared pubkey + amount).
+//   21017 TX              signed by the pinned identity: the broadcast
+//                         receipt — the session hash, the txid, and
+//                         the fee of the fully-signed, broadcast
+//                         transaction. Players verify the txid against
+//                         the one they computed from the skeleton
+//                         (the consensus txid excludes witnesses, so
+//                         it is known BEFORE any signature exists).
 //
 // JSON field names are camelCase, matching the announcement content
 // the wallets already parse. Registration/component codecs round-trip
@@ -51,6 +62,8 @@ pub const FUSION_REGISTER_KIND: u64 = 21012;
 pub const FUSION_COMPONENT_KIND: u64 = 21013;
 pub const FUSION_REPLY_KIND: u64 = 21014;
 pub const FUSION_ROUND_KIND: u64 = 21015;
+pub const FUSION_SIGS_KIND: u64 = 21016;
+pub const FUSION_TX_KIND: u64 = 21017;
 
 // ---- registration codec -------------------------------------------------
 
@@ -182,6 +195,18 @@ pub enum PlayerPacket {
     Register { sender_x: [u8; 32], registration: Registration },
     /// One covert component.
     Component { sender_x: [u8; 32], component: CovertComponent },
+    /// The player's BIP-143 input signatures (kind 21016).
+    Sigs { sender_x: [u8; 32], entries: Vec<SigEntry> },
+}
+
+/// One input signature: the skeleton input index + the DER signature
+/// (hashtype byte included) + the compressed pubkey (which must equal
+/// the input component's declared pubkey).
+#[derive(Clone, Debug)]
+pub struct SigEntry {
+    pub index: usize,
+    pub sig: Vec<u8>,
+    pub pubkey: Vec<u8>,
 }
 
 /// Decode a rumor into a player packet. The rumor's pubkey must equal
@@ -223,8 +248,45 @@ pub fn decode_player_packet(rumor: &Value, seal_pub_x: &[u8; 32]) -> Result<Play
                 .ok_or("wire: malformed component")?;
             Ok(PlayerPacket::Component { sender_x: stated_x, component })
         }
+        FUSION_SIGS_KIND => {
+            let sigs_v: Value = if content.trim().is_empty() {
+                return Err("wire: empty signature packet");
+            } else {
+                serde_json::from_str(content).map_err(|_| "wire: signature packet is not JSON")?
+            };
+            let arr = sigs_v
+                .get("sigs")
+                .and_then(Value::as_array)
+                .ok_or("wire: signature packet has no sigs array")?;
+            let mut entries = Vec::with_capacity(arr.len());
+            for e in arr {
+                let index = e.get("index").and_then(Value::as_u64).ok_or("wire: sig entry has no index")? as usize;
+                let sig = hex::decode(e.get("sig").and_then(Value::as_str).ok_or("wire: sig entry has no sig")?)
+                    .map_err(|_| "wire: sig entry is not hex")?;
+                let pubkey = hex::decode(e.get("pubkey").and_then(Value::as_str).ok_or("wire: sig entry has no pubkey")?)
+                    .map_err(|_| "wire: sig entry pubkey is not hex")?;
+                entries.push(SigEntry { index, sig, pubkey });
+            }
+            if entries.is_empty() {
+                return Err("wire: signature packet is empty");
+            }
+            Ok(PlayerPacket::Sigs { sender_x: stated_x, entries })
+        }
         _ => Err("wire: unknown fusion rumor kind"),
     }
+}
+
+/// The player's SIGS rumor content (kind 21016) — one entry per input
+/// the player owns in the published skeleton.
+pub fn sigs_content(session_hash_hex: &str, entries: &[SigEntry]) -> Value {
+    json!({
+        "sessionHash": session_hash_hex,
+        "sigs": entries.iter().map(|e| json!({
+            "index": e.index,
+            "sig": hex::encode(&e.sig),
+            "pubkey": hex::encode(&e.pubkey),
+        })).collect::<Vec<_>>(),
+    })
 }
 
 /// Unwrap + decode a player's gift wrap against the coordinator's
@@ -254,6 +316,12 @@ pub fn reply_token_responses(responses: &[String]) -> Value {
 
 pub fn reply_error(reason: &str) -> Value {
     json!({ "error": reason })
+}
+
+/// The signature-phase ack (a 21014 reply): how many skeleton inputs
+/// are signature-covered now, of how many total.
+pub fn reply_sig_ack(covered: usize, total: usize) -> Value {
+    json!({ "sigAck": { "covered": covered, "total": total } })
 }
 
 /// Seal + gift-wrap a reply to a player under the coordinator's round
@@ -313,6 +381,48 @@ pub fn round_event(
         &identity.public_hex,
         created_at,
         kind,
+        &tags,
+        &content,
+        &identity.secret,
+    )
+}
+
+/// The BROADCAST event (kind 21017) — the signed on-chain receipt:
+/// the session hash, the broadcast txid, and the fee of the completed
+/// fusion transaction.
+pub fn tx_event(
+    identity: &crate::identity::CoordinatorIdentity,
+    round_key_hex: &str,
+    network_id: &str,
+    tier_sats: u64,
+    session_hash_hex: &str,
+    txid_hex: &str,
+    fee_sats: i128,
+    n_inputs: usize,
+    n_outputs: usize,
+    created_at: u64,
+) -> NostrEvent {
+    let content = json!({
+        "v": 1,
+        "roundKey": round_key_hex,
+        "sessionHash": session_hash_hex,
+        "txid": txid_hex,
+        "feeSats": fee_sats,
+        "inputs": n_inputs,
+        "outputs": n_outputs,
+        "status": "broadcast",
+    })
+    .to_string();
+    let tags = json!([
+        ["fusion", "v1"],
+        ["tier", tier_sats.to_string()],
+        ["network", network_id],
+        ["round", round_key_hex],
+    ]);
+    crate::event::sign_event(
+        &identity.public_hex,
+        created_at,
+        FUSION_TX_KIND,
         &tags,
         &content,
         &identity.secret,

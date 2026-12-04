@@ -46,6 +46,7 @@
 
 use fusion_coord::crypto;
 use fusion_coord::identity::CoordinatorIdentity;
+use fusion_coord::live_player::RealUtxo;
 use fusion_coord::player::{build_player, describe_component};
 use fusion_coord::round::{RoundCoordinator, RoundParams};
 use fusion_coord::serve::{ServeConfig};
@@ -64,9 +65,112 @@ fn main() {
         "demo" => demo(),
         "serve" => serve(),
         "player" => player(),
+        "spend" => spend(),
         other => {
-            eprintln!("unknown mode: {other} (keygen | demo | serve | player)");
+            eprintln!("unknown mode: {other} (keygen | demo | serve | player | spend)");
             std::process::exit(2);
+        }
+    }
+}
+
+/// SPEND MODE — a minimal one-input P2WPKH spender, the on-chain
+/// exercise of the BIP-143 layer: build, sign, and (unless --dry)
+/// broadcast a real transaction. This is the split tool for the fusion
+/// rounds (one funded UTXO → N player UTXOs) and doubles as the
+/// on-chain proof of the signer before a live round: if a split
+/// confirms, the same code path signs the fusion tx correctly.
+///
+///   fusion-coord spend --key <hex> --utxo txid:vout:amount \
+///                     --fee <sats> --out <scripthex>:<amount [--out …] \
+///                     [--url <esplora base>] [--dry]
+fn spend() {
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let mut key_hex = String::new();
+    let mut utxo = String::new();
+    let mut fee: u64 = 0;
+    let mut outs: Vec<(String, u64)> = Vec::new();
+    let mut url = "https://explorer.signet.drivechain.info".to_string();
+    let mut dry = false;
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        let value = |i: &mut usize| -> Option<String> {
+            *i += 1;
+            args.get(*i).cloned()
+        };
+        match arg.as_str() {
+            "--key" => key_hex = value(&mut i).expect("--key needs a 32-byte hex"),
+            "--utxo" => utxo = value(&mut i).expect("--utxo needs txid:vout:amount"),
+            "--fee" => fee = value(&mut i).expect("--fee needs sats").parse().expect("--fee must be a number"),
+            "--out" => {
+                let o = value(&mut i).expect("--out needs scripthex:amount");
+                let (script, amount) = o.rsplit_once(':').expect("--out needs scripthex:amount");
+                outs.push((script.to_string(), amount.parse().expect("--out amount must be a number")));
+            }
+            "--url" => url = value(&mut i).expect("--url needs a base URL"),
+            "--dry" => dry = true,
+            other => {
+                eprintln!("unknown spend flag: {other}");
+                std::process::exit(2);
+            }
+        }
+        i += 1;
+    }
+    if key_hex.is_empty() || utxo.is_empty() || outs.is_empty() {
+        eprintln!("spend: --key, --utxo, and at least one --out are required");
+        std::process::exit(2);
+    }
+    let key: [u8; 32] = hex::decode(key_hex.trim_start_matches("0x"))
+        .expect("key is hex")
+        .try_into()
+        .expect("key must be 32 bytes");
+    let parts: Vec<&str> = utxo.split(':').collect();
+    if parts.len() != 3 {
+        eprintln!("spend: --utxo must be txid:vout:amount");
+        std::process::exit(2);
+    }
+    let secret = crypto::scalar_from_bytes_strict(&key).expect("key is a valid secp256k1 scalar");
+    let pubkey_hex = crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
+    let amount: u64 = parts[2].parse().expect("utxo amount must be a number");
+    let outs_sum: u64 = outs.iter().map(|(_, a)| *a).sum();
+    if outs_sum + fee != amount {
+        eprintln!("spend: inputs {amount} ≠ outputs {outs_sum} + fee {fee} (off by {})", amount as i128 - outs_sum as i128 - fee as i128);
+        std::process::exit(2);
+    }
+    let mut tx = fusion_coord::bip143::ConsensusTx {
+        version: fusion_coord::bip143::TX_VERSION,
+        locktime: 0,
+        inputs: vec![fusion_coord::bip143::CtxInput {
+            txid: hex::decode(parts[0]).expect("txid is hex").try_into().expect("txid must be 32 bytes"),
+            vout: parts[1].parse().expect("vout must be a number"),
+            amount,
+            pubkey: hex::decode(&pubkey_hex).expect("pubkey hex"),
+            sequence: fusion_coord::bip143::SEQUENCE_RBF,
+            sig: None,
+        }],
+        outputs: outs
+            .into_iter()
+            .map(|(script_hex, amount)| fusion_coord::bip143::CtxOutput {
+                script: hex::decode(&script_hex).expect("output script is hex"),
+                amount,
+            })
+            .collect(),
+    };
+    let sig = tx.sign_input(0, &key).expect("signing");
+    assert!(tx.verify_sig_at(0, &sig), "self-verification");
+    let raw = tx.hex();
+    println!("spend tx built and signed:");
+    println!("  txid : {}", tx.txid_hex());
+    println!("  fee  : {} sats · {} B", tx.fee_sats(), raw.len() / 2);
+    if dry {
+        println!("  raw  : {raw}");
+        return;
+    }
+    match fusion_coord::bip143::broadcast(&raw, &url) {
+        Ok(resp) => println!("  chain: {resp}"),
+        Err(e) => {
+            eprintln!("spend: broadcast failed: {e}");
+            std::process::exit(1);
         }
     }
 }
@@ -141,7 +245,13 @@ fn player() {
         network_id: "signet".to_string(),
         players: 3,
         excess: 45,
+        wallet: None,
+        chain_url: "https://explorer.signet.drivechain.info".to_string(),
     };
+    // REAL-INPUT mode: repeatable --real-utxo/--real-key pairs (one
+    // player per pair, funding its round input on-chain).
+    let mut real_utxos: Vec<String> = Vec::new();
+    let mut real_keys: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
@@ -174,12 +284,36 @@ fn player() {
                     .parse()
                     .expect("--excess must be a number")
             }
+            "--real-utxo" => real_utxos.push(value(&mut i).expect("--real-utxo needs txid:vout:amount")),
+            "--real-key" => real_keys.push(value(&mut i).expect("--real-key needs a 32-byte key hex")),
+            "--chain-url" => cfg.chain_url = value(&mut i).expect("--chain-url needs a base URL"),
             other => {
                 eprintln!("unknown player flag: {other}");
                 std::process::exit(2);
             }
         }
         i += 1;
+    }
+    if !real_utxos.is_empty() {
+        if real_utxos.len() != real_keys.len() {
+            eprintln!("player: --real-utxo and --real-key must pair one-to-one (got {} / {})", real_utxos.len(), real_keys.len());
+            std::process::exit(2);
+        }
+        let mut wallet = Vec::with_capacity(real_utxos.len());
+        for (utxo, key) in real_utxos.iter().zip(real_keys.iter()) {
+            let parts: Vec<&str> = utxo.split(':').collect();
+            if parts.len() != 3 {
+                eprintln!("player: --real-utxo must be txid:vout:amount (got {utxo})");
+                std::process::exit(2);
+            }
+            wallet.push(RealUtxo {
+                txid_hex: parts[0].to_string(),
+                vout: parts[1].parse().expect("vout must be a number"),
+                amount: parts[2].parse().expect("amount must be a number"),
+                key_hex: key.trim_start_matches("0x").to_string(),
+            });
+        }
+        cfg.wallet = Some(wallet);
     }
     if cfg.coordinator_hex.is_empty() {
         eprintln!("player: --coordinator <pinned-key-hex> is required");

@@ -23,6 +23,7 @@
 // No crypto rule may change on either side without regenerating the
 // vectors and landing BOTH suites in the same change.
 
+pub mod bip143;
 pub mod crypto;
 pub mod event;
 pub mod identity;

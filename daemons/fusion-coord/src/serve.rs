@@ -20,8 +20,16 @@
 //                 shuffled list, session hash, tx skeleton).
 //   4. PUBLISH    the signed ROUND event (kind 21015) carrying the
 //                 list + session hash + skeleton — the players'
-//                 input-signing surface (signature verification of the
-//                 assembled transaction is the next tranche).
+//                 input-signing surface.
+//   5. SIGNATURES  players submit BIP-143 input signatures (kind 21016,
+//                 gift-wrapped); the coordinator VERIFIES each against
+//                 the published skeleton under the pinned consensus
+//                 constants, acks progress, and — once every skeleton
+//                 input is signature-covered — assembles the witnesses,
+//                 broadcasts the fully-signed transaction on the
+//                 chain API, and publishes the signed broadcast event
+//                 (kind 21017: txid + fee). Aborts roll the round over
+//                 (nothing broadcasts on an abort).
 //
 // Deadlines: the registration phase ends at the register deadline (or
 // the pool cap); below the minimum player count the round aborts and a
@@ -82,6 +90,14 @@ pub struct ServeConfig {
     pub register_deadline: Duration,
     pub component_deadline: Duration,
     pub announce_interval: Duration,
+    /// How long the signature phase waits for every skeleton input to
+    /// be covered before the round aborts (nothing broadcasts).
+    pub signature_deadline: Duration,
+    /// The esplora-style chain API base for the broadcast (POST
+    /// {url}/api/tx). Derived from the network when None: signet →
+    /// the drivechain.info explorer API; other networks must set it
+    /// explicitly.
+    pub broadcast_url: Option<String>,
 }
 
 impl Default for ServeConfig {
@@ -98,6 +114,24 @@ impl Default for ServeConfig {
             register_deadline: Duration::from_secs(600),
             component_deadline: Duration::from_secs(600),
             announce_interval: Duration::from_secs(120),
+            signature_deadline: Duration::from_secs(600),
+            broadcast_url: None,
+        }
+    }
+}
+
+impl ServeConfig {
+    /// The broadcast URL for the configured network (signet default:
+    /// the drivechain.info explorer API).
+    pub fn effective_broadcast_url(&self) -> Result<String, String> {
+        if let Some(url) = &self.broadcast_url {
+            return Ok(url.clone());
+        }
+        match self.network_id.as_str() {
+            "signet" => Ok("https://explorer.signet.drivechain.info".to_string()),
+            other => Err(format!(
+                "no default broadcast URL for network {other:?} — pass --broadcast-url"
+            )),
         }
     }
 }
@@ -120,6 +154,9 @@ struct PlayerWire {
     /// The REGISTER reply content (token responses) — re-sent on
     /// retries after success.
     token_reply: Option<Value>,
+    /// Set once this player's signature packet verified (re-sends get
+    /// re-acked, no state change).
+    sigs_acked: bool,
 }
 
 enum RoundOutcome {
@@ -245,6 +282,7 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
             PlayerPacket::Join { sender_x } => *sender_x,
             PlayerPacket::Register { sender_x, .. } => *sender_x,
             PlayerPacket::Component { sender_x, .. } => *sender_x,
+            PlayerPacket::Sigs { sender_x, .. } => *sender_x,
         });
         match packet {
             PlayerPacket::Join { .. } => {
@@ -255,6 +293,7 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
                         components: 0,
                         nonce_reply: Value::Null,
                         token_reply: None,
+                        sigs_acked: false,
                     });
                     if !entry.joined {
                         let points = coord.issue_nonces(coord.params.components_per_player);
@@ -315,6 +354,11 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
                     }
                 }
             }
+            PlayerPacket::Sigs { .. } => {
+                // Nothing to sign yet — the round is still assembling;
+                // signature packets are only meaningful after the
+                // published skeleton (the sig phase below).
+            }
             PlayerPacket::Component { component, .. } => {
                 let Some(entry) = players.get_mut(&sender_hex) else {
                     continue;
@@ -364,6 +408,116 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
         skeleton.outputs.len(),
         hex::encode(&session_hash[..8])
     );
+
+    // 5. SIGNATURES — verify each BIP-143 input signature against the
+    //    published skeleton (the pinned consensus constants); every
+    //    skeleton input must be covered before anything broadcasts.
+    let mut tx = crate::bip143::skeleton_to_tx(&skeleton);
+    let n_inputs = tx.inputs.len();
+    let mut covered = vec![false; n_inputs];
+    let mut covered_count = 0usize;
+    let sig_start = Instant::now();
+    let session_hash_hex = hex::encode(session_hash);
+    while covered_count < n_inputs {
+        if sig_start.elapsed() >= cfg.signature_deadline {
+            return RoundOutcome::Aborted(format!(
+                "signature deadline: {covered_count}/{n_inputs} inputs signed — nothing broadcast"
+            ));
+        }
+        let Some((_relay, frame)) = pool.recv_timeout(Duration::from_millis(500)) else {
+            continue;
+        };
+        let Some(frame_arr) = frame.as_array() else { continue };
+        if frame_arr.first().and_then(Value::as_str) != Some("EVENT") {
+            continue;
+        }
+        let Some(event_v) = frame_arr.get(2) else { continue };
+        if event_v.get("kind").and_then(Value::as_u64) != Some(nip59::GIFT_WRAP_KIND) {
+            continue;
+        }
+        let event_id = event_v.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+        if !event_id.is_empty() && !seen_events.insert(event_id) {
+            continue;
+        }
+        let Ok(gift) = serde_json::from_value::<NostrEvent>(event_v.clone()) else {
+            continue;
+        };
+        let now = unix_now();
+        let Ok(packet) = wire::intake_gift(&gift, &identity.secret, now) else {
+            continue;
+        };
+        let PlayerPacket::Sigs { sender_x, entries } = packet else {
+            continue; // late joins/components — the round is assembling
+        };
+        let sender_hex = hex::encode(sender_x);
+        let mut all_ok = true;
+        for e in entries {
+            let ok = e.index < n_inputs
+                && e.pubkey == tx.inputs[e.index].pubkey
+                && tx.verify_sig_at(e.index, &e.sig);
+            if ok {
+                if !covered[e.index] {
+                    covered[e.index] = true;
+                    covered_count += 1;
+                }
+                tx.inputs[e.index].sig = Some(e.sig.clone());
+                println!(
+                    "signature verified: input {} by {}… ({covered_count}/{n_inputs} covered)",
+                    e.index,
+                    &sender_hex[..8.min(sender_hex.len())]
+                );
+            } else {
+                all_ok = false;
+                println!("signature REJECTED: input {} by {}…", e.index, &sender_hex[..8.min(sender_hex.len())]);
+            }
+        }
+        let reply = if all_ok {
+            wire::reply_sig_ack(covered_count, n_inputs)
+        } else {
+            wire::reply_error("signature rejected — wrong index, wrong pubkey, or invalid BIP-143 signature")
+        };
+        if let Some(reply) = send_reply(&coord, &reply, &sender_hex) {
+            pool.publish(&reply);
+        }
+    }
+
+    // 6. BROADCAST — assemble the witnesses (all inputs covered),
+    //    broadcast on the chain API, publish the signed receipt.
+    let txid_local = tx.txid_hex();
+    let fee = tx.fee_sats();
+    if fee <= 0 {
+        return RoundOutcome::Aborted(format!("fee arithmetic impossible: {fee} sats"));
+    }
+    let Ok(url) = cfg.effective_broadcast_url() else {
+        return RoundOutcome::Aborted("no broadcast URL for this network".to_string());
+    };
+    let raw = tx.hex();
+    println!("all {n_inputs} inputs signed — broadcasting {} (fee {fee} sats, {} B)…", &txid_local, raw.len() / 2);
+    let resp = match crate::bip143::broadcast(&raw, &url) {
+        Ok(resp) => resp,
+        Err(e) => {
+            println!("BROADCAST FAILED: {e}");
+            return RoundOutcome::Aborted(format!("broadcast failed: {e}"));
+        }
+    };
+    println!("chain API: {resp}");
+    if !resp.contains(&txid_local) {
+        return RoundOutcome::Aborted("broadcast txid mismatch — chain reported a different txid".to_string());
+    }
+    let receipt = wire::tx_event(
+        identity,
+        &coord.round_keypair.public_hex,
+        &cfg.network_id,
+        cfg.tier_sats,
+        &session_hash_hex,
+        &txid_local,
+        fee,
+        n_inputs,
+        tx.outputs.len(),
+        unix_now(),
+    );
+    pool.publish(&receipt.to_json());
+    println!("broadcast complete — tx {txid_local} (event id {}…)", &receipt.id[..16]);
     RoundOutcome::Completed
 }
 
