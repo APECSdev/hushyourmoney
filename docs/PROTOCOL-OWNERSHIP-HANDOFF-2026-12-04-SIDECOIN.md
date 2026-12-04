@@ -1,9 +1,21 @@
 # PROTOCOL OWNERSHIP HANDOFF — 2026-12-04 — eCash Shuffle + eCashFusion R&D moves to the hushyourmoney team
 
+> **STATUS: HELD — not yet relayed to the sidecoin team** (owner order,
+> 2026-12-04 later session: wait until we have fully absorbed the
+> protocols). The §1 destinations are under revision in the meantime:
+> the owner has created the canonical protocol-spec repos
+> `APECSdev/ecash-shuffle` and `APECSdev/ecash-fusion` (EIP format per
+> `APECSdev/ecash-connect`), which will likely supersede the
+> `docs/spec/` destinations below. The crate itself has been relocated
+> `fusion-coord/` → `daemons/fusion-coord/` (CONVENTIONS.md §1 now
+> carries a Rust exception).
+
 **Owner order (2026-12-04):** the research and development of the eCash
 Shuffle and eCashFusion protocols moves to the hushyourmoney team. The
 fusion-coord crate move earlier today (`apps/fusion-coord` →
-`fusion-coord/`, commit `7e45329`) was the first step. This document is
+`fusion-coord/` at the repo root, commit `7e45329`, relocated to
+`daemons/fusion-coord/` the same day by owner order) was the first
+step. This document is
 the second and final one: a **single, one-time transfer** of the
 canonical protocol artifacts, after which **no further involvement from
 the sidecoin team is required for protocol development.** The sidecoin
@@ -21,11 +33,11 @@ The Rust coordinator daemon lives in THIS repository and is green:
 
 | Claim | Evidence (this repo) |
 |---|---|
-| The crate at `fusion-coord/`, 18 files, all tracked, pushed | `git ls-files fusion-coord/`; `git status -sb` clean vs origin |
+| The crate at `daemons/fusion-coord/`, 18 files, all tracked, pushed | `git ls-files daemons/fusion-coord/`; `git status -sb` clean vs origin |
 | 14 tests: parity 6 / round 7 / BIP-340 1 | `grep -c '#\[test\]'` → `parity.rs` 6, `round_tests.rs` 7, `schnorr_vectors.rs` 1 |
 | No `unsafe`; k256 0.13.4; `Cargo.lock` committed | grep over `src/`; `Cargo.lock` tracked |
 | Parity vectors byte-identical to yours | both sha256 `87b3ea2dac7cc43905324cfd805be55cc33f0f88b3261a5d0f2d443b405cec4f` |
-| The Dockerfile (rust:1-alpine → alpine:3.20) | `fusion-coord/Dockerfile` |
+| The Dockerfile (rust:1-alpine → alpine:3.20) | `daemons/fusion-coord/Dockerfile` |
 
 Our full review of `docs/FUSION-COORD-HANDOFF-2026-12-04.md` verified
 every host-checkable receipt; the VM/VPS receipts (cargo runs, the
@@ -47,8 +59,8 @@ owner prefers); after that, canonicality is ours.
 |---|---|---|
 | `apps/web/src/pages/fusion.astro` (the spec page source, Draft v0.1.1) | `docs/spec/fusion.astro` (or `.md` extract) | **Canonical moves here.** sidecoin.app may keep publishing the page; the page cites this repo as the protocol's home. |
 | `docs/ECASHFUSION-INTEGRATION-STUDY.md` | `docs/` | Full copy. |
-| `packages/shared/src/fusion/vectors.json` + `scripts/regen-fusion-vectors.mjs` | `fusion-coord/tests/vectors.json` (already synced byte-identical) + `fusion-coord/tools/regen-fusion-vectors.mjs` | **Canonical vectors + regen tool move here.** Your copy becomes the synced consumer, exactly like the crate's synced copy is today — the rule inverts: you sync FROM us. |
-| `packages/shared/src/fusion/{blind-signature,pedersen,index}.ts` + `packages/shared/src/__tests__/fusion-*.test.ts` (3 files) | `fusion-coord/ts-verifier/` (a full copy) | We hold a copy so **both suites can land in the same change from our side.** Your monorepo copy stays the wallet-consumed implementation, synced from ours on every crypto-rule change. |
+| `packages/shared/src/fusion/vectors.json` + `scripts/regen-fusion-vectors.mjs` | `daemons/fusion-coord/tests/vectors.json` (already synced byte-identical) + `daemons/fusion-coord/tools/regen-fusion-vectors.mjs` | **Canonical vectors + regen tool move here.** Your copy becomes the synced consumer, exactly like the crate's synced copy is today — the rule inverts: you sync FROM us. |
+| `packages/shared/src/fusion/{blind-signature,pedersen,index}.ts` + `packages/shared/src/__tests__/fusion-*.test.ts` (3 files) | `daemons/fusion-coord/ts-verifier/` (a full copy) | We hold a copy so **both suites can land in the same change from our side.** Your monorepo copy stays the wallet-consumed implementation, synced from ours on every crypto-rule change. |
 
 ### B. eCash Shuffle (wire v0.6 — deployed in your two wallets)
 
@@ -112,7 +124,7 @@ owner prefers); after that, canonicality is ours.
    P2WPKH/ECDSA/BIP-143 choices as contradictions (XEC has no SegWit).
    One sentence in the spec will fix it; we will add it to the
    canonical copy.
-3. `random_scalar()` at `fusion-coord/src/crypto.rs:73-77` is
+3. `random_scalar()` at `daemons/fusion-coord/src/crypto.rs:73-77` is
    documented "uniform" but calls `Scalar::generate_biased`; the
    coordinator identity keygen inherits it (`src/identity.rs:39-40`).
    Negligible bias for secp256k1, but we will fix it (rejection

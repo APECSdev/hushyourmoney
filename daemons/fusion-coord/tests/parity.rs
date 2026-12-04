@@ -1,4 +1,4 @@
-// apps/fusion-coord/tests/parity.rs
+// daemons/fusion-coord/tests/parity.rs
 //
 // THE CROSS-LANGUAGE PARITY SUITE — the Rust half of the contract.
 // The committed golden vectors (packages/shared/src/fusion/vectors.json,

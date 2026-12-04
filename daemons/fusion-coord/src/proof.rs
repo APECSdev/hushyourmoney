@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/proof.rs
+// daemons/fusion-coord/src/proof.rs
 //
 // The blame-proof envelope (CashFusion spec, Phase 9): a player proves
 // each component to a randomly assigned VERIFIER — player→verifier

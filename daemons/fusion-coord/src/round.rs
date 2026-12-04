@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/round.rs
+// daemons/fusion-coord/src/round.rs
 //
 // The eCashFusion ROUND ENGINE — the coordinator's half of the CashFusion
 // phase machine, adapted per the public /fusion spec (§4):

@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/lib.rs
+// daemons/fusion-coord/src/lib.rs
 //
 // The eCashFusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
 // round orchestrator (owner orders 2026-12-04: NO sidecoin-api worker,

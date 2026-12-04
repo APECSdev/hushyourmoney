@@ -157,7 +157,7 @@
         "notes": "at tree {2,1}",
         "holdings": "3 FT"
       },
-      "notes": "Built in one evening (2026-11-27) for the announcement post's three REAL-PUSD links (bitcoincashresearch topic 2666, live): the SHIELD + UNSHIELD here + the TRANSFER link at the 11-20 pool (4fda8a8b..., see the mainnet-pusd-pool entry). The covenant = the old-gen program minus the vestigial v1 balance lines; the bench terminal count pin edited 7->8; the honest {1,0} seed. Tooling + record: pusd-shielded-pool/mainnet-pool5/ (working copies committed at this repo's pool5/)."
+      "notes": "Built in one evening (2026-11-27) for the announcement post's three REAL-PUSD links (bitcoincashresearch topic 2666, live): the SHIELD + UNSHIELD here + the TRANSFER link at the 11-20 pool (4fda8a8b..., see the mainnet-pusd-pool entry). The covenant = the old-gen program minus the vestigial v1 balance lines; the bench terminal count pin edited 7->8; the honest {1,0} seed. Tooling + record: pusd-shielded-pool/mainnet-pool5/ (working copies preserved at this repo's records/pool5-bench/)."
     },
     {
       "name": "Chipnet role-2 pool v3.1 - HOOK-LEVEL NULLIFIER SET + DEPOSIT PATH (demo, deployed, the current generation)",

@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/schnorr.rs
+// daemons/fusion-coord/src/schnorr.rs
 //
 // BIP-340 Schnorr signatures over secp256k1 — the identity layer of the
 // pinned-key trust model. The coordinator's LONG-TERM IDENTITY is a

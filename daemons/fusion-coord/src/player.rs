@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/player.rs
+// daemons/fusion-coord/src/player.rs
 //
 // The PLAYER-SIDE obligations of the fusion protocol, in Rust for the
 // v0.1 round simulation (the demo binary and the engine tests drive

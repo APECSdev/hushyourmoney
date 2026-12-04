@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/crypto.rs
+// daemons/fusion-coord/src/crypto.rs
 //
 // The eCashFusion cryptographic core — the Rust half of the
 // cross-language parity contract. Every rule here mirrors the TypeScript

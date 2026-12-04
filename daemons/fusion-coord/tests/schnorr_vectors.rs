@@ -1,4 +1,4 @@
-// apps/fusion-coord/tests/schnorr_vectors.rs
+// daemons/fusion-coord/tests/schnorr_vectors.rs
 //
 // The OFFICIAL BIP-340 test vectors (bitcoin/bips
 // bip-0340/test-vectors.csv — committed at tests/bip340_vectors.json):

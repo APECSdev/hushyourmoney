@@ -1,4 +1,4 @@
-# apps/fusion-coord/Dockerfile
+# daemons/fusion-coord/Dockerfile
 #
 # The eCashFusion coordinator daemon — dockerized per the owner's
 # deployment target (decentralized infra: Akash / Flux Cloud when the

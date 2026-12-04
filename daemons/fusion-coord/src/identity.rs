@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/identity.rs
+// daemons/fusion-coord/src/identity.rs
 //
 // The coordinator's LONG-TERM IDENTITY — the key wallets PIN (the trust
 // list ships Sidecoin's by default; anyone can run the open-source

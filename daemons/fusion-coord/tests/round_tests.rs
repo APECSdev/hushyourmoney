@@ -1,4 +1,4 @@
-// apps/fusion-coord/tests/round_tests.rs
+// daemons/fusion-coord/tests/round_tests.rs
 //
 // The round-engine behavior suite: the full honest flow, and every
 // dishonest layer the spec's machinery exists to catch — bad

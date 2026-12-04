@@ -9,6 +9,14 @@ These rules apply to every file under `daemons/`.
 - Plain JavaScript, no TypeScript build step.
 - `node --test` for unit tests; no network in unit tests.
 - The daemon is a long-lived process; every loop has a timeout and a shutdown path.
+- **Rust exception (owner order 2026-12-04):** a Rust crate is permitted under
+  `daemons/` as its own lineage (e.g. `daemons/fusion-coord/`), exempt from the
+  Node.js/ESM/plain-JavaScript mandates above. A Rust crate keeps EVERY other
+  rule in this file (config, logging, metrics, secrets discipline, build-host
+  rules, commit rules) and adds: `cargo fmt` + `cargo clippy` before commit,
+  `Cargo.lock` committed, and no `unsafe` in the crate. It is NOT an npm
+  workspace member (`daemons/package.json` lists workspaces explicitly and
+  must stay that way).
 
 ## 2. Configuration
 
@@ -42,8 +50,9 @@ These rules apply to every file under `daemons/`.
 
 ## 5. Build and test hosts
 
-- **Never build on this host.** The `pnpm`/`astro`/compile rule applies to this repository.
+- **Never build on this host.** The `pnpm`/`astro`/compile rule applies to this repository. (Rust crates: the compile rule applies the same — `cargo test`/`cargo build`/`docker build` never run on this host.)
 - Build and test on the `apecsdev` VM. The dependency-bearing p2pkh/role-2 tests also run on `blackhost` with the Nito `apps/web/node_modules`.
+- Rust crates: `cargo test`/`cargo build` on the `apecsdev` VM; docker image builds and container runs on the `apecsdev-namecheap` VPS (per the fusion-coord handoff §7, 2026-12-04).
 - Deploy to `blackhost`; the daemon is an outbound WebSocket client and needs no inbound port.
 - `blackhost` has 2 CPU cores, 3.8 GiB RAM, and 2.8 GiB free on a 93%-full disk (verified 2026-11-25). The unit sets `MemoryMax=512M`, `CPUQuota=50%`, and the journald cap is part of the runbook.
 - `blackhost` Node is `/usr/local/bin/node` (v22.20.0).

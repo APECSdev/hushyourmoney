@@ -1,4 +1,4 @@
-# apps/fusion-coord/Cargo.toml
+# daemons/fusion-coord/Cargo.toml
 #
 # The eCashFusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
 # round orchestrator (owner order 2026-12-04: NO sidecoin-api worker, NO

@@ -1,4 +1,4 @@
-// apps/fusion-coord/src/main.rs
+// daemons/fusion-coord/src/main.rs
 //
 // The daemon entrypoint. v0.1 ships two modes:
 //

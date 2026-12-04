@@ -27,6 +27,7 @@ The Nito Cash client remains the final approval for any deployed result.
 | `daemons/shared/` | Shared config/metrics, the Nostr transport, the CashShuffle transport wrapper, and the BCH P2PKH signer. |
 | `daemons/cashshuffle/` | CashShuffle round, wallet selection/signer, role-2 pool/lock/action, plans, acceptance, open questions, config, `.env.example`, systemd unit. |
 | `daemons/cashfusion/` | CashFusion plan, acceptance, open questions, config, stubs for the round/wallet, unit, `.env.example`, systemd unit. |
+| `daemons/fusion-coord/` | **Rust crate** (own lineage per `CONVENTIONS.md` §1 Rust exception) — the eCashFusion coordinator daemon moved in from sidecoin 2026-12-04: the cryptographic core (Pedersen + blind Schnorr + BIP-340 identity), the full round phase machine, the deterministic blame machinery, cross-language parity pinned by golden vectors; 14 tests green; the Nostr transport wire is the next tranche. |
 
 **Not yet implemented:** the network loop, signature verification/timeouts/persistence, Electrum broadcast, role-2 VM-eval, off-chain note delivery, the CashFusion round, and any deployment. The shared Nostr transport is implemented in `shared/src/nostr/`; the CashShuffle round, wallet selection/signer, and role-2 lock/action builders are implemented in `cashshuffle/src/`.
 
