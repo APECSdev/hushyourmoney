@@ -8,8 +8,10 @@
 // v0.1 scope: the cryptographic core (Pedersen + blind Schnorr +
 // BIP-340 pinned identity), the full round phase machine with the
 // deterministic blame machinery, and the synthetic-players demo. The
-// Nostr transport wire (relay client, gift-wrap intake, sealed
-// announcements) is the next tranche.
+// wire tranche added the Nostr transport: the relay pool, the official
+// NIP-44 v2 + NIP-59 seal/wrap layers, the join/register/component
+// intake, sealed replies, and serve mode. BIP-143 signature
+// verification of assembled transactions is the next tranche.
 //
 // CROSS-LANGUAGE PARITY: the wallets verify everything this daemon
 // produces with the TypeScript library (@sidecoin/shared/fusion). Two
@@ -22,8 +24,14 @@
 // vectors and landing BOTH suites in the same change.
 
 pub mod crypto;
+pub mod event;
 pub mod identity;
+pub mod nip44;
+pub mod nip59;
 pub mod player;
 pub mod proof;
+pub mod relay;
 pub mod round;
 pub mod schnorr;
+pub mod serve;
+pub mod wire;

@@ -5,9 +5,10 @@
 # worker, no Tor dependency), dockerized — it runs on any docker host.
 # v0.1 scope: the cryptographic core
 # (Pedersen + blind Schnorr + BIP-340 identity), the full round phase
-# machine, and the deterministic blame machinery, exercised end-to-end
-# by a synthetic-players demo; the Nostr transport wire is the next
-# tranche.
+# machine, the deterministic blame machinery, exercised end-to-end by a
+# synthetic-players demo; and the wire tranche — the relay pool, the
+# official NIP-44 v2 + NIP-59 seal/wrap layers, the gift-wrap intake,
+# and serve mode.
 #
 # Cross-language parity: every crypto rule the wallets verify is pinned
 # byte-for-byte by the committed golden vectors (CANONICAL: the
@@ -35,6 +36,12 @@ serde_json = "1"
 rand_core = { version = "0.6", features = ["getrandom"] }
 aes = "0.8"
 hmac = "0.12"
+chacha20 = "0.10"
+base64 = "0.23"
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
+# tungstenite's rustls integration ships without a crypto provider —
+# the ring provider is installed at pool construction (relay.rs).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 
 [profile.release]
 lto = true

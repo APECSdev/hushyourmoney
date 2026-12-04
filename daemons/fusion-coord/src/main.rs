@@ -15,12 +15,25 @@
 //                            proofs, and a full proof-verification pass.
 //                            Exit 0 = the round completed clean.
 //
-// The serve mode (relay wire) lands with the transport tranche.
+//   fusion-coord serve    — the live coordinator loop over public
+//                            Nostr relays: signed announcements, the
+//                            gift-wrapped join/register/component
+//                            intake, sealed replies, and the published
+//                            round artifacts. Flags:
+//                              --secret-file <path>   identity secret (required)
+//                              --relays <url,url,…>  default: the family's
+//                                                    verified public set
+//                              --network <id>        default: signet
+//                              --tier <sats>         default: 100000000 (1 ECX)
+//                              --kind <n>            announcement kind
+//                                                    (default 21010, the
+//                                                    v0.2 review band)
 
 use fusion_coord::crypto;
 use fusion_coord::identity::CoordinatorIdentity;
 use fusion_coord::player::{build_player, describe_component};
 use fusion_coord::round::{RoundCoordinator, RoundParams};
+use fusion_coord::serve::{ServeConfig};
 
 fn main() {
     let mode = std::env::args().nth(1).unwrap_or_else(|| "demo".to_string());
@@ -34,10 +47,73 @@ fn main() {
             println!("    {}", crypto::scalar_hex(&id.secret));
         }
         "demo" => demo(),
+        "serve" => serve(),
         other => {
-            eprintln!("unknown mode: {other} (keygen | demo)");
+            eprintln!("unknown mode: {other} (keygen | demo | serve)");
             std::process::exit(2);
         }
+    }
+}
+
+fn serve() {
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let mut cfg = ServeConfig::default();
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        let value = |i: &mut usize| -> Option<String> {
+            *i += 1;
+            args.get(*i).cloned()
+        };
+        match arg.as_str() {
+            "--secret-file" => cfg.secret_file = value(&mut i).expect("--secret-file needs a path"),
+            "--relays" => {
+                cfg.relays = value(&mut i)
+                    .expect("--relays needs a comma list")
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            }
+            "--network" => cfg.network_id = value(&mut i).expect("--network needs an id"),
+            "--tier" => {
+                cfg.tier_sats = value(&mut i)
+                    .expect("--tier needs a sat amount")
+                    .parse()
+                    .expect("--tier must be a number")
+            }
+            "--kind" => {
+                cfg.announce_kind = value(&mut i)
+                    .expect("--kind needs a number")
+                    .parse()
+                    .expect("--kind must be a number")
+            }
+            "--min-players" => {
+                cfg.min_players = value(&mut i)
+                    .expect("--min-players needs a number")
+                    .parse()
+                    .expect("--min-players must be a number")
+            }
+            "--max-players" => {
+                cfg.max_players = value(&mut i)
+                    .expect("--max-players needs a number")
+                    .parse()
+                    .expect("--max-players must be a number")
+            }
+            other => {
+                eprintln!("unknown serve flag: {other}");
+                std::process::exit(2);
+            }
+        }
+        i += 1;
+    }
+    if cfg.secret_file.is_empty() {
+        eprintln!("serve: --secret-file <path> is required (fusion-coord keygen output)");
+        std::process::exit(2);
+    }
+    if let Err(e) = fusion_coord::serve::serve(&cfg) {
+        eprintln!("serve: {e}");
+        std::process::exit(1);
     }
 }
 

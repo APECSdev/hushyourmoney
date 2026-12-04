@@ -32,7 +32,7 @@
 
 use crate::crypto::{
     self, commit_amount, point_from_hex, point_hex_uncompressed, scalar_from_hex, scalar_hex,
-    sum_commitments, verify_token, BlindNonce, RoundKeypair,
+    sum_commitments, verify_token, RoundKeypair,
 };
 use crate::proof::assign_verifier_positions;
 use crate::identity::CoordinatorIdentity;
@@ -66,6 +66,11 @@ pub struct RoundParams {
     pub max_excess_sats: i64,
     pub components_per_player: usize,
     pub min_players: usize,
+    /// The chain this round pools under — the family's network tag
+    /// (shuffle spec v0.6 §4.2): mainnet, signet, and betanet pools
+    /// never collide on the shared public relays. None = the engine
+    /// demo path (no tag emitted).
+    pub network_id: Option<String>,
 }
 
 impl RoundParams {
@@ -77,6 +82,7 @@ impl RoundParams {
             max_excess_sats: DEFAULT_MAX_EXCESS_SATS,
             components_per_player: COMPONENTS_PER_PLAYER,
             min_players: 3, // v0.1 demo; production targets 8–12
+            network_id: None,
         }
     }
 
@@ -92,7 +98,7 @@ impl RoundParams {
 // ---- the registration (Message 3) -------------------------------------
 
 /// One of a player's 23 commitment triples.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct ComponentCommitment {
     /// Hash(Salt, component) — the salted component-hash commitment.
     pub salt_hash: [u8; 32],
@@ -102,7 +108,7 @@ pub struct ComponentCommitment {
     pub comm_key_hex: String,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Registration {
     /// Exactly params.components_per_player entries.
     pub commitments: Vec<ComponentCommitment>,
@@ -112,6 +118,11 @@ pub struct Registration {
     pub total_amount: i64,
     /// Hash(X) — the verifier-assignment seed commitment.
     pub x_hash: [u8; 32],
+    /// The nonce POINTS this registration's requests are blinded
+    /// against, parallel to `blind_requests` (the wire's ordering
+    /// freedom — live players register out of join order, so nonce
+    /// secrets bind by point, not by FIFO arrival).
+    pub nonce_points: Vec<String>,
     /// One blinded challenge per component (in order) — the 23
     /// blind-signature requests.
     pub blind_requests: Vec<String>,
@@ -175,8 +186,11 @@ pub struct RoundCoordinator {
     pub identity: CoordinatorIdentity,
     pub round_keypair: RoundKeypair,
     players: Vec<PlayerState>,
-    /// Issued-but-unconsumed blind-nonce secrets, FIFO per player.
-    pending_nonces: Vec<BlindNonce>,
+    /// Issued-but-unconsumed blind-nonce secrets, keyed by nonce point
+    /// — a registration names the points its requests are blinded
+    /// against, so live out-of-order arrivals consume THEIR OWN nonces
+    /// (a foreign or stale point is unknown → rejected).
+    pending_nonces: std::collections::HashMap<String, Scalar>,
     /// All salt-hash commitments seen this round (duplicate detection).
     seen_salt_hashes: Vec<[u8; 32]>,
     /// The accepted covert components, in arrival order.
@@ -194,7 +208,7 @@ impl RoundCoordinator {
             identity,
             round_keypair,
             players: Vec::new(),
-            pending_nonces: Vec::new(),
+            pending_nonces: std::collections::HashMap::new(),
             seen_salt_hashes: Vec::new(),
             components: Vec::new(),
             component_list: Vec::new(),
@@ -215,9 +229,13 @@ impl RoundCoordinator {
             "componentsPerPlayer": self.params.components_per_player,
         })
         .to_string();
-        let tags = serde_json::json!([["fusion", "v1"], ["tier", self.params.tier_sats.to_string()]]);
+        let mut tags =
+            vec![serde_json::json!(["fusion", "v1"]), serde_json::json!(["tier", self.params.tier_sats.to_string()])];
+        if let Some(network) = &self.params.network_id {
+            tags.push(serde_json::json!(["network", network]));
+        }
         self.identity
-            .sign_announcement(created_at, &tags, &content)
+            .sign_announcement(created_at, &serde_json::json!(tags), &content)
     }
 
     /// Issue the per-player blind-signature nonce points (one-shot each,
@@ -227,8 +245,8 @@ impl RoundCoordinator {
         let mut points = Vec::with_capacity(count);
         for _ in 0..count {
             let n = crypto::issue_blind_nonce();
+            self.pending_nonces.insert(n.point_hex.clone(), n.secret);
             points.push(n.point_hex.clone());
-            self.pending_nonces.push(n);
         }
         points
     }
@@ -284,21 +302,28 @@ impl RoundCoordinator {
                 reg.total_amount, self.params.min_excess_sats, self.params.max_excess_sats
             )));
         }
-        // Consume the pending nonce secrets for this player and answer
-        // the 23 blind-signature requests.
-        if self.pending_nonces.len() < n {
-            return Err(RoundError::BadRegistration(
-                "nonces not issued for this player".to_string(),
-            ));
+        // Consume the nonce secrets this registration names — each
+        // request pairs with its own nonce point (the wire's players
+        // register out of join order; a point belongs to exactly one
+        // registration, and stale or foreign points are unknown).
+        if reg.nonce_points.len() != n {
+            return Err(RoundError::BadRegistration(format!(
+                "expected {n} nonce points, got {}",
+                reg.nonce_points.len()
+            )));
         }
-        let secrets: Vec<Scalar> = self.pending_nonces.drain(..n).map(|x| x.secret).collect();
-        debug_assert_eq!(secrets.len(), n);
         let mut responses = Vec::with_capacity(n);
-        for (challenge_hex, nonce_secret) in reg.blind_requests.iter().zip(secrets.iter()) {
+        for (challenge_hex, point) in reg.blind_requests.iter().zip(reg.nonce_points.iter()) {
+            let nonce_secret = self
+                .pending_nonces
+                .remove(point)
+                .ok_or_else(|| {
+                    RoundError::BadRegistration("unknown nonce point".to_string())
+                })?;
             let c = scalar_from_hex(challenge_hex)
                 .ok_or_else(|| RoundError::BadRegistration("bad blinded challenge".to_string()))?;
             responses.push(scalar_hex(&crypto::blind_sign(
-                nonce_secret,
+                &nonce_secret,
                 &self.round_keypair.secret,
                 &c,
             )));

@@ -10,9 +10,8 @@ an ordinary VPS to decentralized infra.
 input themselves; a coordinator can delay or kill rounds, never
 redirect funds. A coordinator is just another Nostr pubkey announcing
 rounds — plausible deniability by construction — and every wallet ships
-a pinned trust list of coordinator identity keys (the default pin is
-Sidecoin's; anyone can run the open-source daemon and publish their own
-key).
+a pinned trust list of coordinator identity keys (anyone can run the
+open-source daemon and publish their own key).
 
 ## v0.1 scope (this crate, today)
 
@@ -40,24 +39,56 @@ key).
   canonical EIP repo + here → both
   suites land in the same change (see
   `docs/FUSION-COORD-HANDOFF-2026-12-04.md`).
-- **Not yet: the Nostr transport wire** (relay client, gift-wrap
-  intake, sealed announcements) and the BIP-143 sighash signature
-  verification of assembled transactions — the next tranche.
+- **The Nostr transport wire** — the relay pool (wss over rustls, one
+  worker thread per relay, reconnect + subscription replay), the
+  NIP-44 v2 seal/wrap layers (pinned by the OFFICIAL reference vectors
+  — the same fixture drives the family's TypeScript suite), the
+  join → register → component intake pipeline over NIP-59 gift wraps,
+  sealed replies under the fresh round key, and **serve mode**: the
+  live announce → intake → assemble → publish loop over public
+  relays. Announcements and round events carry the family's network
+  tag (`--network`, signet by default; mainnet operation is a
+  deliberate flag) — mainnet, signet, and betanet pools never mix on
+  the shared relays.
+- **Not yet: the BIP-143 sighash signature verification** of assembled
+  transactions and the broadcast path — the next tranche.
+
+### The wire vocabulary (draft band — the v0.2 kind review)
+
+| Kind | Direction | Carries |
+| --- | --- | --- |
+| 21010 | coordinator → all (signed by the pinned identity) | the round announcement: the fresh round key + all round params, `fusion`/`tier`/`network` tags. Parameterized (`--kind`), re-published on an interval (relays need not store the draft-band kinds) |
+| 21011 | player → coordinator (gift-wrapped rumor) | JOIN: request 23 nonce points |
+| 21012 | player → coordinator (gift-wrapped rumor) | the full registration |
+| 21013 | player → coordinator (gift-wrapped rumor) | ONE covert component (23 wraps per player) |
+| 21014 | coordinator → player (gift-wrapped rumor, sealed by the ROUND key) | the nonce points, the token responses, or an intake error |
+| 21015 | coordinator → all (signed by the pinned identity) | the assembled round: shuffled component list + session hash + tx skeleton |
+
+Every rumor's pubkey must equal its seal signer's key (the same
+anti-impersonation cross-check the family's shuffle registrations use).
+Registrations name their own nonce points, so live players can register
+out of join order.
 
 ## Build & run
 
 ```
-cargo test          # 14 tests: parity (6) + round engine (7) + BIP-340 (1)
+cargo test          # 31 tests: parity (6) + round engine (7) + BIP-340 (1)
+                    #          + NIP-44 official vectors (11) + wire (6)
+cargo test --test relay_live -- --ignored   # live relay smoke (read-only;
+                                            # run on a networked build box)
 cargo run -- demo   # a full synthetic round through the real engine
+cargo run -- keygen # generate a pinned-key identity pair
 docker build -t fusion-coord:v0.1 .
 docker run --rm fusion-coord:v0.1 demo
-docker run --rm fusion-coord:v0.1 keygen   # generate a pinned-key identity
+fusion-coord serve --secret-file <path>     # the live round loop
+  [--relays wss://a,wss://b] [--network signet] [--tier 100000000]
+  [--kind 21010] [--min-players 3] [--max-players 12]
 ```
 
 The `keygen` mode prints the identity pair: the PUBLIC key is the PIN
-that ships in wallets' trust lists; the SECRET never leaves the
-operator's daemon (pass it via env/secret file in production — the wire
-tranche adds the config).
+that ships in wallets' trust lists; the SECRET is passed to serve via
+`--secret-file` (a file outside the repo, mode 600 —
+`daemons/CONVENTIONS.md` §2 seed discipline).
 
 ## Round parameters (v0.1 defaults, /fusion spec §5)
 
@@ -93,6 +124,17 @@ Docker Hub — the same registry account as the project's site image
   TS-parity half of the oracle)
 - `src/schnorr.rs` — BIP-340 sign/verify (official-vector-pinned)
 - `src/identity.rs` — the pinned-key identity + NIP-01 announcements
+- `src/event.rs` — the generic NIP-01 event machinery (ids, signing,
+  verification — one canonical recipe)
+- `src/nip44.rs` — the OFFICIAL NIP-44 v2 (conversation key, message
+  keys, padding, encrypt/decrypt)
+- `src/nip59.rs` — seal + gift wrap + unwrap (the covert transport)
+- `src/wire.rs` — the fusion message vocabulary: kinds, JSON codecs,
+  the intake pipeline, the reply/round artifacts
+- `src/relay.rs` — the relay pool (wss, rustls/webpki roots,
+  reconnect + replay)
+- `src/serve.rs` — the live round loop (announce → intake → assemble →
+  publish, deadlines + idempotent intake)
 - `src/round.rs` — the phase machine (registration, intake, assembly,
   session hash, blame checks)
 - `src/proof.rs` — blame-proof envelopes + the deterministic
@@ -104,4 +146,10 @@ Docker Hub — the same registry account as the project's site image
 - `tests/vectors.json` — the synced parity vectors (canonical source:
   `conformance/vectors.json` in the APECSdev/ecash-fusion EIP repo)
 - `tests/schnorr_vectors.rs` — the official BIP-340 vectors
+- `tests/nip44.vectors.json` — the synced OFFICIAL NIP-44 vectors (the
+  same fixture drives the family's TS suite)
 - `tests/round_tests.rs` — the honest flow + every caught lie
+- `tests/nip44_vectors.rs` — all official NIP-44 v2 cases
+- `tests/wire_tests.rs` — the full round through the wire path
+  (codecs, gift wraps, out-of-order registration, stale nonces)
+- `tests/relay_live.rs` — the read-only live relay smoke (#[ignore])

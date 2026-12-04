@@ -13,7 +13,7 @@
 // key — a relaying middleman can never swap in its own key (the MITM
 // defense the /fusion spec §3 documents, applied at announcement time).
 
-use crate::crypto::{scalar_hex, sha256};
+use crate::crypto::scalar_hex;
 use crate::schnorr;
 use k256::Scalar;
 use serde_json::json;
@@ -54,9 +54,9 @@ impl CoordinatorIdentity {
         })
     }
 
-    /// NIP-01 canonical event id: SHA-256 over the compact JSON
-    /// [0, pubkey, created_at, kind, tags, content] — byte-identical to
-    /// the wallets' nostrEventId (relay.ts).
+    /// NIP-01 canonical event id — delegates to the one canonical
+    /// recipe (event.rs), byte-identical to the wallets' nostrEventId
+    /// (relay.ts).
     pub fn event_id(
         pubkey_hex: &str,
         created_at: u64,
@@ -64,8 +64,7 @@ impl CoordinatorIdentity {
         tags: &serde_json::Value,
         content: &str,
     ) -> String {
-        let serial = json!([0, pubkey_hex, created_at, kind, tags, content]).to_string();
-        hex::encode(sha256(serial.as_bytes()))
+        crate::event::event_id(pubkey_hex, created_at, kind, tags, content)
     }
 
     /// Sign an announcement event body (content already serialized).

@@ -158,6 +158,7 @@ pub fn build_player(
             total_nonce_hex: scalar_hex(&total_nonce),
             total_amount: declared_excess,
             x_hash: crypto::sha256(&fresh_salt()), // fixed below
+            nonce_points: Vec::new(),
             blind_requests: Vec::new(),
         },
         openings,
@@ -194,6 +195,7 @@ impl PlayerMaterial {
     /// announcement carries.
     pub fn make_requests(&mut self, nonce_points: &[String], round_public_hex: &str) {
         assert_eq!(nonce_points.len(), self.components.len());
+        self.registration.nonce_points = nonce_points.to_vec();
         for (i, comp) in self.components.iter().enumerate() {
             let message = hex::encode(component_salt_hash(comp));
             let blinded =
