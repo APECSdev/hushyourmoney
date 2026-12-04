@@ -14,6 +14,11 @@
 - Make ample use of figures and diagrams when documenting or discussing technical designs and implementations (ASCII/Mermaid in repo docs; rendered diagrams on the site).
 - Published technical claims must satisfy the verification contract (file path, command output, or cited source). Where a quantity has not been measured, mark it UNMEASURED rather than estimating.
 
+## Public-record discretion (user directive 2026-12-04)
+- For the eCash Shuffle / eCashFusion protocol work (the `ecash-shuffle` / `ecash-fusion` EIP repos, the `daemons/fusion-coord` crate, and the daemon family around them), public repositories carry TECHNICAL FACTS ONLY: no internal decision attributions or reasoning, no hosting or operational plans, no infrastructure notes.
+- This applies to every public artifact: source files, docs, commit messages, registry pages (Docker Hub), and the AGENTS.md session records for this work — those records are technical-only.
+- Operational detail is kept out of the repository and lives in private channels.
+
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 
 **Read this section FIRST.** The one-paragraph state: the Nito team's reload request

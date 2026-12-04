@@ -1,8 +1,8 @@
 # PROTOCOL OWNERSHIP HANDOFF — 2026-12-04 — eCash Shuffle + eCashFusion R&D moves to the hushyourmoney team
 
-> **STATUS: HELD — not yet relayed to the sidecoin team** (owner order,
-> 2026-12-04 later session: wait until we have fully absorbed the
-> protocols). **The spec destinations below are SUPERSEDED:** the
+> **STATUS: HELD — not yet relayed to the sidecoin team** (to be
+> relayed once the protocols are fully absorbed on our side).
+> **The spec destinations below are SUPERSEDED:** the
 > founding EIPs are now LIVE as the canonical protocol homes —
 > `APECSdev/ecash-fusion` (commit `937c817`, EIP-1337 + the canonical
 > parity vectors `conformance/vectors.json` sha256 `87b3ea2d…` + the
@@ -14,11 +14,10 @@
 > `fusion-coord/` → `daemons/fusion-coord/` (CONVENTIONS.md §1 now
 > carries a Rust exception).
 
-**Owner order (2026-12-04):** the research and development of the eCash
+**Protocol R&D ownership (2026-12-04):** the research and development of the eCash
 Shuffle and eCashFusion protocols moves to the hushyourmoney team. The
-fusion-coord crate move earlier today (`apps/fusion-coord` →
-`fusion-coord/` at the repo root, commit `7e45329`, relocated to
-`daemons/fusion-coord/` the same day by owner order) was the first
+fusion-coord crate move earlier today (`apps/fusion-coord` → this
+repo, relocated to `daemons/fusion-coord/` the same day) was the first
 step. This document is
 the second and final one: a **single, one-time transfer** of the
 canonical protocol artifacts, after which **no further involvement from
@@ -54,8 +53,8 @@ Everything below lives in the sidecoin repo today. We cannot move it
 ourselves — the standing repo-scope rule (2026-11-26, permanent) forbids
 this team writing to any repository other than `hushyourmoney` and
 `pusd-shielded-pool`. **The sidecoin team executes the transfer**
-(copy the artifacts into this repo, or hand them over by any channel the
-owner prefers); after that, canonicality is ours.
+(copy the artifacts into this repo, or hand them over by any channel
+they prefer); after that, canonicality is ours.
 
 ### A. eCashFusion (draft v0.1.1 — not yet integrated in any wallet)
 
@@ -99,7 +98,7 @@ owner prefers); after that, canonicality is ours.
   `apps/web` the product), the explorer, `sidecoin-api`, and the
   sidecoin.app site operation.
 - The **deployed liquidity player on orch-1** — it keeps running v0.6
-  as-is until the owner moves its operation; we will publish a
+  as-is until its operation is moved; we will publish a
   compatibility note with any future wire version that affects it.
 
 ## 2. Review findings the transfer should carry (from our handoff review)
@@ -193,7 +192,6 @@ crypto rule, so it starts now, in parallel with the transfer:
 One channel, one time: deliver the §1 artifacts + the §5 answers, and
 protocol development needs nothing further from the sidecoin team.
 
-— Prepared by the hushyourmoney team, 2026-12-04, following the owner
-order transferring protocol R&D. The fusion-coord crate arrived green
+— Prepared by the hushyourmoney team, 2026-12-04. The fusion-coord crate arrived green
 and stays green here; everything else in this document is a request,
 not a claim on your repo.

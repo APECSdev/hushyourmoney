@@ -9,7 +9,7 @@ These rules apply to every file under `daemons/`.
 - Plain JavaScript, no TypeScript build step.
 - `node --test` for unit tests; no network in unit tests.
 - The daemon is a long-lived process; every loop has a timeout and a shutdown path.
-- **Rust exception (owner order 2026-12-04):** a Rust crate is permitted under
+- **Rust exception:** a Rust crate is permitted under
   `daemons/` as its own lineage (e.g. `daemons/fusion-coord/`), exempt from the
   Node.js/ESM/plain-JavaScript mandates above. A Rust crate keeps EVERY other
   rule in this file (config, logging, metrics, secrets discipline, build-host
