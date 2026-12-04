@@ -154,6 +154,39 @@ The full player receipt log is archived on the VM at
 `~/.secrets/fc-real-round-20261205.log` (mode 600 — it holds the players'
 fresh output keys, which own the fused funds on-chain).
 
+**THE REAL-WORLD ROUND — 8 PLAYERS, UNEQUAL EVERYTHING — CONFIRMED
+(2026-12-05; the user-directed shape: inputs NOT all the same, OUTPUTS NOT
+all the same — the first round's even-split outputs were a harness
+shortcut, corrected on user review)**. The real-world tooling
+(commit `8eb8662`): the mixed-denomination output allocator (round
+denominations at varied granularities + the organic remainder carrying
+the odd sats), `build_player_outputs` (explicit amounts, exact-sum
+assert), multi-input players, the `--wallet` file (per-player keys /
+UTXO lists / excesses / output counts), and the multi-input/multi-key
+`spend` (the N-in/M-out wallet redistribution). **36 tests green.**
+
+The funding redistribution `b959774eadd371c30b0fc2aa95376424cec0d66f67bab0a4b43abc203079878f`
+(6 inputs under 6 keys — the first round's fused outputs — → 10 UNEQUAL
+player UTXOs, fee 1,285, CONFIRMED at block 1794): the 8 players hold
+137.25M (2 inputs), 96.415M (2 inputs), 82.3M, 58.72M, 45.91M, 38.5M,
+27.64M, and 13.2608M sats, with declared excesses 30, 45, 100, 250, 500,
+1,200, 7,500, and 33,000 (all within the [30, 100,000] window).
+
+**The round**: all 8 joined one live coordinator round → 8 registrations
+(homomorphic balance checks) → 184 covert components → assembly of **10
+inputs / 21 outputs** (the OP_RETURN anchor + 20 VARIED output components —
+the mixed denominations: 70M + 67.25M / 40M + 26.9M + 29.5M / a single
+82.3M remainder / etc.) → every player signed its inputs (players 0 and 1
+two inputs each) → the coordinator verified 10/10 → broadcast. **The
+fusion tx `2d8dc5d6a830780d2aa7e67d5f55399fbfebc5229d57f35673387cdcc37dc803`
+(2,161 B, fee EXACTLY 45,225 sats = 10×136 component fees + 20×62 +
+42,625 summed declared excesses) CONFIRMED at signet block 1795.** The
+players received the 21017 broadcast receipt LIVE via the relays (event id
+`be2029a399c48acf834d46cdedf70b516dd3b360e92a88d9935ee9697109a110`) AND
+completed via the chain poll — both paths exercised in one round. Receipt
+log archived on the VM (`~/.secrets/fc-real-round8-20261205.log`, mode 600 —
+it holds the 20 fresh output keys that own the fused funds).
+
 **Next tranche order**: (1) the TS player port into the sidecoin shared
 package behind the same vectors (both live lessons pre-baked: the round-key
 x-only derivation, the rollover grace window; plus the real-mode lessons:
