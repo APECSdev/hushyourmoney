@@ -19,6 +19,87 @@
 - This applies to every public artifact: source files, docs, commit messages, registry pages (Docker Hub), and the AGENTS.md session records for this work — those records are technical-only.
 - Operational detail is kept out of the repository and lives in private channels.
 
+## eCash Shuffle / eCashFusion protocol work — the 2026-12-04 → 12-05 record (technical-only per the discretion rule above)
+
+**The canonical spec homes are the two EIP repos** — `APECSdev/ecash-shuffle`
+and `APECSdev/ecash-fusion` (both live on master). `ecash-fusion/conformance/vectors.json`
+(`sha256 87b3ea2dac7cc43905324cfd805be55cc33f0f88b3261a5d0f2d443b405cec4f`) is
+the CANONICAL golden-vector set; the synced consumer copies are
+`daemons/fusion-coord/tests/vectors.json` and the sidecoin TS repo's copy.
+Cross-language parity rule: no crypto change on either side without regenerating
+vectors and landing both suites together.
+
+**The reference daemon `daemons/fusion-coord` (Rust)** — v0.1 cryptographic core
+(Pedersen amount commitments, Chaum blind-signature tokens, BIP-340 pinned
+identity, the full round phase machine, the deterministic blame machinery);
+then the WIRE TRANCHE (commit `060b79c`): the official NIP-44 v2 (pinned by the
+official reference vectors — the same fixture drives the TS suite; 11 vector
+tests), the generic NIP-01 event machinery, the NIP-59 seal/wrap layers, the
+fusion wire vocabulary (kinds 21010 announce / 21011 join / 21012 register /
+21013 component / 21014 reply / 21015 round — the announcement kind is
+PARAMETERIZED, the v0.2 kind review stays open), the relay pool (wss over
+rustls with reconnect + subscription replay; tungstenite ships rustls without
+a crypto provider — the ring provider is installed at pool construction), and
+serve mode (announce → intake → assemble → publish over public relays,
+network-tagged, phase deadlines, idempotent intake — repeated JOINs re-send the
+stored nonce points, repeated registrations re-send the stored token
+responses). Engine change forced by the wire: registrations name their own nonce
+points (keyed issuance — players register out of join order; stale or foreign
+points rejected). **31 tests green** (parity 6, round 7, BIP-340 1, NIP-44 11,
+wire 6 — the wire suite drives a full round through the gift-wrap path) plus
+a read-only live relay smoke (`tests/relay_live.rs`, `#[ignore]`). Docker image
+16.1 MB alpine; in-container demo verified.
+
+**PLAYER MODE (commit `0214a74`)** — the live dev/test harness joining a serving
+coordinator over the real relays: catch a fresh signature-verified
+network-tag-matching announcement → JOIN (23 nonce points sealed by the round
+key) → REGISTER (blind requests → token responses) → 23 covert components →
+the published ROUND event verified end to end (signature against the pin,
+round-key match, session hash, every component present in the published list).
+Robustness: fresh gift wraps per (re)send on a retry interval; automatic
+re-join on round rollover with a grace window. **The first live end-to-end
+signet round completed through it: 6 players, 138 components (69/69 of the
+harness's present), tx skeleton 12 in / 13 out, session hash `2f777a4f…`
+matching the coordinator's assembly log, signature verified.** A live signet
+coordinator (dockerized, network-tagged) is deployed and cycling rounds;
+its operational parameters live in the private channel per the discretion rule.
+
+**Two live-run lessons (both recorded in the module source)**: (1) the round
+key arrives as 33-byte compressed hex — the x-only seal expectation is bytes
+[1..33] via `split_first` (a `split_last` derivation kept the 02/03 prefix and
+broke every reply unwrap as "unexpected sender"); (2) the merged relay channel
+interleaves per-relay orders, so the NEXT round's announcement can beat our
+round event — the grace window drains the in-flight event before restarting.
+
+**Relay-policy measurements (2026-12-05)**: all three default relays forwarded
+kind 21010 announcements live; kind 21015 was stored transiently (retrievable
+at ~109 s age) and pruned within ~1.5 h — the NIP-01 ephemeral-band behavior,
+now a measured data point for the v0.2 announcement-kind decision (stored kind
+vs the current continuous re-announce every 120 s). Full event ids must be
+captured at receipt time (the first completed round's event id survives only as
+a 10-char prefix; the second, `f8a75401bf416130e925db09bff3a584a47d4b66c82c098f1234e0e4330d2385`,
+in full).
+
+**The eCash Signet chain (public config, `https://drivechain.dev/config`)**:
+family `ecash`, ticker ECX, network magic `855620c3`, p2p
+`node.signet.drivechain.info:38333`; Fulcrum `node.signet.drivechain.info:50002`
+(ssl) / `:50001` (tcp); esplora `https://esplora.signet.drivechain.info`;
+explorer tx template `https://explorer.signet.drivechain.info/tx/{txid}`;
+**faucet at `https://node.signet.drivechain.info` — 3 ECX per claim, 3600 s
+cooldown**. Address format = Bitcoin-signet params (bech32 HRP `tb`). The
+signet player-dev wallet for the BIP-143 tranche (native segwit P2WPKH):
+`tb1q5dec96whq76avz9tcfcv8ns05w6ewv6ks7d4m6` (esplora-verified); key archived
+outside the repo per convention (testnet dev grade).
+
+**Next tranche order**: (1) BIP-143 signature verification of the assembled
+transaction + the broadcast path — the FIRST ON-CHAIN tranche, funded by the
+faucet wallet above (one 3-ECX claim funds a full real round at the 0.1-ECX
+pool class; the 1-ECX class needs three hourly claims); (2) the TS player port
+into the sidecoin shared package behind the same vectors; (3) the Docker Hub
+README for `nyusternie/fusion-coord` — user approval required before the image
+publishes. eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026) with
+BIP-300/301 drivechains — NOT the XEC chain.
+
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 
 **Read this section FIRST.** The one-paragraph state: the Nito team's reload request
