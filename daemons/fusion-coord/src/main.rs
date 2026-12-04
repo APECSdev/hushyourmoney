@@ -28,6 +28,21 @@
 //                              --kind <n>            announcement kind
 //                                                    (default 21010, the
 //                                                    v0.2 review band)
+//
+//   fusion-coord player   — a live player joining a serving
+//                            coordinator over the real relays: the
+//                            complete wire flow (join → register →
+//                            components → the published round), with
+//                            fresh-wrap retries and automatic
+//                            re-joining on round rollover. Flags:
+//                              --coordinator <hex>   the pinned key (required)
+//                              --relays <url,url,…>  default: the same set
+//                              --network <id>        default: signet
+//                              --players <n>        synthetic players
+//                                                    (default 3 — a pool
+//                                                    minimum)
+//                              --excess <sats>      declared excess fee
+//                                                    (default 45)
 
 use fusion_coord::crypto;
 use fusion_coord::identity::CoordinatorIdentity;
@@ -48,8 +63,9 @@ fn main() {
         }
         "demo" => demo(),
         "serve" => serve(),
+        "player" => player(),
         other => {
-            eprintln!("unknown mode: {other} (keygen | demo | serve)");
+            eprintln!("unknown mode: {other} (keygen | demo | serve | player)");
             std::process::exit(2);
         }
     }
@@ -113,6 +129,64 @@ fn serve() {
     }
     if let Err(e) = fusion_coord::serve::serve(&cfg) {
         eprintln!("serve: {e}");
+        std::process::exit(1);
+    }
+}
+
+fn player() {
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let mut cfg = fusion_coord::live_player::PlayerConfig {
+        coordinator_hex: String::new(),
+        relays: fusion_coord::serve::DEFAULT_RELAYS.iter().map(|s| s.to_string()).collect(),
+        network_id: "signet".to_string(),
+        players: 3,
+        excess: 45,
+    };
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        let value = |i: &mut usize| -> Option<String> {
+            *i += 1;
+            args.get(*i).cloned()
+        };
+        match arg.as_str() {
+            "--coordinator" => {
+                cfg.coordinator_hex = value(&mut i).expect("--coordinator needs the pinned key")
+            }
+            "--relays" => {
+                cfg.relays = value(&mut i)
+                    .expect("--relays needs a comma list")
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            }
+            "--network" => cfg.network_id = value(&mut i).expect("--network needs an id"),
+            "--players" => {
+                cfg.players = value(&mut i)
+                    .expect("--players needs a number")
+                    .parse()
+                    .expect("--players must be a number")
+            }
+            "--excess" => {
+                cfg.excess = value(&mut i)
+                    .expect("--excess needs a sat amount")
+                    .parse()
+                    .expect("--excess must be a number")
+            }
+            other => {
+                eprintln!("unknown player flag: {other}");
+                std::process::exit(2);
+            }
+        }
+        i += 1;
+    }
+    if cfg.coordinator_hex.is_empty() {
+        eprintln!("player: --coordinator <pinned-key-hex> is required");
+        std::process::exit(2);
+    }
+    if let Err(e) = fusion_coord::live_player::run_player(&cfg) {
+        eprintln!("player: {e}");
         std::process::exit(1);
     }
 }

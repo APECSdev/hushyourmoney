@@ -26,6 +26,7 @@
 pub mod crypto;
 pub mod event;
 pub mod identity;
+pub mod live_player;
 pub mod nip44;
 pub mod nip59;
 pub mod player;

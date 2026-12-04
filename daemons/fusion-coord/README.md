@@ -83,6 +83,13 @@ docker run --rm fusion-coord:v0.1 demo
 fusion-coord serve --secret-file <path>     # the live round loop
   [--relays wss://a,wss://b] [--network signet] [--tier 100000000]
   [--kind 21010] [--min-players 3] [--max-players 12]
+fusion-coord player --coordinator <pin>    # a live player joining a serving
+  [--relays …] [--network signet]           # coordinator over the real relays:
+  [--players 3] [--excess 45]              # join → register → components →
+                                           # the published round, with fresh-
+                                           # wrap retries, automatic re-join on
+                                           # round rollover, and full receipt
+                                           # verification of the ROUND event
 ```
 
 The `keygen` mode prints the identity pair: the PUBLIC key is the PIN
@@ -135,6 +142,12 @@ Docker Hub — the same registry account as the project's site image
   reconnect + replay)
 - `src/serve.rs` — the live round loop (announce → intake → assemble →
   publish, deadlines + idempotent intake)
+- `src/live_player.rs` — the live player CLI (the dev/test harness that
+  joins a serving coordinator over the real relays and verifies the
+  published round — the first live end-to-end signet round completed
+  through it: 6 players, 138 components, the published ROUND event
+  signature-verified against the pin, session hash matching the
+  coordinator's own assembly log)
 - `src/round.rs` — the phase machine (registration, intake, assembly,
   session hash, blame checks)
 - `src/proof.rs` — blame-proof envelopes + the deterministic
@@ -153,3 +166,4 @@ Docker Hub — the same registry account as the project's site image
 - `tests/wire_tests.rs` — the full round through the wire path
   (codecs, gift wraps, out-of-order registration, stale nonces)
 - `tests/relay_live.rs` — the read-only live relay smoke (#[ignore])
+  (player mode itself is exercised live, not in the suite)
