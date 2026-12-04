@@ -3,7 +3,8 @@
 // The eCashFusion cryptographic core — the Rust half of the
 // cross-language parity contract. Every rule here mirrors the TypeScript
 // wallet-side verifier (packages/shared/src/fusion/) BYTE FOR BYTE via
-// the committed golden vectors (packages/shared/src/fusion/vectors.json):
+// the committed golden vectors (CANONICAL: the APECSdev/ecash-fusion EIP
+// repo, conformance/vectors.json — synced copies here and in sidecoin):
 // the daemon must produce exactly what the wallets accept.
 //
 // Contents:

@@ -10,10 +10,12 @@
 # tranche.
 #
 # Cross-language parity: every crypto rule the wallets verify is pinned
-# byte-for-byte by the committed golden vectors at
-# packages/shared/src/fusion/vectors.json — consumed by this crate's
-# tests AND the TypeScript suite (@sidecoin/shared). Two implementations,
-# one oracle (the regen tool lives in packages/shared/scripts/).
+# byte-for-byte by the committed golden vectors (CANONICAL: the
+# APECSdev/ecash-fusion EIP repo, conformance/vectors.json — synced
+# copies consumed by this crate's tests AND the TypeScript suite
+# @sidecoin/shared). Two implementations, one oracle (the canonical
+# regen tool: the EIP repo's conformance/ reference copy, executed in
+# the sidecoin monorepo beside the production TS functions).
 
 [package]
 name = "fusion-coord"
