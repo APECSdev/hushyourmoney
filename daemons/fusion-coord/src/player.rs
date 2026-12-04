@@ -79,18 +79,66 @@ pub fn build_player_scripts(
     output_scripts: &[String],
     declared_excess: i64,
 ) -> PlayerMaterial {
-    let n_outputs = output_scripts.len();
-    assert!(inputs.len() + n_outputs <= params.components_per_player);
-    assert!(inputs.len() >= 1 && n_outputs >= 1);
-
+    assert!(inputs.len() + output_scripts.len() <= params.components_per_player);
+    assert!(inputs.len() >= 1 && !output_scripts.is_empty());
     // Fee arithmetic first: total in − declared excess − component fees
     // = what the outputs may spend (all ≥ dust).
     let input_total: u64 = inputs.iter().map(|i| i.3).sum();
     let fee_in = params.input_component_fee() as i128 * inputs.len() as i128;
-    let fee_out = params.output_component_fee() as i128 * n_outputs as i128;
+    let fee_out = params.output_component_fee() as i128 * output_scripts.len() as i128;
     let spendable = input_total as i128 - declared_excess as i128 - fee_in - fee_out;
-    assert!(spendable >= (DUST * n_outputs as i128), "outputs fall below dust");
+    assert!(spendable >= (DUST * output_scripts.len() as i128), "outputs fall below dust");
 
+    // Even split (the SYNTHETIC shape — the demo and the tests; the
+    // REAL-INPUT mode uses build_player_outputs with a varied,
+    // denomination-mixed allocator instead: real fusion outputs are a
+    // mix of round amounts and organic remainders, never clones).
+    let n = output_scripts.len() as i128;
+    let per_output = (spendable / n) as u64;
+    let mut remainder = spendable - per_output as i128 * n;
+    let outputs: Vec<(String, u64)> = output_scripts
+        .iter()
+        .map(|s| {
+            let mut amount = per_output;
+            if remainder > 0 {
+                amount += 1;
+                remainder -= 1;
+            }
+            (s.clone(), amount)
+        })
+        .collect();
+    build_player_outputs(params, inputs, &outputs, declared_excess)
+}
+
+/// Build a player with CALLER-SUPPLIED output components — (script,
+/// amount) pairs with EXPLICIT amounts. The real-input mode's allocator
+/// (round denominations + the organic remainder) lands here; the amount
+/// arithmetic is asserted EXACT: Σ inputs − declared excess − component
+/// fees must equal Σ outputs (the engine's fee-arithmetic check, caught
+/// at build time instead of assembly time).
+pub fn build_player_outputs(
+    params: &RoundParams,
+    inputs: &[([u8; 32], u32, String, u64)],
+    outputs: &[(String, u64)],
+    declared_excess: i64,
+) -> PlayerMaterial {
+    assert!(inputs.len() + outputs.len() <= params.components_per_player);
+    assert!(inputs.len() >= 1 && !outputs.is_empty());
+
+    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
+    let fee_in = params.input_component_fee() as i128 * inputs.len() as i128;
+    let fee_out = params.output_component_fee() as i128 * outputs.len() as i128;
+    let spendable = input_total as i128 - declared_excess as i128 - fee_in - fee_out;
+    let out_sum: i128 = outputs.iter().map(|o| o.1 as i128).sum();
+    assert_eq!(
+        out_sum, spendable,
+        "outputs must spend inputs − excess − component fees exactly"
+    );
+    for (_, amount) in outputs {
+        assert!(*amount as i128 >= DUST, "output {amount} below dust");
+    }
+
+    let n_outputs = outputs.len();
     let n_blanks = params.components_per_player - inputs.len() - n_outputs;
     let mut openings: Vec<Opening> = Vec::new();
     let mut commitments: Vec<ComponentCommitment> = Vec::new();
@@ -122,16 +170,10 @@ pub fn build_player_scripts(
             &mut comm_keys,
         );
     }
-    // Outputs: even split of the spendable amount (dust-safe).
-    let per_output = (spendable / n_outputs as i128) as u64;
-    let mut remainder = spendable - per_output as i128 * n_outputs as i128;
-    for script_hex in output_scripts {
-        let mut amount = per_output;
-        if remainder > 0 {
-            amount += 1;
-            remainder -= 1;
-        }
+    // Outputs: the caller's explicit (script, amount) components.
+    for (script_hex, amount) in outputs {
         let script_hex = script_hex.clone();
+        let amount = *amount;
         push(
             ComponentKind::Output,
             amount,

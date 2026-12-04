@@ -39,7 +39,7 @@ use crate::crypto::{point_hex_compressed, pubkey_x_only, random_scalar};
 use crate::event::NostrEvent;
 use crate::identity::verify_announcement;
 use crate::nip59;
-use crate::player::{build_player, build_player_scripts, PlayerMaterial};
+use crate::player::{build_player, build_player_outputs, PlayerMaterial};
 use crate::relay::RelayPool;
 use crate::round::{RoundParams, TxSkeleton, TxInput, TxOutput};
 use crate::wire::{
@@ -66,26 +66,51 @@ pub struct PlayerConfig {
     pub players: usize,
     pub excess: i64,
     /// REAL-INPUT mode: one entry per player, each funding its round
-    /// input with a REAL on-chain UTXO under its own key. When set,
+    /// inputs with REAL on-chain UTXOs under its own key. When set,
     /// this overrides `players` (one player per entry) and — after the
     /// published skeleton verifies — each player signs its inputs
     /// (BIP-143 v0 P2WPKH) and submits the signatures (kind 21016)
     /// until the coordinator broadcasts and the tx confirms on chain.
-    pub wallet: Option<Vec<RealUtxo>>,
+    pub wallet: Option<Vec<WalletPlayer>>,
     /// The esplora-style chain API base (the tx confirmation poll:
     /// GET {url}/api/tx/{txid}). Default: the signet explorer.
     pub chain_url: String,
 }
 
-/// One real player's funding UTXO + key (the wallet material for the
-/// BIP-143 tranche).
+/// One real player's wallet spec (the `--wallet` file's entries): the
+/// funding key, its UTXO(s), an optional per-player excess fee, and an
+/// optional output-component count (the real-world shape — players
+/// arrive with varied input counts, varied excesses, and produce a
+/// MIX of output denominations, never clones).
 #[derive(Clone)]
-pub struct RealUtxo {
+pub struct WalletPlayer {
+    /// The 32-byte private-key scalar hex (signs all this player's
+    /// inputs; every input component declares this key's pubkey).
+    pub key_hex: String,
+    /// Per-player declared excess fee — falls back to the global
+    /// `--excess` when None.
+    pub excess: Option<i64>,
+    /// Output-component count — when None, varied by player index
+    /// (the 2/3/1/4 pattern).
+    pub outputs: Option<usize>,
+    pub utxos: Vec<WalletUtxo>,
+}
+
+#[derive(Clone)]
+pub struct WalletUtxo {
     /// Display-order txid hex.
     pub txid_hex: String,
     pub vout: u32,
     pub amount: u64,
-    /// The 32-byte private-key scalar hex.
+}
+
+/// One real player's funding UTXO + key (the simple `--real-utxo`/
+/// `--real-key` form — one player per pair).
+#[derive(Clone)]
+pub struct RealUtxo {
+    pub txid_hex: String,
+    pub vout: u32,
+    pub amount: u64,
     pub key_hex: String,
 }
 
@@ -111,14 +136,15 @@ struct LivePlayer {
 /// A real player's on-chain material.
 struct RealSpec {
     key: [u8; 32],
-    txid: [u8; 32],
-    vout: u32,
-    amount: u64,
-    /// The compressed-pubkey hex declared in the input component.
+    /// The UTXOs this player spends (txid display order, vout, amount).
+    utxos: Vec<([u8; 32], u32, u64)>,
+    /// The compressed-pubkey hex declared in every input component.
     pubkey_hex: String,
-    /// The fresh output keys (private), parallel to `out_scripts`.
+    /// The fresh output keys (private), parallel to `out_scripts` /
+    /// `out_amounts`.
     out_keys: Vec<[u8; 32]>,
     out_scripts: Vec<String>,
+    out_amounts: Vec<u64>,
 }
 
 fn unix_now() -> u64 {
@@ -155,26 +181,70 @@ fn build_material(params: &RoundParams, excess: i64) -> PlayerMaterial {
     )
 }
 
-/// One REAL player's material: the funded UTXO as the single input
-/// component (declared under the wallet key's compressed pubkey), and
-/// the outputs as FRESH keys the player generates — the fused outputs
-/// return to the player's own wallet. Returns the spec alongside the
+/// One REAL player's material — the REAL-WORLD shape: ALL of the
+/// player's funded UTXOs as input components (declared under the
+/// wallet key's compressed pubkey), and the outputs as FRESH keys the
+/// player generates, in a MIXED-DENOMINATION allocation (round amounts
+/// at varied granularities + the organic remainder — real fusion
+/// outputs are a mix, never clones). Returns the spec alongside the
 /// engine material (the receipts print the output keys — they hold
 /// real funds).
-fn build_real_material(params: &RoundParams, entry: &RealUtxo, excess: i64) -> Result<(PlayerMaterial, RealSpec), String> {
+fn build_real_material(
+    params: &RoundParams,
+    entry: &WalletPlayer,
+    default_excess: i64,
+    player_index: usize,
+) -> Result<(PlayerMaterial, RealSpec), String> {
+    if entry.utxos.is_empty() {
+        return Err(format!("player {player_index}: no UTXOs in the wallet spec"));
+    }
     let key: [u8; 32] = hex::decode(&entry.key_hex)
         .map_err(|_| "real key is not hex".to_string())?
         .try_into()
         .map_err(|_| "real key must be 32 bytes".to_string())?;
-    let txid: [u8; 32] = hex::decode(&entry.txid_hex)
-        .map_err(|_| "real utxo txid is not hex".to_string())?
-        .try_into()
-        .map_err(|_| "real utxo txid must be 32 bytes".to_string())?;
     let secret = crate::crypto::scalar_from_bytes_strict(&key)
         .ok_or("real key is not a valid secp256k1 scalar".to_string())?;
     let pubkey_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * secret));
-    // Two fresh output keys per player — the fused funds come home.
-    let out_keys: Vec<[u8; 32]> = (0..2).map(|_| random32()).collect();
+
+    // Inputs: every funded UTXO under the wallet key.
+    let mut inputs: Vec<([u8; 32], u32, String, u64)> = Vec::with_capacity(entry.utxos.len());
+    let mut utxos: Vec<([u8; 32], u32, u64)> = Vec::with_capacity(entry.utxos.len());
+    for u in &entry.utxos {
+        let txid: [u8; 32] = hex::decode(&u.txid_hex)
+            .map_err(|_| "real utxo txid is not hex".to_string())?
+            .try_into()
+            .map_err(|_| "real utxo txid must be 32 bytes".to_string())?;
+        inputs.push((txid, u.vout, pubkey_hex.clone(), u.amount));
+        utxos.push((txid, u.vout, u.amount));
+    }
+
+    // Output count: per-player override, else the varied pattern.
+    let n_out = entry.outputs.unwrap_or(match player_index % 4 {
+        0 => 2,
+        1 => 3,
+        2 => 1,
+        _ => 4,
+    });
+    let excess = entry.excess.unwrap_or(default_excess);
+
+    // The spendable: Σ inputs − excess − component fees (the exact
+    // arithmetic the engine enforces at assembly).
+    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
+    let spendable = input_total as i128
+        - excess as i128
+        - params.input_component_fee() as i128 * inputs.len() as i128
+        - params.output_component_fee() as i128 * n_out as i128;
+    if spendable < (crate::round::DUST_LIMIT_SATS as i128) * n_out as i128 {
+        return Err(format!(
+            "player {player_index}: spendable {spendable} cannot fund {n_out} dust-safe outputs"
+        ));
+    }
+
+    // The MIXED-DENOMINATION allocation: round amounts at varied
+    // granularities (10M / 1M / 100k) + the organic remainder carrying
+    // the odd sats — the shape real fusions produce.
+    let amounts = allocate_outputs(spendable as u64, n_out, player_index);
+    let out_keys: Vec<[u8; 32]> = (0..n_out).map(|_| random32()).collect();
     let out_scripts: Vec<String> = out_keys
         .iter()
         .map(|k| {
@@ -184,10 +254,52 @@ fn build_real_material(params: &RoundParams, entry: &RealUtxo, excess: i64) -> R
             format!("0014{}", hex::encode(bip143::hash160(&pub_bytes)))
         })
         .collect();
-    let amount = entry.amount;
-    let material = build_player_scripts(params, &[(txid, entry.vout, pubkey_hex.clone(), amount)], &out_scripts, excess);
-    let spec = RealSpec { key, txid, vout: entry.vout, amount, pubkey_hex, out_keys, out_scripts };
+    let outputs: Vec<(String, u64)> = out_scripts
+        .iter()
+        .cloned()
+        .zip(amounts.iter().cloned())
+        .collect();
+    let material = build_player_outputs(params, &inputs, &outputs, excess);
+    let spec = RealSpec {
+        key,
+        utxos,
+        pubkey_hex,
+        out_keys,
+        out_scripts,
+        out_amounts: amounts,
+    };
     Ok((material, spec))
+}
+
+/// The varied, organic output allocation — round denominations + the
+/// remainder: for n outputs, the first n−1 are ROUND amounts (a
+/// decreasing share of the spendable at varied granularities — 10M,
+/// 1M, 100k — so the outputs read like ordinary wallet activity), and
+/// the LAST output carries the organic remainder with its odd sats.
+/// All amounts are distinct by construction and dust-safe (the build
+/// asserts the exact sum).
+pub fn allocate_outputs(spendable: u64, n: usize, seed: usize) -> Vec<u64> {
+    const GRANULARITY: [u64; 3] = [10_000_000, 1_000_000, 100_000];
+    const WEIGHTS: [[f64; 3]; 3] = [[0.55, 0.00, 0.00], [0.42, 0.28, 0.00], [0.36, 0.26, 0.18]];
+    let weights = WEIGHTS[n.saturating_sub(2).min(2)];
+    let mut amounts = Vec::with_capacity(n);
+    let mut used: u128 = 0;
+    for i in 0..n.saturating_sub(1) {
+        let mut gran = GRANULARITY[(i + seed) % 3];
+        let share = (spendable as f64 * weights[i]) as u64;
+        // Never let the granularity swallow the share (a small wallet
+        // with 4 outputs must not round to zero) — step down until it
+        // fits, and keep the chunk dust-safe.
+        while gran > share && gran > 100_000 {
+            gran /= 10;
+        }
+        let amount = if gran <= share { (share / gran) * gran } else { share };
+        amounts.push(amount);
+        used += amount as u128;
+    }
+    let remainder = spendable as u128 - used;
+    amounts.push(remainder as u64);
+    amounts
 }
 
 /// Run the live player until one round completes. Prints the receipts.
@@ -318,8 +430,9 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
                 let (material, real) = match (&cfg.wallet, i) {
                     (Some(wallet), _) if i < wallet.len() => {
                         let entry = &wallet[i];
-                        let (m, spec) = build_real_material(&params, entry, cfg.excess)
-                            .unwrap_or_else(|e| panic!("real player {i}: {e}"));
+                        let (m, spec) =
+                            build_real_material(&params, entry, cfg.excess, i)
+                                .unwrap_or_else(|e| panic!("real player {i}: {e}"));
                         (m, Some(spec))
                     }
                     _ => (build_material(&params, cfg.excess), None),
@@ -394,12 +507,25 @@ fn signature_phase(
             .inputs
             .iter()
             .enumerate()
-            .filter(|(_, input)| input.txid == real.txid && input.vout == real.vout)
+            .filter(|(_, input)| {
+                real.utxos.iter().any(|(t, v, _)| input.txid == *t && input.vout == *v)
+            })
             .map(|(idx, input)| (idx, input.amount, input.pubkey.clone()))
             .collect();
         for (idx, amount, pubkey) in ours {
-            if amount != real.amount {
-                return Err(format!("player {i}: skeleton input amount {amount} ≠ wallet amount {}", real.amount));
+            let expected = real
+                .utxos
+                .iter()
+                .find_map(|(t, v, a)| {
+                    if tx.inputs[idx].txid == *t && tx.inputs[idx].vout == *v {
+                        Some(*a)
+                    } else {
+                        None
+                    }
+                })
+                .expect("the filter matched");
+            if amount != expected {
+                return Err(format!("player {i}: skeleton input amount {amount} ≠ wallet amount {expected}"));
             }
             if hex::encode(&pubkey) != real.pubkey_hex {
                 return Err(format!("player {i}: skeleton input pubkey ≠ our declared pubkey"));
@@ -586,7 +712,9 @@ fn handle_sig_gift(gift: &NostrEvent, players: &mut [LivePlayer], round_key_hex:
 }
 
 /// The real-mode completion receipts — the txid, the explorer link,
-/// and the fresh output keys (they hold the player's fused funds).
+/// and the per-player material (the fresh output keys hold the
+/// player's fused funds; the amounts show the mixed-denomination
+/// shape).
 fn print_real_receipts(txid: &str, fee: &i128, players: &[LivePlayer], network: &str) {
     println!("FUSION TX BROADCAST — the round is complete");
     println!("  txid     : {txid}");
@@ -597,9 +725,18 @@ fn print_real_receipts(txid: &str, fee: &i128, players: &[LivePlayer], network: 
     }
     for (i, p) in players.iter().enumerate() {
         if let Some(real) = &p.real {
-            println!("  player {i} output keys (hold the fused funds — archive them):");
+            println!("  player {i}:");
+            for (t, v, a) in &real.utxos {
+                println!("    input  {}:{} — {a} sats", hex::encode(t), v);
+            }
             for (j, k) in real.out_keys.iter().enumerate() {
-                println!("    output {j} key: {} → script {}", hex::encode(k), real.out_scripts[j]);
+                println!(
+                    "    output {} — {} sats → key {} → script {}",
+                    j,
+                    real.out_amounts[j],
+                    hex::encode(k),
+                    real.out_scripts[j]
+                );
             }
         }
     }

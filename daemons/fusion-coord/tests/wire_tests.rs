@@ -431,3 +431,66 @@ fn full_round_signs_and_assembles_bip143() {
     let raw = tx.hex();
     assert!(raw.len() / 2 > 500, "signed tx hex is substantial: {} B", raw.len() / 2);
 }
+
+/// The REAL-WORLD allocation rules: the mixed-denomination allocator
+/// must produce n DISTINCT, dust-safe amounts summing EXACTLY to the
+/// spendable (the engine's fee arithmetic holds by construction), with
+/// the round denominations at varied granularities and the organic
+/// remainder carrying the odd sats — and a multi-input,
+/// varied-outputs player must build and sign cleanly.
+#[test]
+fn real_world_allocation_is_varied_and_exact() {
+    use fusion_coord::live_player::allocate_outputs;
+    use fusion_coord::player::build_player_outputs;
+
+    // Varied spendables (the 8-player real-world scale), varied output
+    // counts, varied seeds — every allocation must be exact + distinct.
+    for (spendable, n, seed) in [
+        (137_250_000u64 - 5_000, 2usize, 0usize),
+        (96_415_000 - 4_000, 3, 1),
+        (13_260_800 - 3_000, 1, 2),
+        (58_720_000 - 2_500, 4, 3),
+        (45_910_000 - 1_800, 2, 5),
+        (13_260_800 - 3_100, 4, 7), // small wallet, 4 outputs — no zero-chunks
+    ] {
+        let amounts = allocate_outputs(spendable, n, seed);
+        assert_eq!(amounts.len(), n);
+        assert_eq!(amounts.iter().sum::<u64>(), spendable, "exact sum");
+        for a in &amounts {
+            assert!(*a as i128 >= 546, "dust-safe: {a}");
+        }
+        let mut sorted = amounts.clone();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), n, "distinct amounts: {amounts:?}");
+        // The organic remainder carries the odd sats.
+        let last = *amounts.last().unwrap();
+        assert!(last % 100_000 != 0 || n == 1, "remainder is organic: {last}");
+    }
+
+    // A multi-input, varied-outputs player builds exactly: a player
+    // with 2 inputs (90M + 47.25M) and 3 allocated outputs.
+    let params = RoundParams::tier_default(100_000_000);
+    let key: [u8; 32] = [0x33; 32];
+    let secret = fusion_coord::crypto::scalar_from_bytes_strict(&key).unwrap();
+    let pubkey_hex = fusion_coord::crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
+    let excess = 250i64;
+    let spendable = 90_000_000 + 47_250_000 - excess - 2 * 136 - 3 * 62;
+    let outputs: Vec<(String, u64)> = allocate_outputs(spendable as u64, 3, 1)
+        .into_iter()
+        .enumerate()
+        .map(|(i, amount)| (format!("0014{}", hex::encode([0x60 + i as u8; 20])), amount))
+        .collect();
+    let material = build_player_outputs(
+        &params,
+        &[
+            ([0xa1; 32], 0, pubkey_hex.clone(), 90_000_000),
+            ([0xa2; 32], 1, pubkey_hex.clone(), 47_250_000),
+        ],
+        &outputs,
+        excess,
+    );
+    // The registration's blind balance opening is exactly the declared
+    // excess — the fee arithmetic held at build time.
+    assert_eq!(material.registration.total_amount, excess);
+}

@@ -46,7 +46,7 @@
 
 use fusion_coord::crypto;
 use fusion_coord::identity::CoordinatorIdentity;
-use fusion_coord::live_player::RealUtxo;
+use fusion_coord::live_player::{WalletPlayer, WalletUtxo};
 use fusion_coord::player::{build_player, describe_component};
 use fusion_coord::round::{RoundCoordinator, RoundParams};
 use fusion_coord::serve::{ServeConfig};
@@ -73,20 +73,22 @@ fn main() {
     }
 }
 
-/// SPEND MODE — a minimal one-input P2WPKH spender, the on-chain
+/// SPEND MODE — a minimal multi-input P2WPKH spender, the on-chain
 /// exercise of the BIP-143 layer: build, sign, and (unless --dry)
-/// broadcast a real transaction. This is the split tool for the fusion
-/// rounds (one funded UTXO → N player UTXOs) and doubles as the
-/// on-chain proof of the signer before a live round: if a split
-/// confirms, the same code path signs the fusion tx correctly.
+/// broadcast a real transaction. This is the split/sweep tool for the
+/// fusion rounds (N funded UTXOs under M keys → N player UTXOs — the
+/// real-world redistribution shape) and doubles as the on-chain proof
+/// of the signer before a live round: if a split confirms, the same
+/// code path signs the fusion tx correctly. `--utxo` and `--key` are
+/// REPEATABLE and pair one-to-one in order (input i is signed by key i).
 ///
-///   fusion-coord spend --key <hex> --utxo txid:vout:amount \
+///   fusion-coord spend --utxo txid:vout:amount --key <hex> [--utxo … --key …] \
 ///                     --fee <sats> --out <scripthex>:<amount [--out …] \
 ///                     [--url <esplora base>] [--dry]
 fn spend() {
     let args: Vec<String> = std::env::args().skip(2).collect();
-    let mut key_hex = String::new();
-    let mut utxo = String::new();
+    let mut utxos: Vec<String> = Vec::new();
+    let mut keys: Vec<String> = Vec::new();
     let mut fee: u64 = 0;
     let mut outs: Vec<(String, u64)> = Vec::new();
     let mut url = "https://explorer.signet.drivechain.info".to_string();
@@ -99,8 +101,8 @@ fn spend() {
             args.get(*i).cloned()
         };
         match arg.as_str() {
-            "--key" => key_hex = value(&mut i).expect("--key needs a 32-byte hex"),
-            "--utxo" => utxo = value(&mut i).expect("--utxo needs txid:vout:amount"),
+            "--utxo" => utxos.push(value(&mut i).expect("--utxo needs txid:vout:amount")),
+            "--key" => keys.push(value(&mut i).expect("--key needs a 32-byte hex")),
             "--fee" => fee = value(&mut i).expect("--fee needs sats").parse().expect("--fee must be a number"),
             "--out" => {
                 let o = value(&mut i).expect("--out needs scripthex:amount");
@@ -116,38 +118,50 @@ fn spend() {
         }
         i += 1;
     }
-    if key_hex.is_empty() || utxo.is_empty() || outs.is_empty() {
-        eprintln!("spend: --key, --utxo, and at least one --out are required");
+    if utxos.is_empty() || outs.is_empty() {
+        eprintln!("spend: at least one --utxo and one --out are required");
         std::process::exit(2);
     }
-    let key: [u8; 32] = hex::decode(key_hex.trim_start_matches("0x"))
-        .expect("key is hex")
-        .try_into()
-        .expect("key must be 32 bytes");
-    let parts: Vec<&str> = utxo.split(':').collect();
-    if parts.len() != 3 {
-        eprintln!("spend: --utxo must be txid:vout:amount");
+    if utxos.len() != keys.len() {
+        eprintln!("spend: --utxo and --key must pair one-to-one (got {} / {})", utxos.len(), keys.len());
         std::process::exit(2);
     }
-    let secret = crypto::scalar_from_bytes_strict(&key).expect("key is a valid secp256k1 scalar");
-    let pubkey_hex = crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
-    let amount: u64 = parts[2].parse().expect("utxo amount must be a number");
-    let outs_sum: u64 = outs.iter().map(|(_, a)| *a).sum();
-    if outs_sum + fee != amount {
-        eprintln!("spend: inputs {amount} ≠ outputs {outs_sum} + fee {fee} (off by {})", amount as i128 - outs_sum as i128 - fee as i128);
-        std::process::exit(2);
-    }
-    let mut tx = fusion_coord::bip143::ConsensusTx {
-        version: fusion_coord::bip143::TX_VERSION,
-        locktime: 0,
-        inputs: vec![fusion_coord::bip143::CtxInput {
+    let mut inputs = Vec::with_capacity(utxos.len());
+    let mut key_bytes: Vec<[u8; 32]> = Vec::with_capacity(keys.len());
+    let mut total_in: u64 = 0;
+    for (u, k) in utxos.iter().zip(keys.iter()) {
+        let parts: Vec<&str> = u.split(':').collect();
+        if parts.len() != 3 {
+            eprintln!("spend: --utxo must be txid:vout:amount (got {u})");
+            std::process::exit(2);
+        }
+        let key: [u8; 32] = hex::decode(k.trim_start_matches("0x"))
+            .expect("key is hex")
+            .try_into()
+            .expect("key must be 32 bytes");
+        let secret = crypto::scalar_from_bytes_strict(&key).expect("key is a valid secp256k1 scalar");
+        let pubkey_hex = crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
+        let amount: u64 = parts[2].parse().expect("utxo amount must be a number");
+        total_in += amount;
+        key_bytes.push(key);
+        inputs.push(fusion_coord::bip143::CtxInput {
             txid: hex::decode(parts[0]).expect("txid is hex").try_into().expect("txid must be 32 bytes"),
             vout: parts[1].parse().expect("vout must be a number"),
             amount,
             pubkey: hex::decode(&pubkey_hex).expect("pubkey hex"),
             sequence: fusion_coord::bip143::SEQUENCE_RBF,
             sig: None,
-        }],
+        });
+    }
+    let outs_sum: u64 = outs.iter().map(|(_, a)| *a).sum();
+    if outs_sum + fee != total_in {
+        eprintln!("spend: inputs {total_in} ≠ outputs {outs_sum} + fee {fee} (off by {})", total_in as i128 - outs_sum as i128 - fee as i128);
+        std::process::exit(2);
+    }
+    let mut tx = fusion_coord::bip143::ConsensusTx {
+        version: fusion_coord::bip143::TX_VERSION,
+        locktime: 0,
+        inputs,
         outputs: outs
             .into_iter()
             .map(|(script_hex, amount)| fusion_coord::bip143::CtxOutput {
@@ -156,12 +170,14 @@ fn spend() {
             })
             .collect(),
     };
-    let sig = tx.sign_input(0, &key).expect("signing");
-    assert!(tx.verify_sig_at(0, &sig), "self-verification");
+    for (idx, key) in key_bytes.iter().enumerate() {
+        let sig = tx.sign_input(idx, key).expect("signing");
+        assert!(tx.verify_sig_at(idx, &sig), "self-verification");
+    }
     let raw = tx.hex();
     println!("spend tx built and signed:");
     println!("  txid : {}", tx.txid_hex());
-    println!("  fee  : {} sats · {} B", tx.fee_sats(), raw.len() / 2);
+    println!("  inputs: {} · fee: {} sats · {} B", tx.inputs.len(), tx.fee_sats(), raw.len() / 2);
     if dry {
         println!("  raw  : {raw}");
         return;
@@ -252,6 +268,7 @@ fn player() {
     // player per pair, funding its round input on-chain).
     let mut real_utxos: Vec<String> = Vec::new();
     let mut real_keys: Vec<String> = Vec::new();
+    let mut wallet_file: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
@@ -286,6 +303,7 @@ fn player() {
             }
             "--real-utxo" => real_utxos.push(value(&mut i).expect("--real-utxo needs txid:vout:amount")),
             "--real-key" => real_keys.push(value(&mut i).expect("--real-key needs a 32-byte key hex")),
+            "--wallet" => wallet_file = Some(value(&mut i).expect("--wallet needs a path")),
             "--chain-url" => cfg.chain_url = value(&mut i).expect("--chain-url needs a base URL"),
             other => {
                 eprintln!("unknown player flag: {other}");
@@ -306,11 +324,47 @@ fn player() {
                 eprintln!("player: --real-utxo must be txid:vout:amount (got {utxo})");
                 std::process::exit(2);
             }
-            wallet.push(RealUtxo {
-                txid_hex: parts[0].to_string(),
-                vout: parts[1].parse().expect("vout must be a number"),
-                amount: parts[2].parse().expect("amount must be a number"),
+            wallet.push(WalletPlayer {
                 key_hex: key.trim_start_matches("0x").to_string(),
+                excess: None,
+                outputs: None,
+                utxos: vec![WalletUtxo {
+                    txid_hex: parts[0].to_string(),
+                    vout: parts[1].parse().expect("vout must be a number"),
+                    amount: parts[2].parse().expect("amount must be a number"),
+                }],
+            });
+        }
+        cfg.wallet = Some(wallet);
+    }
+    // The --wallet file: the full real-world spec — per-player keys,
+    // UTXO lists, excesses, and output counts.
+    if let Some(path) = wallet_file {
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            eprintln!("player: cannot read --wallet {path}: {e}");
+            std::process::exit(2);
+        });
+        let entries: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap_or_else(|e| {
+            eprintln!("player: --wallet must be a JSON array of player objects: {e}");
+            std::process::exit(2);
+        });
+        let mut wallet = Vec::with_capacity(entries.len());
+        for (i, e) in entries.iter().enumerate() {
+            let utxos: Vec<WalletUtxo> = e["utxos"]
+                .as_array()
+                .unwrap_or_else(|| panic!("player {i}: no utxos array"))
+                .iter()
+                .map(|u| WalletUtxo {
+                    txid_hex: u["txid"].as_str().expect("utxo txid").to_string(),
+                    vout: u["vout"].as_u64().expect("utxo vout") as u32,
+                    amount: u["amount"].as_u64().expect("utxo amount"),
+                })
+                .collect();
+            wallet.push(WalletPlayer {
+                key_hex: e["keyHex"].as_str().expect("keyHex").trim_start_matches("0x").to_string(),
+                excess: e["excess"].as_i64(),
+                outputs: e["outputs"].as_u64().map(|o| o as usize),
+                utxos,
             });
         }
         cfg.wallet = Some(wallet);
