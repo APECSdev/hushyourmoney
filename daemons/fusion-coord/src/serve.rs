@@ -51,9 +51,20 @@ use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
-/// The family's verified public default relay set (the shuffle live
-/// probe, 2026-11-30). Users may add or replace via --relays.
-pub const DEFAULT_RELAYS: &[&str] = &["wss://nos.lol", "wss://relay.snort.social", "wss://nostr.mom"];
+/// The default relay pool — five public relays, health-verified live
+/// (REQ/EOSE probe 2026-12-05; the shuffle live probe 2026-11-30 for
+/// the original three). Design rule: keep AT LEAST THREE ACTIVE relays
+/// at all times — with five defaults, two can drop and the pool still
+/// holds the floor. The ephemeral-band announcements rely on this
+/// fan-out: every publish goes to every relay, and any live relay keeps
+/// a round alive. Users may add or replace via --relays.
+pub const DEFAULT_RELAYS: &[&str] = &[
+    "wss://nos.lol",
+    "wss://relay.snort.social",
+    "wss://nostr.mom",
+    "wss://relay.primal.net",
+    "wss://offchain.pub",
+];
 
 #[derive(Clone)]
 pub struct ServeConfig {

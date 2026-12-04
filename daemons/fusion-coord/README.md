@@ -46,14 +46,16 @@ open-source daemon and publish their own key).
   join → register → component intake pipeline over NIP-59 gift wraps,
   sealed replies under the fresh round key, and **serve mode**: the
   live announce → intake → assemble → publish loop over public
-  relays. Announcements and round events carry the family's network
-  tag (`--network`, signet by default; mainnet operation is a
-  deliberate flag) — mainnet, signet, and betanet pools never mix on
-  the shared relays.
+  relays — five public defaults, health-verified live; the pool keeps
+  AT LEAST THREE ACTIVE relays at all times (five defaults, so two can
+  drop and the floor still holds). Announcements and round events
+  carry the family's network tag (`--network`, signet by default;
+  mainnet operation is a deliberate flag) — mainnet, signet, and
+  betanet pools never mix on the shared relays.
 - **Not yet: the BIP-143 sighash signature verification** of assembled
   transactions and the broadcast path — the next tranche.
 
-### The wire vocabulary (draft band — the v0.2 kind review)
+### The wire vocabulary (draft band — the kind DECISION: ephemeral + re-announce, decided 2026-12-05)
 
 | Kind | Direction | Carries |
 | --- | --- | --- |

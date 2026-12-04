@@ -71,34 +71,52 @@ broke every reply unwrap as "unexpected sender"); (2) the merged relay channel
 interleaves per-relay orders, so the NEXT round's announcement can beat our
 round event — the grace window drains the in-flight event before restarting.
 
-**Relay-policy measurements (2026-12-05)**: all three default relays forwarded
+**Relay-policy measurements (2026-12-05)**: every default relay forwarded
 kind 21010 announcements live; kind 21015 was stored transiently (retrievable
-at ~109 s age) and pruned within ~1.5 h — the NIP-01 ephemeral-band behavior,
-now a measured data point for the v0.2 announcement-kind decision (stored kind
-vs the current continuous re-announce every 120 s). Full event ids must be
-captured at receipt time (the first completed round's event id survives only as
-a 10-char prefix; the second, `f8a75401bf416130e925db09bff3a584a47d4b66c82c098f1234e0e4330d2385`,
-in full).
+at ~109 s age) and pruned within ~1.5 h — the NIP-01 ephemeral-band behavior.
+Full event ids must be captured at receipt time (the first completed round's
+event id survives only as a 10-char prefix; the second,
+`f8a75401bf416130e925db09bff3a584a47d4b66c82c098f1234e0e4330d2385`, in full).
+
+**The kind decision — CLOSED (user, 2026-12-05)**: keep the ephemeral 21xxx
+draft band + the continuous re-announce loop (every 120 s);
+**auditability-from-relays is explicitly NOT a requirement** — participants
+capture their own signed receipts. Recorded in the EIP §5 + the open-questions
+queue.
+
+**The relay-count directive (user, 2026-12-05): ALWAYS keep at least THREE
+ACTIVE Nostr relays.** Implemented structurally: the default pool is now FIVE
+health-verified public relays (nos.lol, relay.snort.social, nostr.mom,
+relay.primal.net, offchain.pub — all five REQ/EOSE-probed live 2026-12-05;
+relay.nostr.bg is DNS-dead, nostr.wine 403, relay.damus.io 503), so two can
+drop and the pool still holds the three-relay floor. Every publish fans out to
+all five; intake dedups by event id, so any live relay keeps a round alive.
+All 31 tests green on the five-relay pool + the live relay smoke.
 
 **The eCash Signet chain (public config, `https://drivechain.dev/config`)**:
 family `ecash`, ticker ECX, network magic `855620c3`, p2p
 `node.signet.drivechain.info:38333`; Fulcrum `node.signet.drivechain.info:50002`
 (ssl) / `:50001` (tcp); esplora `https://esplora.signet.drivechain.info`;
 explorer tx template `https://explorer.signet.drivechain.info/tx/{txid}`;
-**faucet at `https://node.signet.drivechain.info` — 3 ECX per claim, 3600 s
-cooldown**. Address format = Bitcoin-signet params (bech32 HRP `tb`). The
-signet player-dev wallet for the BIP-143 tranche (native segwit P2WPKH):
+**faucet at `https://node.signet.drivechain.info`** (config amount 3 ECX,
+3600 s cooldown). Address format = Bitcoin-signet params (bech32 HRP `tb`).
+The signet player-dev wallet for the BIP-143 tranche (native segwit P2WPKH):
 `tb1q5dec96whq76avz9tcfcv8ns05w6ewv6ks7d4m6` (esplora-verified); key archived
-outside the repo per convention (testnet dev grade).
+outside the repo per convention (testnet dev grade). **FUNDED 2026-12-05**:
+faucet tx `d48199a6e19861b0033b10b06a4d130ada71e4464e902913fadb64c44e5d6eaf`
+paid the wallet **5 ECX = 500,000,000 sats** (vout[0], v0 P2WPKH; faucet change
+2.94B sats to its own address; fee 747 sats, 222 B) — funds one full real
+round at the 0.5-ECX pool class or nearly two at 0.1-ECX, fees included.
 
 **Next tranche order**: (1) BIP-143 signature verification of the assembled
-transaction + the broadcast path — the FIRST ON-CHAIN tranche, funded by the
-faucet wallet above (one 3-ECX claim funds a full real round at the 0.1-ECX
-pool class; the 1-ECX class needs three hourly claims); (2) the TS player port
-into the sidecoin shared package behind the same vectors; (3) the Docker Hub
-README for `nyusternie/fusion-coord` — user approval required before the image
-publishes. eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026) with
-BIP-300/301 drivechains — NOT the XEC chain.
+transaction + the broadcast path — the FIRST ON-CHAIN tranche, FUNDED (the
+faucet claim above): the player harness consumes the wallet's real signet
+UTXOs as component inputs, signs the published skeleton's inputs (BIP-143
+v0 P2WPKH sighash), and broadcasts — explorer-link receipts; (2) the TS
+player port into the sidecoin shared package behind the same vectors; (3) the
+Docker Hub README for `nyusternie/fusion-coord` — user approval required
+before the image publishes. eCash = the Bitcoin hard fork at block ~973,728
+(Oct 31 2026) with BIP-300/301 drivechains — NOT the XEC chain.
 
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 
