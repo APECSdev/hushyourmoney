@@ -108,15 +108,59 @@ paid the wallet **5 ECX = 500,000,000 sats** (vout[0], v0 P2WPKH; faucet change
 2.94B sats to its own address; fee 747 sats, 222 B) — funds one full real
 round at the 0.5-ECX pool class or nearly two at 0.1-ECX, fees included.
 
-**Next tranche order**: (1) BIP-143 signature verification of the assembled
-transaction + the broadcast path — the FIRST ON-CHAIN tranche, FUNDED (the
-faucet claim above): the player harness consumes the wallet's real signet
-UTXOs as component inputs, signs the published skeleton's inputs (BIP-143
-v0 P2WPKH sighash), and broadcasts — explorer-link receipts; (2) the TS
-player port into the sidecoin shared package behind the same vectors; (3) the
-Docker Hub README for `nyusternie/fusion-coord` — user approval required
-before the image publishes. eCash = the Bitcoin hard fork at block ~973,728
-(Oct 31 2026) with BIP-300/301 drivechains — NOT the XEC chain.
+**The BIP-143 tranche — COMPLETE (2026-12-05; commit `9f10619`)**: the
+on-chain transaction layer `src/bip143.rs` — consensus serialization, the
+v0 P2WPKH sighash, RFC-6979 low-S ECDSA sign/verify, witness assembly, the
+txid, the esplora broadcast + chain probe — with the pinned consensus
+constants (nVersion 2, RBF sequence 0xfffffffd, nLockTime 0 — the wallets'
+builder defaults; measured plain on the signet chain: the faucet tx itself
+is a version-2 transaction). Parity pinned by TWO oracles in
+`tests/bip143_tests.rs`: the official BIP-143 native-P2WPKH vector (the
+sighash + sub-hashes reproduce; our RFC-6979 signer reproduces the published
+signature byte-for-byte) and the wallets' node-verified golden vector
+(@sidecoin/shared's golden hex + txid — byte-exact). Wire kinds 21016
+(player input signatures: skeleton index + DER + pubkey) + 21017 (the signed
+broadcast receipt: session hash, txid, fee). serve: the signature phase —
+every submission verifies against the published skeleton's declared
+pubkey + amount, acks via 21014, and the fully-covered tx broadcasts on the
+chain API (signet default: the drivechain.info explorer) with the receipt
+published; aborted rounds never broadcast. player: REAL-INPUT mode
+(`--real-utxo`/`--real-key` pairs; fresh output keys per player, printed in
+the receipts). `spend` mode: the minimal on-chain split tool — a confirmed
+split is the on-chain proof of the signer before a live round. **35 tests
+green** (+ the read-only relay smoke). The Docker image (16.5 MB class,
+`wire-v0.3`) was rebuilt and the live coordinator redeployed on it —
+operational parameters in the private channel per the discretion rule.
+
+**THE FIRST FULLY-REAL FUSION ROUND — COMPLETED AND CONFIRMED ON-CHAIN
+(2026-12-05)**: three players, each funding a real 166,666,000-sat input
+(the wallet split tx `6a42f8167083c6885f97aa77d16d7b97dd4088d8541496540f8e7667b62ab4a3`,
+itself the spend tool's first broadcast, confirmed at block 1790), joined a
+live coordinator round: join → 23 nonce points → register (homomorphic
+balance checks) → 69 covert components → the ROUND event
+`58c32e3f993d064617a685073ace1908b5ff2279b04eca86689c7392f2ada782`
+(session hash `a7a3e0b3…`, signature verified against the pin) → every
+player signed the published skeleton (local verify, then the coordinator's
+BIP-143 verification: 3/3 covered) → the coordinator assembled, broadcast,
+and published the 21017 receipt. **The fusion tx
+`f6be08783f31474376aae7edf4e79654a4b5828e21417626cc007be4a5d1d676` — fee
+exactly 915 sats (3 input components ×136 + 6 output components ×62 + 3×45
+declared excess at feerate 2) — CONFIRMED at signet block 1791.** The
+defining property, proven live: every player computed the txid from the
+skeleton BEFORE any signature existed (witnesses never enter the consensus
+txid), and the broadcast matched. Explorer:
+`https://explorer.signet.drivechain.info/tx/f6be08783f31474376aae7edf4e79654a4b5828e21417626cc007be4a5d1d676`.
+The full player receipt log is archived on the VM at
+`~/.secrets/fc-real-round-20261205.log` (mode 600 — it holds the players'
+fresh output keys, which own the fused funds on-chain).
+
+**Next tranche order**: (1) the TS player port into the sidecoin shared
+package behind the same vectors (both live lessons pre-baked: the round-key
+x-only derivation, the rollover grace window; plus the real-mode lessons:
+the pinned consensus constants, the sigs codec); (2) the Docker Hub README
+for `nyusternie/fusion-coord` — user approval required before the image
+publishes. eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026)
+with BIP-300/301 drivechains — NOT the XEC chain.
 
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 

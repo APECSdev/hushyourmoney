@@ -24,6 +24,11 @@ open-source daemon and publish their own key).
   arithmetic + session hash + the OP_RETURN tx skeleton) → the
   deterministic player→verifier blame machinery (ECDH + AES-256-CBC +
   HMAC proof envelopes, assigned by the committed-random-X rule).
+- **The on-chain transaction layer (BIP-143)** — consensus
+  serialization, the v0 P2WPKH sighash, RFC-6979 low-S ECDSA
+  sign/verify, witness assembly, the txid, the esplora broadcast +
+  chain probe; the coordinator's signature-verify + broadcast phase;
+  REAL-INPUT player mode; the `spend` split tool.
 - **Cross-language parity, enforced.** The wallets verify everything
   this daemon produces with the TypeScript library
   (`@sidecoin/shared/fusion` in the sidecoin repo). The golden vectors
@@ -63,28 +68,49 @@ open-source daemon and publish their own key).
 | 21011 | player → coordinator (gift-wrapped rumor) | JOIN: request 23 nonce points |
 | 21012 | player → coordinator (gift-wrapped rumor) | the full registration |
 | 21013 | player → coordinator (gift-wrapped rumor) | ONE covert component (23 wraps per player) |
-| 21014 | coordinator → player (gift-wrapped rumor, sealed by the ROUND key) | the nonce points, the token responses, or an intake error |
+| 21014 | coordinator → player (gift-wrapped rumor, sealed by the ROUND key) | the nonce points, the token responses, an intake error, or the signature-phase ack |
 | 21015 | coordinator → all (signed by the pinned identity) | the assembled round: shuffled component list + session hash + tx skeleton |
+| 21016 | player → coordinator (gift-wrapped rumor) | the player's BIP-143 input signatures over the published skeleton — one entry per owned input (skeleton index + DER signature + pubkey) |
+| 21017 | coordinator → all (signed by the pinned identity) | the broadcast receipt: session hash + txid + fee — the txid the players already computed from the skeleton (witnesses never enter the consensus txid) |
 
 Every rumor's pubkey must equal its seal signer's key (the same
 anti-impersonation cross-check the family's shuffle registrations use).
 Registrations name their own nonce points, so live players can register
 out of join order.
 
+### The signature phase (BIP-143, on-chain)
+
+After the skeleton publishes, each player signs ITS inputs (BIP-143 v0
+P2WPKH) over the pinned consensus constants — `nVersion 2`, RBF
+sequence `0xfffffffd`, `nLockTime 0`, the wallets' builder defaults —
+and submits them (21016). The coordinator verifies every signature
+against the skeleton's declared pubkeys + amounts, acks progress, and
+once every input is covered, assembles the witnesses, broadcasts on
+the chain API, and publishes the 21017 receipt. Aborted rounds
+broadcast nothing. Signature parity is pinned by TWO oracles: the
+official BIP-143 native-P2WPKH vector and the wallets' own
+node-verified golden vector — this crate reproduces the wallets'
+signed bytes and txid byte-for-byte.
+
 ## Build & run
 
 ```
-cargo test          # 31 tests: parity (6) + round engine (7) + BIP-340 (1)
-                    #          + NIP-44 official vectors (11) + wire (6)
+cargo test          # 35 tests: parity (6) + round engine (7) + BIP-340 (1)
+                    #          + NIP-44 official vectors (11) + wire (7)
+                    #          + BIP-143 (3: the official vector, the wallets'
+                    #            golden vector, the txid-stability property)
 cargo test --test relay_live -- --ignored   # live relay smoke (read-only;
                                             # run on a networked build box)
 cargo run -- demo   # a full synthetic round through the real engine
 cargo run -- keygen # generate a pinned-key identity pair
 docker build -t fusion-coord:v0.1 .
 docker run --rm fusion-coord:v0.1 demo
-fusion-coord serve --secret-file <path>     # the live round loop
-  [--relays wss://a,wss://b] [--network signet] [--tier 100000000]
-  [--kind 21010] [--min-players 3] [--max-players 12]
+fusion-coord serve --secret-file <path>     # the live round loop (through the
+  [--relays wss://a,wss://b] [--network signet]  # signature phase + broadcast)
+  [--tier 100000000] [--kind 21010]
+  [--min-players 3] [--max-players 12]
+  [--broadcast-url https://explorer…]      # default per network (signet →
+                                            # the drivechain.info explorer)
 fusion-coord player --coordinator <pin>    # a live player joining a serving
   [--relays …] [--network signet]           # coordinator over the real relays:
   [--players 3] [--excess 45]              # join → register → components →
@@ -92,6 +118,19 @@ fusion-coord player --coordinator <pin>    # a live player joining a serving
                                            # wrap retries, automatic re-join on
                                            # round rollover, and full receipt
                                            # verification of the ROUND event
+  [--real-utxo txid:vout:amount --real-key <hex>]   # REAL-INPUT mode (repeat
+                                           # the pair per player): fund from a
+                                           # real UTXO, sign the published
+                                           # skeleton, submit until acked,
+                                           # complete on the 21017 receipt or
+                                           # the chain poll — fresh output
+                                           # keys are generated per player and
+                                           # printed in the receipts
+  [--chain-url https://…]                  # the chain API base (tx poll)
+fusion-coord spend --key <hex> --utxo txid:vout:amount   # the minimal on-chain
+  --fee <sats> --out <scripthex>:amount [--out …]       # split/spend tool —
+  [--url https://… ] [--dry]                # the same signing path as the
+                                           # fusion rounds
 ```
 
 The `keygen` mode prints the identity pair: the PUBLIC key is the PIN
@@ -142,8 +181,14 @@ Docker Hub — the same registry account as the project's site image
   the intake pipeline, the reply/round artifacts
 - `src/relay.rs` — the relay pool (wss, rustls/webpki roots,
   reconnect + replay)
+- `src/bip143.rs` — the on-chain transaction layer: consensus
+  serialization, the v0 P2WPKH sighash, RFC-6979 low-S ECDSA,
+  witnesses, the txid, the esplora broadcast + chain probe; pinned by
+  the official BIP-143 vector AND the wallets' node-verified golden
+  vector (byte-exact)
 - `src/serve.rs` — the live round loop (announce → intake → assemble →
-  publish, deadlines + idempotent intake)
+  publish → the signature phase → broadcast; deadlines + idempotent
+  intake)
 - `src/live_player.rs` — the live player CLI (the dev/test harness that
   joins a serving coordinator over the real relays and verifies the
   published round — the first live end-to-end signet round completed
