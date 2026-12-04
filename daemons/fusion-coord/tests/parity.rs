@@ -19,11 +19,11 @@ use std::path::Path;
 fn vectors() -> serde_json::Value {
     // The SYNCED COPY of the canonical vectors — see
     // docs/FUSION-COORD-HANDOFF-2026-12-04.md §"Cross-language parity"
-    // and the ecash-fusion EIP repo's conformance/README.md (owner order
-    // 2026-12-04: canonical home = APECSdev/ecash-fusion
-    // conformance/vectors.json; generated from the production
-    // TypeScript verifier functions). Rule: the copies land together
-    // with the canonical file, or none of them land.
+    // and the ecash-fusion EIP repo's conformance/README.md (canonical
+    // home = APECSdev/ecash-fusion conformance/vectors.json; generated
+    // from the production TypeScript verifier functions). Rule: the
+    // copies land together with the canonical file, or none of them
+    // land.
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/vectors.json");
     let raw = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("vectors.json not found at {}: {}", path.display(), e));

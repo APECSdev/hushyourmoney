@@ -1,9 +1,9 @@
 # daemons/fusion-coord/Cargo.toml
 #
 # The eCashFusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
-# round orchestrator (owner order 2026-12-04: NO sidecoin-api worker, NO
-# Tor; a Rust daemon over the Nostr dumb pipe, dockerized for ordinary
-# hosting — later Akash / Flux Cloud). v0.1 scope: the cryptographic core
+# round orchestrator: a Rust daemon over the Nostr dumb pipe (no central
+# worker, no Tor dependency), dockerized — it runs on any docker host.
+# v0.1 scope: the cryptographic core
 # (Pedersen + blind Schnorr + BIP-340 identity), the full round phase
 # machine, and the deterministic blame machinery, exercised end-to-end
 # by a synthetic-players demo; the Nostr transport wire is the next

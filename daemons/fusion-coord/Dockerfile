@@ -1,8 +1,7 @@
 # daemons/fusion-coord/Dockerfile
 #
-# The eCashFusion coordinator daemon — dockerized per the owner's
-# deployment target (decentralized infra: Akash / Flux Cloud when the
-# wire tranche lands; ordinary VPS/docker hosting meanwhile).
+# The eCashFusion coordinator daemon — dockerized. It runs on any
+# docker host, from an ordinary VPS to decentralized infra.
 #
 # Multi-stage: the binary is compiled statically against musl inside
 # the builder, then copied into a minimal alpine runtime. The daemon is
