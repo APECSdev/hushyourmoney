@@ -2,11 +2,15 @@
 
 > **STATUS: HELD — not yet relayed to the sidecoin team** (owner order,
 > 2026-12-04 later session: wait until we have fully absorbed the
-> protocols). The §1 destinations are under revision in the meantime:
-> the owner has created the canonical protocol-spec repos
-> `APECSdev/ecash-shuffle` and `APECSdev/ecash-fusion` (EIP format per
-> `APECSdev/ecash-connect`), which will likely supersede the
-> `docs/spec/` destinations below. The crate itself has been relocated
+> protocols). **The spec destinations below are SUPERSEDED:** the
+> founding EIPs are now LIVE as the canonical protocol homes —
+> `APECSdev/ecash-fusion` (commit `937c817`, EIP-1337 + the canonical
+> parity vectors `conformance/vectors.json` sha256 `87b3ea2d…` + the
+> regen tool) and `APECSdev/ecash-shuffle` (commit `698aecd`, EIP-1337
+> wire v0.6 + the canonical relay-vector regen tool), authored by us in
+> the `ecash-connect` EIP format. The §1 transfer therefore shrinks to:
+> canonicality acknowledgment, the TS verifier copies as synced
+> consumers, and the §5 answers. The crate itself has been relocated
 > `fusion-coord/` → `daemons/fusion-coord/` (CONVENTIONS.md §1 now
 > carries a Rust exception).
 
