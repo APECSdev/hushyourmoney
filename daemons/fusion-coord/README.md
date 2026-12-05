@@ -1,6 +1,6 @@
-# fusion-coord — the eCashFusion coordinator daemon
+# fusion-coord — the eCash Fusion Coordinator
 
-The **anyone-can-run, pinned-key round orchestrator** for eCashFusion —
+The **anyone-can-run, pinned-key round orchestrator** for eCash Fusion —
 the variable-amount CoinJoin companion to eCash Shuffle that solves the
 toxic-waste problem. A Rust daemon over the Nostr dumb pipe: no central
 worker, no Tor dependency, dockerized — it runs on any docker host, from
@@ -136,7 +136,11 @@ fusion-coord spend --key <hex> --utxo txid:vout:amount   # the minimal on-chain
 The `keygen` mode prints the identity pair: the PUBLIC key is the PIN
 that ships in wallets' trust lists; the SECRET is passed to serve via
 `--secret-file` (a file outside the repo, mode 600 —
-`daemons/CONVENTIONS.md` §2 seed discipline).
+`daemons/CONVENTIONS.md` §2 seed discipline), or via `--secret-env <VAR>`
+(the container shape: the secret is read from the environment at boot
+and materialized to a mode-600 temp file — the decentralized-hosting
+path, where secrets arrive as encrypted env vars rather than mounted
+files).
 
 ## Round parameters (v0.1 defaults, /fusion spec §5)
 

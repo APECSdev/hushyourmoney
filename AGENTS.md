@@ -270,6 +270,33 @@ coordinator daemon" — applied to the ecash-fusion README + EIP.**
    (registration payments came from it) — costs only a Flux network
    fee but creates an on-chain funding link between the two wallets
    (undermines the separation goal — the user's call).
+
+**THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
+naming order applied, then deploy when ready)**: the naming sweep ran
+across the public prose (ecash-fusion README/EIP/conformance + the
+daemon READMEs + all source comments and UI banners) with THREE — not
+two — FROZEN wire constants left byte-identical:
+`CHALLENGE_FORMAT_PREFIX` ("eCashFusion blind token v1:blinded="),
+`PEDERSEN_H_TAG` ("eCashFusion pedersen H generator v1:" — caught the
+hard way: the first sweep broke it and the vectors suite went 3/6 RED;
+reverted, 36/36 green again), and the session preimage
+`b"eCashFusion Session"` (baked into the confirmed on-chain txs).
+**RULE: the three constants are protocol identity — the prose says
+"eCash Fusion", the wire says "eCashFusion", forever.** The `--secret-env
+<VAR>` flag added to serve mode (the Flux enterprise shape: secrets
+arrive as env vars; materialized to a mode-600 temp file at boot; last
+of --secret-file/--secret-env wins). **THE IMAGE IS LIVE ON DOCKER HUB:
+`apecsdev/ecash-fusion-coord` — tags `:latest` and `:wire-v0.4`, digest
+`sha256:a96100bcb98c…04047`, 17.3 MB, pushed from the namecheap host**
+(the build host's docker auth = the apecsdev PAT). The Hub repo metadata
+is set (JWT login with the PAT → PATCH): description + the approved
+README (5,280 chars, strictly technical). **The Flux registration verifier
+now returns `success` against the REAL image** (name `ecash-fusion-coord`,
+repotag `apecsdev/ecash-fusion-coord:latest`, expire 22,000 blocks,
+containerData /tmp, zero ports) — the only remaining gates for the Flux
+deployment are the wallet funding (item 7, NonKyc.io ~$2.30–2.80 for the
+week / ~$11 for the year) and the owner signature (the derived FluxID
+key is in hand).
 8. **Registration gates (live-verified)**: the image must EXIST on
    Docker Hub first (Flux live-checks it); app names allow hyphens
    (`APP_NAME_REGEX` — `ecash-fusion-coord` valid); registration is a

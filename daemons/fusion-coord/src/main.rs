@@ -21,6 +21,16 @@
 //                            intake, sealed replies, and the published
 //                            round artifacts. Flags:
 //                              --secret-file <path>   identity secret (required)
+//                              --secret-env <name>   ...or read it from this
+//                                                    environment variable
+//                                                    (the container/Flux
+//                                                    shape: the secret is
+//                                                    materialized to a
+//                                                    mode-600 temp file at
+//                                                    boot; --secret-file
+//                                                    and --secret-env are
+//                                                    alternatives, last
+//                                                    one wins)
 //                              --relays <url,url,…>  default: the family's
 //                                                    verified public set
 //                              --network <id>        default: signet
@@ -203,6 +213,30 @@ fn serve() {
         };
         match arg.as_str() {
             "--secret-file" => cfg.secret_file = value(&mut i).expect("--secret-file needs a path"),
+            "--secret-env" => {
+                let var = value(&mut i).expect("--secret-env needs a variable name");
+                let secret = std::env::var(&var)
+                    .unwrap_or_else(|_| panic!("serve: --secret-env: environment variable {var} is not set"));
+                // Materialize the env secret to a mode-600 temp file — the
+                // container shape (Flux enterprise secrets arrive as env
+                // vars; nothing else may persist the key).
+                let path = std::env::temp_dir()
+                    .join(format!("fusion-coord-secret-{}", std::process::id()));
+                {
+                    use std::io::Write;
+                    use std::os::unix::fs::OpenOptionsExt;
+                    let mut f = std::fs::OpenOptions::new()
+                        .write(true)
+                        .create(true)
+                        .truncate(true)
+                        .mode(0o600)
+                        .open(&path)
+                        .unwrap_or_else(|e| panic!("serve: cannot create {}: {e}", path.display()));
+                    f.write_all(secret.trim().as_bytes())
+                        .unwrap_or_else(|e| panic!("serve: cannot write {}: {e}", path.display()));
+                }
+                cfg.secret_file = path.display().to_string();
+            }
             "--relays" => {
                 cfg.relays = value(&mut i)
                     .expect("--relays needs a comma list")
@@ -380,7 +414,7 @@ fn player() {
 }
 
 fn demo() {
-    println!("eCashFusion coordinator daemon v0.1 — synthetic round demo");
+    println!("eCash Fusion coordinator daemon v0.1 — synthetic round demo");
     println!();
 
     let params = RoundParams::tier_default(100_000_000); // the 1 ECX tier
