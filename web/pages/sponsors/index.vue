@@ -12,7 +12,7 @@ useHead({
     ],
     title: `Sponsors — Hush Your Money`,
     meta: [
-        { name: 'description', content: `Support Hush Your Money. Donation addresses for Bitcoin, Bitcoin Cash and Nexa — with Monero, Zcash (shielded) and Dash slots reserved.` }
+        { name: 'description', content: `Support Hush Your Money. Donation addresses for Bitcoin, Bitcoin Cash, eCash and Nexa — with Monero, Zcash (shielded) and Dash slots reserved.` }
     ],
 })
 
@@ -48,6 +48,24 @@ const donations = [
         address: 'bitcoincash:qzdyw35wslfrk6qjrcva2ujzkwv5a6ufl5uhg5xjkg',
     },
     {
+        network: 'eCash',
+        ticker: 'ECX',
+        accent: 'violet',
+        /* eCash mainnet P2WPKH (BIP-173 bech32). The QR and the copy button use
+           the RAW address string — there is no verified `ecash:` URI scheme, so
+           the bare bech32 form is the canonical payload (handoff 2026-12-05).
+           Keep it exactly as printed: lowercase is the canonical bech32 form. */
+        address: 'bc1qzaztza9s72r53r8zd4k3074mswl6nln0f4qkte',
+        /* Hardware-wallet custody, spend-control proven on-chain (handoff). */
+        note: 'hardware-wallet custody · spend-proof on-chain',
+        /* Public verification links (all live-checked 2026-12-05 per the handoff). */
+        links: [
+            { label: 'address', href: 'https://explorer.ecash.com/address/bc1qzaztza9s72r53r8zd4k3074mswl6nln0f4qkte' },
+            { label: 'spend-proof tx', href: 'https://explorer.ecash.com/tx/4c9dfa475bfe1401ff6f1689971caac7507b60c83fbadeaddc795af46c9b37a9' },
+            { label: 'api', href: 'https://esplora.ecash.ninja/address/bc1qzaztza9s72r53r8zd4k3074mswl6nln0f4qkte' },
+        ],
+    },
+    {
         network: 'Nexa',
         ticker: 'NEXA',
         accent: 'cyan',
@@ -60,6 +78,31 @@ const reserved = [
     { network: 'Monero', ticker: 'XMR', note: 'privacy by default' },
     { network: 'Zcash', ticker: 'ZEC', note: 'shielded pool' },
     { network: 'Dash', ticker: 'DASH', note: 'shielded' },
+]
+
+/* ── Sponsor recognition tiers (per docs/FUNDME.md) ─────────────────
+   Recognition ONLY — no tokens, no returns. Contribution thresholds are
+   deliberately NOT listed here: they are defined per campaign, never on
+   this page (user directive 2026-12-05). */
+const tiers = [
+    {
+        name: 'Silver',
+        badge: 'S',
+        medal: 'border-slate-300/40 bg-gradient-to-br from-slate-300/20 to-slate-100/5 text-slate-200',
+        benefit: 'Your name listed on the Sponsors page.',
+    },
+    {
+        name: 'Gold',
+        badge: 'G',
+        medal: 'border-amber-300/50 bg-gradient-to-br from-amber-300/25 to-amber-100/5 text-amber-200',
+        benefit: 'Your name and link on the Sponsors page.',
+    },
+    {
+        name: 'Platinum',
+        badge: 'P',
+        medal: 'border-cyan-200/50 bg-gradient-to-br from-cyan-200/25 to-white/5 text-cyan-100',
+        benefit: 'Name, link, and featured placement at the top of the Sponsors page.',
+    },
 ]
 
 /* QR codes (data urls, generated client-side). */
@@ -137,7 +180,7 @@ onMounted(() => {
                     Donation addresses
                 </h2>
 
-                <div class="mt-8 grid gap-6 sm:grid-cols-3">
+                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <div v-for="(d, i) in donations" :key="d.ticker" class="g-card flex flex-col items-center gap-4 !p-6 text-center">
                         <img v-if="qrCodes && qrCodes[d.ticker]" :src="qrCodes[d.ticker]" :alt="`${d.network} donation QR code`" class="h-32 w-32 rounded-xl border border-white/10" />
                         <div v-else class="grid h-32 w-32 place-items-center rounded-xl border border-white/10 bg-white/[0.03] font-mono text-xs text-slate-300">
@@ -153,9 +196,47 @@ onMounted(() => {
                             {{ d.address }}
                         </p>
 
+                        <!-- Per-chain verification links (ECX today) — handoff 2026-12-05. -->
+                        <div v-if="d.links" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                            <a v-for="lk in d.links" :key="lk.href" :href="lk.href" target="_blank" rel="noopener" class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-cyan-200/90 transition-colors hover:text-lime-300">
+                                {{ lk.label }} ↗
+                            </a>
+                        </div>
+
+                        <p v-if="d.note" class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-slate-500">
+                            {{ d.note }}
+                        </p>
+
                         <button type="button" @click="copy(i)" class="mt-auto w-full rounded-full border border-white/15 px-4 py-2 font-mono text-[0.8rem] uppercase tracking-[0.2em] text-slate-300 transition-colors hover:border-lime-300/50 hover:text-lime-300">
                             {{ copiedIdx === i ? 'copied ✓' : 'copy address' }}
                         </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── Sponsor recognition tiers ── -->
+            <section class="reveal mt-16">
+                <h2 class="font-display text-2xl font-bold text-white">
+                    Sponsor recognition
+                </h2>
+
+                <p class="mt-3 text-sm leading-relaxed text-slate-200">
+                    Recognition only — no tokens, no returns. Contribution thresholds are
+                    defined within each funding campaign, never on this page.
+                </p>
+
+                <div class="mt-8 grid gap-6 sm:grid-cols-3">
+                    <div v-for="(t, ti) in tiers" :key="t.name" class="g-card flex flex-col items-center gap-4 !p-6 text-center">
+                        <div class="grid h-16 w-16 place-items-center rounded-full border font-display text-2xl font-extrabold" :class="t.medal">
+                            {{ t.badge }}
+                        </div>
+
+                        <div>
+                            <p class="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-slate-500">tier 0{{ ti + 1 }}</p>
+                            <h3 class="mt-1 font-display text-lg font-bold text-white">{{ t.name }}</h3>
+                        </div>
+
+                        <p class="text-sm leading-relaxed text-slate-300">{{ t.benefit }}</p>
                     </div>
                 </div>
             </section>
