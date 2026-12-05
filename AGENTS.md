@@ -262,6 +262,20 @@ coordinator daemon" — applied to the ecash-fusion README + EIP.**
    manual step; updates auto-propagate (Flux re-pulls `:latest`
    periodically); crash-loops get backed off 30s→30min (harmless —
    rounds abort and roll over by design).
+9. **THE FLUXID WALLET — DERIVED AND ARCHIVED (user-provided seed;
+   2026-12-05)**: BIP39 checksum VALID; derived at `m/44'/152'/0'/0/0`
+   (FLUX SLIP-44 152) with the scure reference libs (BIP39 → BIP32 →
+   secp256k1; WIF round-trip verified against the pubkey). Address
+   (t1 form): `t1Lbihf2HAaicTGqZSXunzDSMJzZNMma9Yw`; same key in legacy
+   FluxID form (the hushyourmoney-owner format):
+   `13j7hKc9CFw1rdnfW76frQLS4LNHZFGWF6`. The secret material lives ONLY
+   in `/Workspace/apecsdev/.secrets/flux-cloud-wallet.json` (mode 600)
+   + the VM mirror `apecsdev:~/.secrets/flux-cloud-wallet.json` (600,
+   sha256-identical) — seed/WIF/priv NEVER in any repo or doc (the
+   standing rule). PENDING: the user's confirmation that ZelCore shows
+   the same address when the seed is imported (the independent oracle
+   for the derivation path); fund it via the KYC-free routes (item 7)
+   — ~210–235 FLUX covers a YEAR of registration.
 
 **Next tranche order**: (1) the TS player port into the sidecoin shared
 package behind the same vectors (both live lessons pre-baked: the round-key
