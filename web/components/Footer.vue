@@ -31,7 +31,9 @@
                 <!-- Brand -->
                 <div>
                     <NuxtLink to="/" class="group inline-flex items-center gap-3" aria-label="Hush Your Money — home">
-                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-lime-300 to-cyan-300 font-display text-base font-extrabold text-[#060a10]">H</span>
+                        <!-- The site icon (same art as the favicon) replaces the old "H" mark
+                             — user directive 2026-12-05. Decorative: the link carries the label. -->
+                        <img src="/icon.png" alt="" aria-hidden="true" class="h-9 w-9 rounded-xl" />
                         <span class="flex flex-col leading-none">
                             <span class="font-display text-[0.82rem] font-bold tracking-tight text-white transition group-hover:text-lime-200">Hush Your Money</span>
                             <span class="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.3em] text-slate-500">spend privately · fearlessly</span>
