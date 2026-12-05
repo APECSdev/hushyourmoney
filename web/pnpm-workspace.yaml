@@ -1,0 +1,23 @@
+# web/pnpm-workspace.yaml — pnpm 12 configuration for the (single-project) web app.
+#
+# allowBuilds is pnpm 12's supply-chain approval map (written by
+# `pnpm approve-builds`): without an entry, pnpm 12 refuses the install under
+# --frozen-lockfile (ERR_PNPM_IGNORED_BUILDS). The list below is exactly the
+# set pnpm flagged for this dependency tree — standard build-time validators
+# (esbuild) and native prebuild linkers the bitcoinjs-lib/@nexajs stack needs
+# at runtime (keccak, secp256k1), plus vue-demi and the @intlify bridges.
+# Verified 2026-12-05: `pnpm install --frozen-lockfile` passes with this file
+# and exits 0 with only the project's own postinstall (nuxt prepare) running.
+# Yarn-equivalent hoisting: the legacy dependency tree (@nuxtjs/i18n, the
+# @nexajs stack) resolves siblings from the root node_modules the way yarn's
+# flat layout always allowed. Layout-only setting — the frozen lockfile still
+# governs every version (verified: vue-i18n hoists, lockfile unchanged).
+shamefullyHoist: true
+
+allowBuilds:
+  "@intlify/vue-i18n-bridge": true
+  "@intlify/vue-router-bridge": true
+  esbuild: true
+  keccak: true
+  secp256k1: true
+  vue-demi: true
