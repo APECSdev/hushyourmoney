@@ -294,6 +294,36 @@ coordinator daemon" — applied to the ecash-fusion README + EIP.**
    $14–16 (~350–400 FLUX — buy ~380–430 once, ONE withdrawal fee,
    ≈ $16–18 all-in) — ~5x the month for 12x the duration.
 
+**THE NONKYC API IS LIVE + ORCH-1 REDEPLOYED ON THE PUBLISHED IMAGE
+(2026-12-05)**: the user created the NonKyc.io account + API key
+(read/trade/withdraw, **IP-locked to the namecheap server — its egress
+IP 153.79.252.163 verified to match the whitelist**) and supplied the
+apiSecret. Stored at `/Workspace/apecsdev/.secrets/nonkyc-api.json` +
+`apecsdev-namecheap:~/.secrets/nonkyc-api.json` (both 600, sha-identical;
+NEITHER value in any repo — this record carries paths only). The auth
+recipe verified live from the whitelisted host: HMAC-SHA256(apiKey +
+fullUrl + body + nonce, apiSecret) per NonKYCExchange/nonkycapinodehmac;
+the signed-call helper lives at `apecsdev-namecheap:/root/.secrets/
+nonkyc-call.py` (700, reads the JSON). `/balances` works (fresh account,
+zero). **Deposit addresses (assigned via the API, ready for funding):
+BCH-MAIN `bitcoincash:qp5p8jp02qum6gg6k02j2u7nnngvqqqzcg8re6ntma`
+(6 confirms) · BTC-MAIN
+`bc1qgt0gf4haaym7cm4gyh9s08csx7x67ru82efxlx` (2 confirms, min
+0.00005)** — deposit+trade can run NOW; **withdrawals locked until
+2026-12-06 06:30:10 UTC** (the user's decision: orch-1 continues as the
+production coordinator until the lock lifts and the FLUX funds).
+Anti-phishing code NOT yet configured on the account (the user may want
+to). ORCH-1 REDEPLOY: container `fusion-coord-signet` now runs the
+PUBLISHED image `apecsdev/ecash-fusion-coord:latest` (digest a96100bc…
+— the exact bytes Flux will run) with the SAME pin aa08ef4b…, same
+mount/flags (serve --secret-file /secrets/coordinator.secret --network
+signet, restart unless-stopped). Smoke-proven end-to-end: 5/5 relays,
+3 synthetic players → registrations → 23 tokens each → components →
+**assembly (6 inputs / 7 outputs, session hash 8bc27403e19f6499)** → the
+synthetic abort path exercised ("signature deadline: 0/6 signed —
+nothing broadcast") → the idle open/abort/rollover cycle running
+continuously. The old wire-v0.3 image is superseded on the host.
+
 **THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
 naming order applied, then deploy when ready)**: the naming sweep ran
 across the public prose (ecash-fusion README/EIP/conformance + the
