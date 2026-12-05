@@ -255,6 +255,21 @@ coordinator daemon" — applied to the ecash-fusion README + EIP.**
    on Ethereum `0x469eda64…` + Arbitrum `0xf80d589b…` → Uniswap →
    the Flux bridge). FLUX ≈ $0.039 (CoinGecko 2026-12-05) — a year of
    hosting ≈ 210–235 FLUX.
+   **Funding economics VERIFIED live (2026-12-05, second pass):** the
+   instant-swap route is DEAD for FLUX (ChangeNOW lists the currency but
+   btc/bch/dash→flux pairs are `pair_is_inactive`; Exolix and SideShift
+   do not list FLUX). The verified KYC-free route is **NonKyc.io**
+   (FLUX/USDT live: bid/ask 0.0421/0.0423, their feed $0.0422;
+   BCH/BTC/DASH/LTC/XMR→USDT markets all live; FLUX deposits+withdrawals
+   active, t1 addresses accepted by their address regex, 10 confirms):
+   **flat 24-FLUX withdrawal fee (~$1.01)** — so the ~1-week minimum
+   (net ~30 FLUX) means buying ~54 FLUX ≈ **$2.30–2.80 all-in**, while
+   the YEAR (net ~232) means buying ~256 ≈ **$11 all-in** — the flat
+   fee makes the year the better buy by ~10×. Cheapest-if-available
+   alternative: leftover FLUX in the old hushyourmoney owner ZelCore
+   (registration payments came from it) — costs only a Flux network
+   fee but creates an on-chain funding link between the two wallets
+   (undermines the separation goal — the user's call).
 8. **Registration gates (live-verified)**: the image must EXIST on
    Docker Hub first (Flux live-checks it); app names allow hyphens
    (`APP_NAME_REGEX` — `ecash-fusion-coord` valid); registration is a
