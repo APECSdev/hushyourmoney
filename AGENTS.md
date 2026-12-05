@@ -271,6 +271,29 @@ coordinator daemon" — applied to the ecash-fusion README + EIP.**
    fee but creates an on-chain funding link between the two wallets
    (undermines the separation goal — the user's call).
 
+   **PRICING CORRECTED + THE ENTERPRISE SURCHARGE MAPPED (2026-12-05,
+   the user challenged the '$1 → 3x' jump)**: the $0.99 is and always
+   was the FLUX-SIDE registration price (the minUSDPrice floor) — the
+   earlier $2.30–2.80 bundled the EXCHANGE acquisition overhead (the
+   NonKyc flat 24-FLUX withdrawal fee) into the same figure without
+   breaking it out; the user's "was it Enterprise?" was answered NO.
+   Live-priced floor edge: the $0.99/24.09-FLUX floor holds from
+   22,000 through **100,000 blocks (~35 days)** — 132k steps to $1.49,
+   176–220k $1.99, 264k $2.49 (charm-priced: every price ends .49/.99).
+   So the minimum-sensible registration is the MONTH (88,000 blocks),
+   never the week. ENTERPRISE adds the `scope` fee (usdprice scope
+   $4/mo added to totalPrice, then ÷3 per-instance — read from the
+   FluxOS pricing source; the price API cannot price a fake enterprise
+   blob, it attempts decryption): enterprise month ≈ **$0.99–1.99
+   (24–48 FLUX)** depending on where the floor/charm logic lands it —
+   the exact figure finalizes in the registration flow when the real
+   encrypted spec is priced. The robust minimum plan: buy ~75 FLUX on
+   NonKyc (~$3.17 at ask + fees ≈ **$3.20–3.40 all-in**), withdraw −24
+   fee → ~51 net → the enterprise month + buffer; the absolute-floor
+   variant is buy-50 (~$2.15) → 26 net. The YEAR at enterprise ≈
+   $14–16 (~350–400 FLUX — buy ~380–430 once, ONE withdrawal fee,
+   ≈ $16–18 all-in) — ~5x the month for 12x the duration.
+
 **THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
 naming order applied, then deploy when ready)**: the naming sweep ran
 across the public prose (ecash-fusion README/EIP/conformance + the
