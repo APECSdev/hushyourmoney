@@ -324,6 +324,38 @@ synthetic abort path exercised ("signature deadline: 0/6 signed —
 nothing broadcast") → the idle open/abort/rollover cycle running
 continuously. The old wire-v0.3 image is superseded on the host.
 
+**THE SIGNET LIQUIDITY DESIGN + THE ROUND MECHANICS (2026-12-05, the
+user's order: work orch-1 until 100%, Flux later; the daemon is NOT the
+liquidity)**. Round mechanics (all source-verified): MIN players **3**
+(default `min_players`) — a 3-player round still waits the full 600s
+registration window for latecomers; below 3 at the close → abort +
+fresh round (the live abort line: "0 registered < 3 minimum"). MAX
+**12** (`max_players`) — hitting the cap CLOSES REGISTRATION
+IMMEDIATELY (late joiners rejected) and assembly happens the moment
+the last of 23×N components lands (early exit — a full active pool
+completes in ~1–2 min). THE TIMEOUT LADDER: announce re-published every
+**120s**; registration window **600s** from round open (or the cap);
+component deadline **1200s** from round open (register 600 + component
+600); the ROUND event publishes instantly on full components;
+signature window **600s** from the ROUND publish (every input covered
+or nothing broadcasts); fresh round opens immediately after BOTH
+aborts and completions (62 rounds opened since the redeploy — all
+unstaffed aborts, by design). Player-side: 15s retry, 420s max
+announcement age, 120ms pacing between wraps, clean rollover restart;
+completion = the 21017 receipt OR the chain poll. Worst case one
+round ≈ 30 min; typical active ≈ 2–5 min. No timed blame phase in the
+v0.1 serve loop (the blame machinery is protocol-level). **LIQUIDITY
+= operator-run REAL-INPUT player bots, separate processes, NEVER the
+daemon** (the wire is covert — bots cannot see who joined, so they
+join every fresh announcement, market-maker style). 2 bots guarantee
+the single-user floor (user+2=3); the honest caveat: a 3-pool with 2
+known bots gives the user function but weak privacy (an observer
+subtracts the bots' sets) — 7 bots → the 8-player EIP privacy target;
+mainnet liquidity must be organic, bots are transitional. Funding: the
+real-world round's 20 archived output keys hold ~499M signet sats —
+seed the bot wallets with a spend-mode redistribution from those (no
+faucet needed for months); periodic re-splits when bot UTXOs deplete.
+
 **THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
 naming order applied, then deploy when ready)**: the naming sweep ran
 across the public prose (ecash-fusion README/EIP/conformance + the
