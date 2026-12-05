@@ -356,6 +356,48 @@ real-world round's 20 archived output keys hold ~499M signet sats —
 seed the bot wallets with a spend-mode redistribution from those (no
 faucet needed for months); periodic re-splits when bot UTXOs deplete.
 
+**THE FLEET IS LIVE — 3 POOLS, 8 BOTS, THE SINGLE-USER EXPERIENCE
+PROVEN (2026-12-05 evening)**. THE CODE TRANCHE (commit `c652bc9`,
+36/36 green): **per-UTXO wallet keys** (the evolution shape — fused
+outputs return under FRESH keys, so every UTXO carries its own keyHex,
+the entry primary as default; the material builder declares per-input
+pubkeys and the sig phase signs each input with ITS OWN key),
+**--receipts-file** (the structured evolution data: per player, the
+spent UTXOs + fresh output keys/amounts/matched vouts), **--one-attempt**
+(exit after one attempt — the runner re-rolls the random subset every
+round), and `ops/fleet-runner.py` (the per-pool runner: random subset
+per attempt, launch, evolve the wallet state from the receipts,
+relaunch — select ranges by flag). THE FUNDING: the treasury
+redistribution `54ef0826…` (19 of the 20 round outputs in → 24 bot
+UTXOs out, fee 5,000, CONFIRMED block 1909) — 8 bots ≈ 52M sats each
+in 3 organic UTXOs, varied excesses 30→33,000; the 82.3M UTXO (vout
+16) RESERVED as the human-UX test wallet. THE POOLS: THREE
+coordinators now run on orch-1 (all the published image, all 5
+relays): pool 1 pin `aa08ef4b…` (the original), pool 2 pin
+`80586bc9…`, pool 3 pin `328fee48…` (secrets in
+/root/.fusion-coord/coordinator-{2,3}.secret; the pins archive
+`apecsdev:~/.secrets/fusion-pools-2-3.json`, 600). THE PARTITION:
+pool 1 = bots 0-3 (select **2-4 random per round**), pools 2/3 = 2
+bots each (select 2 — bots-only aborts by the 3-minimum, waiting for
+a human: the liquidity floor by design). THE PROOF ROUNDS (both
+CONFIRMED): the first bots-only fleet round `007dceb1…` (3 bots, 9
+inputs → 6 mixed outputs, fee EXACTLY 1,976 = 9×136+6×62+excesses,
+block 1911, 724 s wall) and **THE SINGLE-USER ROUND** `0096e121…`
+(block 1912) — ONE human (the reserved 82.3M UTXO, excess 5,000, 2
+organic outputs 40,000,000 + 42,294,442 under fresh keys) + the 2
+pool-2 standing bots = 3 = the round completed; both pool runners'
+wallet states EVOLVED from the receipts (the fresh per-key outputs
+adopted — verified in the state files). The fleet runs as 3 nohup
+runner processes on the VM (`~/fleet-logs/pool{1,2,3}.log`); pool 1
+self-completes rounds continuously (the always-live showcase), pools
+2/3 hold open with 2 bots registered, waiting for any single user.
+V0.2 queue: per-input-key wallet evolution is now IN the harness (the
+TS port needs the same); the multi-pool model today = N processes = N
+pins (the trust list's native shape); the single-process pool
+selector (announcement poolId + player pool choice — the nito.cash
+scan-binding lesson) is the wire change to design before the wallet
+port.
+
 **THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
 naming order applied, then deploy when ready)**: the naming sweep ran
 across the public prose (ecash-fusion README/EIP/conformance + the
