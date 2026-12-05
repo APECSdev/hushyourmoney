@@ -182,7 +182,7 @@ pub fn serve(cfg: &ServeConfig) -> Result<(), String> {
     });
     pool.subscribe("fusion-intake", &filter);
 
-    println!("eCashFusion coordinator — serving");
+    println!("eCash Fusion coordinator — serving");
     println!("  identity (pin): {}", identity.public_hex);
     println!("  network: {} · tier: {} sats", cfg.network_id, cfg.tier_sats);
     println!("  relays: {}", pool.urls().join(", "));

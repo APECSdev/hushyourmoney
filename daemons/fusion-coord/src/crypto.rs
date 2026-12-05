@@ -1,6 +1,6 @@
 // daemons/fusion-coord/src/crypto.rs
 //
-// The eCashFusion cryptographic core — the Rust half of the
+// The eCash Fusion cryptographic core — the Rust half of the
 // cross-language parity contract. Every rule here mirrors the TypeScript
 // wallet-side verifier (packages/shared/src/fusion/) BYTE FOR BYTE via
 // the committed golden vectors (CANONICAL: the APECSdev/ecash-fusion EIP
@@ -205,7 +205,7 @@ pub fn lift_x_even(x: U256) -> Option<AffinePoint> {
 
 static H_POINT: OnceLock<ProjectivePoint> = OnceLock::new();
 
-/// The eCashFusion Pedersen H generator: the first point whose
+/// The eCash Fusion Pedersen H generator: the first point whose
 /// x-coordinate hash-derives from the fixed public tag (try-and-
 /// increment, even y) — re-derivable by anyone, identical to the TS
 /// side (vectors.json pins the bytes).

@@ -75,6 +75,15 @@ pub struct PlayerConfig {
     /// The esplora-style chain API base (the tx confirmation poll:
     /// GET {url}/api/tx/{txid}). Default: the signet explorer.
     pub chain_url: String,
+    /// When set, a completed REAL-mode round writes the structured
+    /// receipts (per player: the spent UTXOs and the fresh output
+    /// keys/amounts/vouts) to this path — the fleet runner's wallet-
+    /// evolution input.
+    pub receipts_file: Option<String>,
+    /// Exit after ONE round attempt (success or end) — the fleet
+    /// runner's mode: it relaunches per attempt so the random bot
+    /// subset re-rolls every round.
+    pub one_attempt: bool,
 }
 
 /// One real player's wallet spec (the `--wallet` file's entries): the
@@ -102,6 +111,10 @@ pub struct WalletUtxo {
     pub txid_hex: String,
     pub vout: u32,
     pub amount: u64,
+    /// Per-UTXO spending key — the fleet evolution shape: a bot's
+    /// fused outputs arrive under FRESH keys, so each UTXO carries
+    /// its own key (falling back to the entry's `key_hex` when None).
+    pub key_hex: Option<String>,
 }
 
 /// One real player's funding UTXO + key (the simple `--real-utxo`/
@@ -138,7 +151,13 @@ struct RealSpec {
     key: [u8; 32],
     /// The UTXOs this player spends (txid display order, vout, amount).
     utxos: Vec<([u8; 32], u32, u64)>,
-    /// The compressed-pubkey hex declared in every input component.
+    /// Per-input spending keys — parallel to `utxos` (the per-UTXO
+    /// wallet evolution: each input is signed by ITS OWN key).
+    input_keys: Vec<[u8; 32]>,
+    /// Per-input compressed-pubkey hex — parallel to `utxos` (each
+    /// input component declares its own key's pubkey).
+    input_pubkeys: Vec<String>,
+    /// The entry's primary key (the receipts' walletKeyHex).
     pubkey_hex: String,
     /// The fresh output keys (private), parallel to `out_scripts` /
     /// `out_amounts`.
@@ -206,16 +225,30 @@ fn build_real_material(
         .ok_or("real key is not a valid secp256k1 scalar".to_string())?;
     let pubkey_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * secret));
 
-    // Inputs: every funded UTXO under the wallet key.
+    // Inputs: every funded UTXO — each under ITS OWN key (the entry
+    // primary by default, or the UTXO's `key_hex` — the fleet
+    // evolution shape: fused outputs return under fresh keys).
     let mut inputs: Vec<([u8; 32], u32, String, u64)> = Vec::with_capacity(entry.utxos.len());
     let mut utxos: Vec<([u8; 32], u32, u64)> = Vec::with_capacity(entry.utxos.len());
+    let mut input_keys: Vec<[u8; 32]> = Vec::with_capacity(entry.utxos.len());
+    let mut input_pubkeys: Vec<String> = Vec::with_capacity(entry.utxos.len());
     for u in &entry.utxos {
         let txid: [u8; 32] = hex::decode(&u.txid_hex)
             .map_err(|_| "real utxo txid is not hex".to_string())?
             .try_into()
             .map_err(|_| "real utxo txid must be 32 bytes".to_string())?;
-        inputs.push((txid, u.vout, pubkey_hex.clone(), u.amount));
+        let ukey_hex = u.key_hex.as_deref().unwrap_or(&entry.key_hex);
+        let ukey: [u8; 32] = hex::decode(ukey_hex)
+            .map_err(|_| "real utxo key is not hex".to_string())?
+            .try_into()
+            .map_err(|_| "real utxo key must be 32 bytes".to_string())?;
+        let usecret = crate::crypto::scalar_from_bytes_strict(&ukey)
+            .ok_or("real utxo key is not a valid secp256k1 scalar")?;
+        let upubkey_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * usecret));
+        inputs.push((txid, u.vout, upubkey_hex.clone(), u.amount));
         utxos.push((txid, u.vout, u.amount));
+        input_keys.push(ukey);
+        input_pubkeys.push(upubkey_hex);
     }
 
     // Output count: per-player override, else the varied pattern.
@@ -263,6 +296,8 @@ fn build_real_material(
     let spec = RealSpec {
         key,
         utxos,
+        input_keys,
+        input_pubkeys,
         pubkey_hex,
         out_keys,
         out_scripts,
@@ -465,7 +500,12 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
                 }
                 return Ok(());
             }
-            Err(reason) => println!("attempt ended: {reason} — waiting for the next round"),
+            Err(reason) => {
+                if cfg.one_attempt {
+                    return Err(reason);
+                }
+                println!("attempt ended: {reason} — waiting for the next round");
+            }
         }
     }
 }
@@ -513,25 +553,23 @@ fn signature_phase(
             .map(|(idx, input)| (idx, input.amount, input.pubkey.clone()))
             .collect();
         for (idx, amount, pubkey) in ours {
-            let expected = real
+            // The UTXO's own key — per-UTXO keys (the fleet evolution).
+            let pos = real
                 .utxos
                 .iter()
-                .find_map(|(t, v, a)| {
-                    if tx.inputs[idx].txid == *t && tx.inputs[idx].vout == *v {
-                        Some(*a)
-                    } else {
-                        None
-                    }
-                })
+                .position(|(t, v, _)| tx.inputs[idx].txid == *t && tx.inputs[idx].vout == *v)
                 .expect("the filter matched");
-            if amount != expected {
-                return Err(format!("player {i}: skeleton input amount {amount} ≠ wallet amount {expected}"));
+            if amount != real.utxos[pos].2 {
+                return Err(format!(
+                    "player {i}: skeleton input amount {amount} ≠ wallet amount {}",
+                    real.utxos[pos].2
+                ));
             }
-            if hex::encode(&pubkey) != real.pubkey_hex {
+            if hex::encode(&pubkey) != real.input_pubkeys[pos] {
                 return Err(format!("player {i}: skeleton input pubkey ≠ our declared pubkey"));
             }
             let sig = tx
-                .sign_input(idx, &real.key)
+                .sign_input(idx, &real.input_keys[pos])
                 .map_err(|e| format!("player {i} signing input {idx}: {e}"))?;
             let ok = tx.verify_sig_at(idx, &sig);
             println!(
@@ -579,6 +617,7 @@ fn signature_phase(
                                     {
                                         println!("  BROADCAST RECEIPT received (kind 21017, event id {})", receipt.id);
                                         print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                                        write_receipts_file(cfg, &expected_txid, &fee, players, &skeleton);
                                         return Ok(());
                                     }
                                 }
@@ -600,6 +639,7 @@ fn signature_phase(
             if bip143::chain_has_tx(&cfg.chain_url, &expected_txid) {
                 println!("  TX SEEN ON CHAIN (chain API poll)");
                 print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                write_receipts_file(cfg, &expected_txid, &fee, players, &skeleton);
                 return Ok(());
             }
             last_chain_poll = Instant::now();
@@ -610,6 +650,7 @@ fn signature_phase(
             if bip143::chain_has_tx(&cfg.chain_url, &expected_txid) {
                 println!("  TX SEEN ON CHAIN (final poll)");
                 print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
+                write_receipts_file(cfg, &expected_txid, &fee, players, &skeleton);
                 return Ok(());
             }
             return Err("signature phase timed out".to_string());
@@ -715,6 +756,64 @@ fn handle_sig_gift(gift: &NostrEvent, players: &mut [LivePlayer], round_key_hex:
 /// and the per-player material (the fresh output keys hold the
 /// player's fused funds; the amounts show the mixed-denomination
 /// shape).
+/// Write the structured REAL-mode round receipts (the fleet runner's
+/// wallet-evolution input): per player, the spent UTXOs and the fresh
+/// outputs — each with its PRIVATE key, the txid, the matched vout
+/// (by scriptPubKey against the published skeleton), and the amount.
+fn write_receipts_file(
+    cfg: &PlayerConfig,
+    txid: &str,
+    fee: &i128,
+    players: &[LivePlayer],
+    skeleton: &TxSkeleton,
+) {
+    let Some(path) = &cfg.receipts_file else { return };
+    let mut ps: Vec<Value> = Vec::new();
+    for p in players {
+        let Some(real) = &p.real else { continue };
+        let spent: Vec<Value> = real
+            .utxos
+            .iter()
+            .map(|(t, v, a)| {
+                json!({"txid": hex::encode(t), "vout": v, "amount": a})
+            })
+            .collect();
+        let outs: Vec<Value> = real
+            .out_keys
+            .iter()
+            .enumerate()
+            .map(|(j, k)| {
+                let vout = skeleton
+                    .outputs
+                    .iter()
+                    .position(|o| o.script_hex == real.out_scripts[j]);
+                json!({
+                    "keyHex": hex::encode(k),
+                    "scriptPubKey": real.out_scripts[j],
+                    "amount": real.out_amounts[j],
+                    "txid": txid,
+                    "vout": vout,
+                })
+            })
+            .collect();
+        ps.push(json!({
+            "walletKeyHex": hex::encode(real.key),
+            "spentUtxos": spent,
+            "newOutputs": outs,
+        }));
+    }
+    let doc = json!({
+        "txid": txid,
+        "feeSats": fee,
+        "players": ps,
+    });
+    if let Err(e) = std::fs::write(path, serde_json::to_string_pretty(&doc).unwrap_or_default()) {
+        eprintln!("cannot write receipts file {path}: {e}");
+    } else {
+        println!("  receipts written: {path}");
+    }
+}
+
 fn print_real_receipts(txid: &str, fee: &i128, players: &[LivePlayer], network: &str) {
     println!("FUSION TX BROADCAST — the round is complete");
     println!("  txid     : {txid}");

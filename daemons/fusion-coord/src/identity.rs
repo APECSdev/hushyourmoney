@@ -18,7 +18,7 @@ use crate::schnorr;
 use k256::Scalar;
 use serde_json::json;
 
-/// The draft Nostr event kind for eCashFusion round announcements
+/// The draft Nostr event kind for eCash Fusion round announcements
 /// (shuffle registrations use 20010/20011; fusion announcements take
 /// the 21xxx band — v0.1 draft, revisable before the wire lands).
 pub const FUSION_ANNOUNCE_KIND: u64 = 21010;

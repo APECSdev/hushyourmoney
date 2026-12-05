@@ -297,6 +297,8 @@ fn player() {
         excess: 45,
         wallet: None,
         chain_url: "https://explorer.signet.drivechain.info".to_string(),
+        receipts_file: None,
+        one_attempt: false,
     };
     // REAL-INPUT mode: repeatable --real-utxo/--real-key pairs (one
     // player per pair, funding its round input on-chain).
@@ -338,6 +340,10 @@ fn player() {
             "--real-utxo" => real_utxos.push(value(&mut i).expect("--real-utxo needs txid:vout:amount")),
             "--real-key" => real_keys.push(value(&mut i).expect("--real-key needs a 32-byte key hex")),
             "--wallet" => wallet_file = Some(value(&mut i).expect("--wallet needs a path")),
+            "--receipts-file" => {
+                cfg.receipts_file = Some(value(&mut i).expect("--receipts-file needs a path"))
+            }
+            "--one-attempt" => cfg.one_attempt = true,
             "--chain-url" => cfg.chain_url = value(&mut i).expect("--chain-url needs a base URL"),
             other => {
                 eprintln!("unknown player flag: {other}");
@@ -366,6 +372,7 @@ fn player() {
                     txid_hex: parts[0].to_string(),
                     vout: parts[1].parse().expect("vout must be a number"),
                     amount: parts[2].parse().expect("amount must be a number"),
+                    key_hex: None,
                 }],
             });
         }
@@ -392,6 +399,9 @@ fn player() {
                     txid_hex: u["txid"].as_str().expect("utxo txid").to_string(),
                     vout: u["vout"].as_u64().expect("utxo vout") as u32,
                     amount: u["amount"].as_u64().expect("utxo amount"),
+                    key_hex: u["keyHex"]
+                        .as_str()
+                        .map(|k| k.trim_start_matches("0x").to_string()),
                 })
                 .collect();
             wallet.push(WalletPlayer {

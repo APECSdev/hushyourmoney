@@ -1,6 +1,6 @@
 // daemons/fusion-coord/src/lib.rs
 //
-// The eCashFusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
+// The eCash Fusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
 // round orchestrator: a Rust daemon over the Nostr dumb pipe (no
 // central worker, no Tor dependency), dockerized — it runs on any
 // docker host.

@@ -2,7 +2,7 @@
 //
 // The blame-proof envelope (CashFusion spec, Phase 9): a player proves
 // each component to a randomly assigned VERIFIER — player→verifier
-// directly, never through the coordinator (the eCashFusion design
+// directly, never through the coordinator (the eCash Fusion design
 // removes the server from the blame loop entirely).
 //
 // Envelope format (per the spec): ECDH between a fresh ephemeral point

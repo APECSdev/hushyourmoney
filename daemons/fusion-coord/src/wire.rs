@@ -1,6 +1,6 @@
 // daemons/fusion-coord/src/wire.rs
 //
-// The eCashFusion WIRE VOCABULARY — the NIP-59 rumor kinds, the JSON
+// The eCash Fusion WIRE VOCABULARY — the NIP-59 rumor kinds, the JSON
 // message codecs, and the intake pipeline that feeds the round engine.
 //
 // The transport model (the EIP §5): player→coordinator packets ride
