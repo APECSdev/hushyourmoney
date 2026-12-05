@@ -187,13 +187,90 @@ completed via the chain poll — both paths exercised in one round. Receipt
 log archived on the VM (`~/.secrets/fc-real-round8-20261205.log`, mode 600 —
 it holds the 20 fresh output keys that own the fused funds).
 
+**THE FLUX DEPLOYMENT PLAN — VERIFIED LIVE (2026-12-05 session; every
+fact below measured against the live Flux network/FluxOS source).
+NAMING (user order): the public daemon name is "eCash Fusion
+Coordinator" — "a fully-decentralized and permissionless eCash Fusion
+coordinator daemon" — applied to the ecash-fusion README + EIP.**
+
+1. **Whitelisting NOT needed (verified)**: the repository whitelist is
+   empty (`/apps/whitelistedrepositories` → `[]`), and full spec
+   verification PASSED with never-Flux images (`nyusternie/apecs`,
+   `library/alpine`) — the TLD whitelisting the site needed was the
+   INGRESS routing, which a zero-port daemon never touches. The v8 spec
+   validated end-to-end via the PUBLIC verify endpoint (the correct v8
+   compose schema: bare-number `ports`/`containerPorts`,
+   `environmentParameters`, `containerData` — `/tmp` when stateless,
+   `repoauth`="" for public images, `enterprise` property required;
+   ZERO ports passes).
+2. **One secret only**: the coordinator needs exactly ONE secret — the
+   BIP-340 signing key (32 B; the pin `aa08ef4b…` is its pubkey).
+   Compromise = impersonation/grief, never theft (no custody).
+   Therefore: on Flux the daemon runs as ENTERPRISE (encrypted secrets),
+   per the user's rule.
+3. **The Enterprise secret mechanism (read from FluxOS source)**: the
+   owner AES-256-GCM-encrypts the spec; the AES key is RSA-wrapped;
+   unwrapping happens ONLY inside `fluxbench` on nodes running Arcane
+   OS. Trust set: the crypto (verified in source), the scoped node set
+   (`nodes[]` pinning — an enterprise privilege), Flux's key-provisioning
+   authority, AND the node operator running your instance (any host
+   sees plaintext env at runtime — true of every host incl. a VPS).
+   Accepted for a liveness-only coordinator; the mitigation is cheap
+   pin rotation (keygen + wallet trust-list update) and NEVER reusing
+   the orch-1 pin on Flux.
+4. **Cost/duration (live-priced)**: 30-second Flux blocks (measured);
+   post-PON (fork h2,020,000) the max pre-pay is `postPonMaxBlocksAllowance`
+   = 1,056,000 blocks ≈ **1 YEAR** (my earlier 92-day figure was the
+   pre-PON cap — corrected). Our spec prices at **$0.99 / 24.22 FLUX per
+   22,000 blocks (~7.6 d)** and **$8.49–9.49 / 207–232 FLUX per year**
+   (1 or 3 instances — the floor price dominates at this size).
+5. **Multi-host (user ask)**: the protocol's pinned-key TRUST LIST is
+   the native multi-host mechanism — N apps with N pins (each its own
+   enterprise secret), wallets list all. Same-pin instances = shard
+   rounds (no failover possible within a round BY DESIGN: the per-round
+   blind-signing key never leaves the coordinator; rounds abort, players
+   roll over via the grace window). The spec-worthy evolution: an
+   introduction hierarchy (master pin signs per-instance pins) — EIP
+   change + wallet support, not built.
+6. **Docker Hub (user order — the account separation)**: a NEW account
+   `apecsdev` on Docker Hub (isolation from `nyusternie`, protecting the
+   hushyourmoney image/whitelisting from any enforcement crossfire on
+   the fusion app). The image will be `apecsdev/ecash-fusion-coord`
+   (superseding the earlier `nyusternie/ecash-fusion-coord` naming, per
+   the same user order). The account's PAT is VERIFIED (registry
+   auth as `apecsdev` grants push+pull; the account has 0 repos —
+   created on first push) and saved — NEVER in any repo — at
+   `apecsdev:~/.secrets/dockerhub-apecsdev.token` (600) and
+   `apecsdev-namecheap:~/.secrets/dockerhub-apecsdev.token` (600);
+   the namecheap VPS (the docker build/push host, which had NO prior
+   docker auth) is docker-login'd push-ready; the VM's docker config
+   keeps its `nyusternie` auth untouched (file-only there). NOT saved:
+   the laptop (never a build host), orch-1 (public pulls need no auth).
+7. **The new FluxID wallet (user order)**: a fresh ZelCore/SSP wallet
+   solely for this deployment — it becomes the app's public `owner`
+   address; fund it via KYC-free FLUX only (NEVER cross-fund from the
+   hushyourmoney owner wallet, for separation). Verified KYC-free FLUX
+   routes: **NonKyc.io** (FLUX/USDT, ~$40k/day), **ChangeNOW**
+   (instant accountless swap, lists FLUX), the DEX route (FLUX ERC-20
+   on Ethereum `0x469eda64…` + Arbitrum `0xf80d589b…` → Uniswap →
+   the Flux bridge). FLUX ≈ $0.039 (CoinGecko 2026-12-05) — a year of
+   hosting ≈ 210–235 FLUX.
+8. **Registration gates (live-verified)**: the image must EXIST on
+   Docker Hub first (Flux live-checks it); app names allow hyphens
+   (`APP_NAME_REGEX` — `ecash-fusion-coord` valid); registration is a
+   ZelCore-signed spec via `POST /apps/appregister` — the user's one
+   manual step; updates auto-propagate (Flux re-pulls `:latest`
+   periodically); crash-loops get backed off 30s→30min (harmless —
+   rounds abort and roll over by design).
+
 **Next tranche order**: (1) the TS player port into the sidecoin shared
 package behind the same vectors (both live lessons pre-baked: the round-key
 x-only derivation, the rollover grace window; plus the real-mode lessons:
-the pinned consensus constants, the sigs codec); (2) the Docker Hub README
-for `nyusternie/fusion-coord` — user approval required before the image
-publishes. eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026)
-with BIP-300/301 drivechains — NOT the XEC chain.
+the pinned consensus constants, the sigs codec); (2) the Docker Hub
+README for `apecsdev/ecash-fusion-coord` — user approval required before
+the image publishes (the registry is push-ready the moment it's given).
+eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026) with
+BIP-300/301 drivechains — NOT the XEC chain.
 
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 
