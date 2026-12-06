@@ -56,6 +56,7 @@ use crate::relay::RelayPool;
 use crate::round::{RoundCoordinator, RoundParams, RoundError};
 use crate::wire::{self, PlayerPacket};
 use serde_json::{json, Value};
+use crate::watchdog;
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
@@ -195,7 +196,15 @@ pub fn serve(cfg: &ServeConfig) -> Result<(), String> {
     println!("  relays: {}", pool.urls().join(", "));
     println!("  pool target: {}–{} players", cfg.min_players, cfg.max_players);
 
+    // THE WATCHDOG (2026-12-06, the v0.2 item pulled forward on owner
+    // order — humans are live on pool 2): arm the liveness guard that
+    // converts the recorded wedge class (a stalled await means the
+    // deadline check sharing its turn never runs — pool dark until a
+    // MANUAL restart) into a process exit + container restart, the
+    // proven fail-closed recovery. Ticked on every event-loop turn.
+    watchdog::spawn();
     loop {
+        watchdog::tick();
         let outcome = run_round(cfg, &identity, &pool);
         match outcome {
             RoundOutcome::Completed => println!("round complete — starting the next round"),
@@ -227,6 +236,7 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
 
     // 2. INTAKE — the registration phase, then the component phase.
     'intake: loop {
+        watchdog::tick();
         // Keep the ephemeral-band announcement alive — every interval a
         // FRESH-ID re-announce (same content, same created_at, a seq tag)
         // so mid-window subscribers and relay-flake windows heal within
@@ -435,6 +445,7 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
         let bytes = content.as_bytes();
         let n_parts = bytes.len().div_ceil(PART_BYTES);
         for (i, slice) in bytes.chunks(PART_BYTES).enumerate() {
+            watchdog::tick();
             let chunk = std::str::from_utf8(slice)
                 .expect("ASCII round content slices on byte boundaries");
             let part = wire::round_part_event(
@@ -476,6 +487,7 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
     let sig_start = Instant::now();
     let session_hash_hex = hex::encode(session_hash);
     while covered_count < n_inputs {
+        watchdog::tick();
         if sig_start.elapsed() >= cfg.signature_deadline {
             return RoundOutcome::Aborted(format!(
                 "signature deadline: {covered_count}/{n_inputs} inputs signed — nothing broadcast"

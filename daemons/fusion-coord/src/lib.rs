@@ -36,4 +36,5 @@ pub mod relay;
 pub mod round;
 pub mod schnorr;
 pub mod serve;
+pub mod watchdog;
 pub mod wire;

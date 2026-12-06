@@ -161,6 +161,18 @@ Docker Hub — the same registry account as the project's site image
 
 ## Security notes carried from the design
 
+- **The watchdog** (`src/watchdog.rs`, shipped 2026-12-06 after humans
+  went live on pool 2): the serve loop ticks a heartbeat on every
+  event-loop turn — event and timeout tick alike — and a dedicated
+  thread exits the process (code 70) when the heartbeat goes stale
+  past 240 s. This converts the recorded wedge class (a stalled await
+  means the deadline check sharing its turn never runs — the pool
+  goes dark while the container still shows "Up", and no restart
+  policy fires on a stuck-but-alive process) into a process exit +
+  container restart: the proven fail-closed recovery. It bounds ANY
+  stall — including ones not yet enumerated — at one watchdog
+  interval. The threshold has 8x margin over the longest legitimate
+  un-ticked span (the 30 s broadcast HTTP timeout).
 - Blind-signature tokens are an **anti-stuffing rate limit only** —
   never funds-safety. ROS exposure is bounded by fresh-per-round keys
   and the ≤ players×23 session budget (flagged for v0.2 spec review).
