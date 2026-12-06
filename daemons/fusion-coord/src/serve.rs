@@ -429,6 +429,15 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
                 cfg.part_kind,
             );
             pool.publish(&part.to_json());
+            // PACE THE SLICES (2026-12-06 device capture: the mobile JS
+            // pipeline dies after any event-loop turn that processes
+            // >~10-20 KB of socket data — six 7 KB parts delivered in
+            // one burst share one turn and kill the loop AFTER the
+            // reassembly completes, stranding the signature). One
+            // slice per ~250 ms puts each slice in its own turn.
+            if i + 1 < n_parts {
+                std::thread::sleep(Duration::from_millis(250));
+            }
         }
         println!("round parts: {} x <= 8 KB (kind {})", n_parts, cfg.part_kind);
     }
