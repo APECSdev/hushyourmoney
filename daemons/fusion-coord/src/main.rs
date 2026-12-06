@@ -45,7 +45,7 @@
 //                            components → the published round), with
 //                            fresh-wrap retries and automatic
 //                            re-joining on round rollover. Flags:
-//                              --coordinator <hex>   the pinned key (required)
+//                              --coordinator <hex>   the coordinator's CoordId (required)
 //                              --relays <url,url,…>  default: the same set
 //                              --network <id>        default: signet
 //                              --players <n>        synthetic players
@@ -67,7 +67,7 @@ fn main() {
         "keygen" => {
             let id = CoordinatorIdentity::generate();
             println!("coordinator identity generated");
-            println!("  public  (the PIN — ship this in the wallets' trust list):");
+            println!("  public  (the CoordId — ship this in the wallets' trust list):");
             println!("    {}", id.public_hex);
             println!("  secret  (never leaves the daemon — store it now):");
             println!("    {}", crypto::scalar_hex(&id.secret));
@@ -315,7 +315,7 @@ fn player() {
         };
         match arg.as_str() {
             "--coordinator" => {
-                cfg.coordinator_hex = value(&mut i).expect("--coordinator needs the pinned key")
+                cfg.coordinator_hex = value(&mut i).expect("--coordinator needs the CoordId")
             }
             "--relays" => {
                 cfg.relays = value(&mut i)
@@ -421,7 +421,7 @@ fn player() {
         cfg.wallet = Some(wallet);
     }
     if cfg.coordinator_hex.is_empty() {
-        eprintln!("player: --coordinator <pinned-key-hex> is required");
+        eprintln!("player: --coordinator <coord-id-hex> is required");
         std::process::exit(2);
     }
     if let Err(e) = fusion_coord::live_player::run_player(&cfg) {
@@ -438,7 +438,7 @@ fn demo() {
     let identity = CoordinatorIdentity::generate();
     let mut coord = RoundCoordinator::new(params.clone(), identity.clone());
 
-    // Phase 1: the signed announcement (pinned identity, fresh round key).
+    // Phase 1: the signed announcement (the CoordId, fresh round key).
     let announcement = coord.announcement(1_797_000_000);
     println!("announcement event id: {}", announcement["id"].as_str().unwrap());
     println!("  round key: {}", coord.round_keypair.public_hex);
@@ -446,7 +446,7 @@ fn demo() {
         &announcement,
         &identity.public_hex
     ));
-    println!("  announcement verifies against the pinned key ✓");
+    println!("  announcement verifies against the CoordId ✓");
     println!();
 
     // Three honest players.

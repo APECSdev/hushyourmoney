@@ -18,7 +18,7 @@
 //      nonce points) → the coordinator replies the token responses;
 //   5. submit the 23 covert components (23 gift wraps per player);
 //   6. await the ROUND event (kind 21015) and verify it: signature
-//      against the pinned identity, the round key match, the session
+//      against the CoordId, the round key match, the session
 //      hash, and that EVERY one of the players' components appears in
 //      the published list.
 //
@@ -59,7 +59,7 @@ const MAX_ANNOUNCE_AGE: u64 = 420;
 const PACE: Duration = Duration::from_millis(120);
 
 pub struct PlayerConfig {
-    /// The pinned coordinator identity key (x-only, 64 hex chars).
+    /// The coordinator identity key — the CoordId (x-only, 64 hex chars).
     pub coordinator_hex: String,
     pub relays: Vec<String>,
     pub network_id: String,
@@ -570,10 +570,10 @@ pub const MAX_COMPONENTS: usize = crate::round::COMPONENTS_PER_PLAYER;
 
 /// Run the live player until one round completes. Prints the receipts.
 pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
-    let pin_x: [u8; 32] = hex::decode(&cfg.coordinator_hex)
-        .map_err(|_| "the coordinator pin must be 64 hex chars".to_string())?
+    let coord_id: [u8; 32] = hex::decode(&cfg.coordinator_hex)
+        .map_err(|_| "the coordinator CoordId must be 64 hex chars".to_string())?
         .try_into()
-        .map_err(|_| "the coordinator pin must be 32 bytes".to_string())?;
+        .map_err(|_| "the coordinator CoordId must be 32 bytes".to_string())?;
 
     let pool = RelayPool::new(cfg.relays.clone());
 
@@ -698,9 +698,28 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
                 let (material, real) = match (&cfg.wallet, i) {
                     (Some(wallet), _) if i < wallet.len() => {
                         let entry = &wallet[i];
-                        let (m, spec) =
-                            build_real_material(&params, entry, cfg.fraction, i)
-                                .unwrap_or_else(|e| panic!("real player {i}: {e}"));
+                        // THE REAL CLIENT's try-tiers semantics: a tier
+                        // misfit (scale/floor/count) is not an error —
+                        // the client skips and tries again. With one
+                        // announced tier per pool, we re-roll the
+                        // fraction selection AND the exponential
+                        // draws until the shape fits (a fresh
+                        // Bernoulli + draw set each attempt — the
+                        // same accept-if-fits distribution, sampled
+                        // until acceptance).
+                        let (m, spec) = {
+                            let mut tries = 0u32;
+                            loop {
+                                tries += 1;
+                                match build_real_material(&params, entry, cfg.fraction, i) {
+                                    Ok(v) => break v,
+                                    Err(e) if tries < 64 => continue,
+                                    Err(e) => panic!(
+                                        "real player {i} could not fit the announced tier in {tries} attempts: {e}"
+                                    ),
+                                }
+                            }
+                        };
                         (m, Some(spec))
                     }
                     _ => (build_material(&params, cfg.excess), None),
@@ -723,13 +742,13 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
             })
             .collect();
 
-        match attempt_round(&pool, &mut players, &round_key_hex, &pin_x, &announcement) {
+        match attempt_round(&pool, &mut players, &round_key_hex, &coord_id, &announcement) {
             Ok(round) => {
-                print_round_receipts(&round, &players, &round_key_hex, &pin_x);
+                print_round_receipts(&round, &players, &round_key_hex, &coord_id);
                 if cfg.wallet.is_some() {
                     // Real mode: sign the published skeleton, submit,
                     // await the broadcast, verify the txid on chain.
-                    signature_phase(&pool, &mut players, &round, &round_key_hex, &pin_x, cfg)?;
+                    signature_phase(&pool, &mut players, &round, &round_key_hex, &coord_id, cfg)?;
                 }
                 return Ok(());
             }
@@ -747,7 +766,7 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
 /// published skeleton, signs them (BIP-143 v0 P2WPKH over the pinned
 /// consensus tx), submits kind 21016 until acked, and then waits for
 /// the broadcast — EITHER the coordinator's kind-21017 receipt (verified
-/// against the pin, round key, and the locally computed txid) OR the
+/// against the CoordId, round key, and the locally computed txid) OR the
 /// tx appearing on the chain API (polled directly — relays prune the
 /// ephemeral band, so the chain is the durable signal).
 fn signature_phase(
@@ -755,7 +774,7 @@ fn signature_phase(
     players: &mut [LivePlayer],
     round: &NostrEvent,
     round_key_hex: &str,
-    pin_x: &[u8; 32],
+    coord_id: &[u8; 32],
     cfg: &PlayerConfig,
 ) -> Result<(), String> {
     let content: Value = serde_json::from_str(&round.content).map_err(|e| e.to_string())?;
@@ -821,7 +840,7 @@ fn signature_phase(
     }
 
     // Submit (and resubmit on retry) until every player is acked.
-    let coordinator_x: [u8; 32] = pin_x.clone();
+    let coordinator_x: [u8; 32] = coord_id.clone();
     let mut last_submit = vec![None::<Instant>; players.len()];
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     let sig_deadline = Instant::now() + Duration::from_secs(600);
@@ -846,7 +865,7 @@ fn signature_phase(
                                     let Ok(rc) = serde_json::from_str::<Value>(&receipt.content) else { continue };
                                     if rc["roundKey"].as_str() == Some(round_key_hex)
                                         && rc["txid"].as_str() == Some(expected_txid.as_str())
-                                        && verify_coordinator_event(&receipt, pin_x)
+                                        && verify_coordinator_event(&receipt, coord_id)
                                     {
                                         println!("  BROADCAST RECEIPT received (kind 21017, event id {})", receipt.id);
                                         print_real_receipts(&expected_txid, &fee, players, &cfg.network_id);
@@ -1080,11 +1099,11 @@ fn attempt_round(
     pool: &RelayPool,
     players: &mut Vec<LivePlayer>,
     round_key_hex: &str,
-    pin_x: &[u8; 32],
+    coord_id: &[u8; 32],
     announcement: &Value,
 ) -> Result<NostrEvent, String> {
-    // The gifts are addressed to the coordinator's pinned identity.
-    let coordinator_x: [u8; 32] = pin_x.clone();
+    // The gifts are addressed to the coordinator's identity (the CoordId).
+    let coordinator_x: [u8; 32] = coord_id.clone();
     let created_at = announcement["created_at"].as_u64().unwrap_or(0);
     // serve closes registration at round-open + 600 s (or the pool cap)
     // and assembles immediately once all components are in — so the
@@ -1336,7 +1355,7 @@ fn print_round_receipts(
     round: &NostrEvent,
     players: &[LivePlayer],
     round_key_hex: &str,
-    pin_x: &[u8; 32],
+    coord_id: &[u8; 32],
 ) {
     let content: Value = serde_json::from_str(&round.content).unwrap_or(json!({}));
     let list = content["list"].as_array().cloned().unwrap_or_default();
@@ -1366,7 +1385,7 @@ fn print_round_receipts(
         tx["outputs"].as_array().map(|a| a.len()).unwrap_or(0),
     );
     println!(
-        "  signature verifies against the pin: {}",
-        verify_coordinator_event(round, pin_x)
+        "  signature verifies against the CoordId: {}",
+        verify_coordinator_event(round, coord_id)
     );
 }

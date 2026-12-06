@@ -12,7 +12,7 @@
 //
 // The kinds (draft band, all revisable by the v0.2 kind review):
 //
-//   21010 ANNOUNCE       signed by the pinned identity — the round key,
+//   21010 ANNOUNCE       signed by the CoordId — the round key,
 //                        params, tier + network tags (identity.rs)
 //   21011 JOIN           player→coordinator rumor: request 23 nonce
 //                        points. Content: "" (the seal sender is the
@@ -27,7 +27,7 @@
 //                        Sealed by the ROUND key — players verify the
 //                        seal sender against the announcement's round
 //                        key.
-//   21015 ROUND           signed by the pinned identity: the shuffled
+//   21015 ROUND           signed by the CoordId: the shuffled
 //                         component list, the session hash, and the tx
 //                         skeleton (the players' input-signing surface).
 //   21016 SIGS            player→coordinator rumor: the player's BIP-143
@@ -35,7 +35,7 @@
 //                         (each names its skeleton input index; the
 //                         signature must verify against that input's
 //                         declared pubkey + amount).
-//   21017 TX              signed by the pinned identity: the broadcast
+//   21017 TX              signed by the CoordId: the broadcast
 //                         receipt — the session hash, the txid, and
 //                         the fee of the fully-signed, broadcast
 //                         transaction. Players verify the txid against
@@ -471,9 +471,9 @@ pub fn tx_event(
 }
 
 /// Verify a coordinator public event (announcement or round) against
-/// the pinned identity — the wallets' verification path.
-pub fn verify_coordinator_event(event: &NostrEvent, pinned_x: &[u8; 32]) -> bool {
-    if hex::encode(pinned_x) != event.pubkey {
+/// the CoordId — the wallets' verification path.
+pub fn verify_coordinator_event(event: &NostrEvent, coord_id: &[u8; 32]) -> bool {
+    if hex::encode(coord_id) != event.pubkey {
         return false;
     }
     crate::event::verify_event(event)

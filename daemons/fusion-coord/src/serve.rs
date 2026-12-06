@@ -3,8 +3,8 @@
 // SERVE MODE — the coordinator's live round loop over public Nostr
 // relays (v0.1 wire tranche):
 //
-//   1. ANNOUNCE   publish the signed round announcement (the pinned
-//                 identity, the fresh round key, tier + network tags);
+//   1. ANNOUNCE   publish the signed round announcement (the
+//                 CoordId, the fresh round key, tier + network tags);
 //                 re-published on the announce interval — relays need
 //                 not store the draft-band kinds, so the coordinator
 //                 keeps the announcement alive itself (the EIP §5
@@ -190,7 +190,7 @@ pub fn serve(cfg: &ServeConfig) -> Result<(), String> {
     pool.subscribe("fusion-intake", &filter);
 
     println!("eCash Fusion coordinator — serving");
-    println!("  identity (pin): {}", identity.public_hex);
+    println!("  identity (CoordId): {}", identity.public_hex);
     println!("  network: {} · tier: {} sats", cfg.network_id, cfg.tier_sats);
     println!("  relays: {}", pool.urls().join(", "));
     println!("  pool target: {}–{} players", cfg.min_players, cfg.max_players);

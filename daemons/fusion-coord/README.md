@@ -1,6 +1,6 @@
 # fusion-coord — the eCash Fusion Coordinator
 
-The **anyone-can-run, pinned-key round orchestrator** for eCash Fusion —
+The **anyone-can-run, CoordId-trust-list round orchestrator** for eCash Fusion —
 the variable-amount CoinJoin companion to eCash Shuffle that solves the
 toxic-waste problem. A Rust daemon over the Nostr dumb pipe: no central
 worker, no Tor dependency, dockerized — it runs on any docker host, from
@@ -10,14 +10,14 @@ an ordinary VPS to decentralized infra.
 input themselves; a coordinator can delay or kill rounds, never
 redirect funds. A coordinator is just another Nostr pubkey announcing
 rounds — plausible deniability by construction — and every wallet ships
-a pinned trust list of coordinator identity keys (anyone can run the
+a trust list of coordinator identity keys — CoordIds (anyone can run the
 open-source daemon and publish their own key).
 
 ## v0.1 scope (this crate, today)
 
 - **The cryptographic core** — Pedersen amount commitments (the
   homomorphic blind balance checks), Chaum blind-signature submission
-  tokens (per-nonce blind Schnorr), and the BIP-340 pinned identity
+  tokens (per-nonce blind Schnorr), and the BIP-340 identity (the CoordId)
   (NIP-01-compatible event signing), all over audited pure-Rust k256.
 - **The full round phase machine** — announcement → registration →
   blind issuance → covert components → assembly (count + fee
@@ -64,14 +64,14 @@ open-source daemon and publish their own key).
 
 | Kind | Direction | Carries |
 | --- | --- | --- |
-| 21010 | coordinator → all (signed by the pinned identity) | the round announcement: the fresh round key + all round params, `fusion`/`tier`/`network` tags. Parameterized (`--kind`), re-published on an interval (relays need not store the draft-band kinds) |
+| 21010 | coordinator → all (signed by the CoordId) | the round announcement: the fresh round key + all round params, `fusion`/`tier`/`network` tags. Parameterized (`--kind`), re-published on an interval (relays need not store the draft-band kinds) |
 | 21011 | player → coordinator (gift-wrapped rumor) | JOIN: request 23 nonce points |
 | 21012 | player → coordinator (gift-wrapped rumor) | the full registration |
 | 21013 | player → coordinator (gift-wrapped rumor) | ONE covert component (23 wraps per player) |
 | 21014 | coordinator → player (gift-wrapped rumor, sealed by the ROUND key) | the nonce points, the token responses, an intake error, or the signature-phase ack |
-| 21015 | coordinator → all (signed by the pinned identity) | the assembled round: shuffled component list + session hash + tx skeleton |
+| 21015 | coordinator → all (signed by the CoordId) | the assembled round: shuffled component list + session hash + tx skeleton |
 | 21016 | player → coordinator (gift-wrapped rumor) | the player's BIP-143 input signatures over the published skeleton — one entry per owned input (skeleton index + DER signature + pubkey) |
-| 21017 | coordinator → all (signed by the pinned identity) | the broadcast receipt: session hash + txid + fee — the txid the players already computed from the skeleton (witnesses never enter the consensus txid) |
+| 21017 | coordinator → all (signed by the CoordId) | the broadcast receipt: session hash + txid + fee — the txid the players already computed from the skeleton (witnesses never enter the consensus txid) |
 
 Every rumor's pubkey must equal its seal signer's key (the same
 anti-impersonation cross-check the family's shuffle registrations use).
@@ -102,7 +102,7 @@ cargo test          # 35 tests: parity (6) + round engine (7) + BIP-340 (1)
 cargo test --test relay_live -- --ignored   # live relay smoke (read-only;
                                             # run on a networked build box)
 cargo run -- demo   # a full synthetic round through the real engine
-cargo run -- keygen # generate a pinned-key identity pair
+cargo run -- keygen # generate a coordinator identity pair (the CoordId + secret)
 docker build -t fusion-coord:v0.1 .
 docker run --rm fusion-coord:v0.1 demo
 fusion-coord serve --secret-file <path>     # the live round loop (through the
@@ -111,7 +111,7 @@ fusion-coord serve --secret-file <path>     # the live round loop (through the
   [--min-players 3] [--max-players 12]
   [--broadcast-url https://explorer…]      # default per network (signet →
                                             # the drivechain.info explorer)
-fusion-coord player --coordinator <pin>    # a live player joining a serving
+fusion-coord player --coordinator <coord-id> # a live player joining a serving
   [--relays …] [--network signet]           # coordinator over the real relays:
   [--players 3] [--excess 45]              # join → register → components →
                                            # the published round, with fresh-
@@ -133,7 +133,7 @@ fusion-coord spend --key <hex> --utxo txid:vout:amount   # the minimal on-chain
                                            # fusion rounds
 ```
 
-The `keygen` mode prints the identity pair: the PUBLIC key is the PIN
+The `keygen` mode prints the identity pair: the PUBLIC key is the CoordId
 that ships in wallets' trust lists; the SECRET is passed to serve via
 `--secret-file` (a file outside the repo, mode 600 —
 `daemons/CONVENTIONS.md` §2 seed discipline), or via `--secret-env <VAR>`
@@ -175,7 +175,7 @@ Docker Hub — the same registry account as the project's site image
 - `src/crypto.rs` — Pedersen + blind Schnorr + the H generator (the
   TS-parity half of the oracle)
 - `src/schnorr.rs` — BIP-340 sign/verify (official-vector-pinned)
-- `src/identity.rs` — the pinned-key identity + NIP-01 announcements
+- `src/identity.rs` — the CoordId identity + NIP-01 announcements
 - `src/event.rs` — the generic NIP-01 event machinery (ids, signing,
   verification — one canonical recipe)
 - `src/nip44.rs` — the OFFICIAL NIP-44 v2 (conversation key, message
@@ -197,7 +197,7 @@ Docker Hub — the same registry account as the project's site image
   joins a serving coordinator over the real relays and verifies the
   published round — the first live end-to-end signet round completed
   through it: 6 players, 138 components, the published ROUND event
-  signature-verified against the pin, session hash matching the
+  signature-verified against the CoordId, session hash matching the
   coordinator's own assembly log)
 - `src/round.rs` — the phase machine (registration, intake, assembly,
   session hash, blame checks)

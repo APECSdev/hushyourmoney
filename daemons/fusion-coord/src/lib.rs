@@ -1,12 +1,12 @@
 // daemons/fusion-coord/src/lib.rs
 //
-// The eCash Fusion COORDINATOR DAEMON — the anyone-can-run, pinned-key
+// The eCash Fusion COORDINATOR DAEMON — the anyone-can-run, CoordId-trust-list
 // round orchestrator: a Rust daemon over the Nostr dumb pipe (no
 // central worker, no Tor dependency), dockerized — it runs on any
 // docker host.
 //
 // v0.1 scope: the cryptographic core (Pedersen + blind Schnorr +
-// BIP-340 pinned identity), the full round phase machine with the
+// BIP-340 CoordId identity), the full round phase machine with the
 // deterministic blame machinery, and the synthetic-players demo. The
 // wire tranche added the Nostr transport: the relay pool, the official
 // NIP-44 v2 + NIP-59 seal/wrap layers, the join/register/component

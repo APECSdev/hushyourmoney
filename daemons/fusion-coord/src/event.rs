@@ -2,7 +2,7 @@
 //
 // The generic NIP-01 event machinery — serialization, ids, BIP-340
 // signing and verification — shared by the announcement path
-// (identity.rs, the pinned coordinator key) and the NIP-59 seal/wrap
+// (identity.rs, the CoordId) and the NIP-59 seal/wrap
 // transport (nip59.rs).
 //
 // One canonical recipe, byte-compatible with the daemon family's

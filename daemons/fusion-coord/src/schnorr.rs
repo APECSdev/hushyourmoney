@@ -1,10 +1,10 @@
 // daemons/fusion-coord/src/schnorr.rs
 //
 // BIP-340 Schnorr signatures over secp256k1 — the identity layer of the
-// pinned-key trust model. The coordinator's LONG-TERM IDENTITY is a
+// CoordId trust model. The coordinator's LONG-TERM IDENTITY is a
 // Nostr key: round announcements are NIP-01 events signed with BIP-340
 // (the exact scheme Nostr uses), so wallets verify the announcement the
-// same way they verify any event — against the PINNED identity key.
+// same way they verify any event — against the coordinator's identity key — its CoordId.
 //
 // Implemented directly over the k256 point arithmetic in crypto.rs and
 // verified against the OFFICIAL BIP-340 test vectors

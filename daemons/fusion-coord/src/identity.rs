@@ -28,12 +28,12 @@ pub const FUSION_ANNOUNCE_KIND: u64 = 21010;
 pub struct CoordinatorIdentity {
     /// The BIP-340 normalized secret scalar.
     pub secret: Scalar,
-    /// The 32-byte x-only public key — THE PIN — hex-encoded.
+    /// The 32-byte x-only public key — the CoordId — hex-encoded.
     pub public_hex: String,
 }
 
 impl CoordinatorIdentity {
-    /// Generate a fresh identity (write the secret down — the pin ships
+    /// Generate a fresh identity (write the secret down — the CoordId ships
     /// in the wallets' trust list, the secret NEVER leaves the daemon).
     pub fn generate() -> Self {
         let mut rng = rand_core::OsRng;
@@ -91,8 +91,8 @@ impl CoordinatorIdentity {
 }
 
 /// Verify a round announcement the way every wallet does: NIP-01 event
-/// integrity + BIP-340 signature against the PINNED key.
-pub fn verify_announcement(event: &serde_json::Value, pinned_pubkey_hex: &str) -> bool {
+/// integrity + BIP-340 signature against the CoordId.
+pub fn verify_announcement(event: &serde_json::Value, coord_id_hex: &str) -> bool {
     let (pubkey, created_at, kind, tags, content, sig_hex) = match (
         event.get("pubkey").and_then(|v| v.as_str()),
         event.get("created_at").and_then(|v| v.as_u64()),
@@ -104,7 +104,7 @@ pub fn verify_announcement(event: &serde_json::Value, pinned_pubkey_hex: &str) -
         (Some(a), Some(b), Some(c), Some(d), Some(e), Some(f)) => (a, b, c, d, e, f),
         _ => return false,
     };
-    if kind != FUSION_ANNOUNCE_KIND || pubkey != pinned_pubkey_hex {
+    if kind != FUSION_ANNOUNCE_KIND || pubkey != coord_id_hex {
         return false;
     }
     let id = CoordinatorIdentity::event_id(pubkey, created_at, kind, tags, content);

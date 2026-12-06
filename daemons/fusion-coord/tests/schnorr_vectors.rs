@@ -2,7 +2,7 @@
 //
 // The OFFICIAL BIP-340 test vectors (bitcoin/bips
 // bip-0340/test-vectors.csv — committed at tests/bip340_vectors.json):
-// the pinned-key identity layer is proven against the reference suite,
+// the CoordId identity layer is proven against the reference suite,
 // including the deterministic sign cases (secret keys + aux rand →
 // exact signatures) and every verify-failure case.
 

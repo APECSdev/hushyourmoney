@@ -11,7 +11,7 @@
 //   - the announcement's network tag (the family's signet/mainnet
 //     separation),
 //   - the keyed nonce points: registrations arrive out of join order,
-//   - the published round event verifies against the pinned identity.
+//   - the published round event verifies against the CoordId.
 //
 // Mirrors the JS suite's NIP-59 cases (daemons/shared/test/nip59.test.js)
 // where they apply to the Rust port.
@@ -263,7 +263,7 @@ fn full_round_through_the_wire() {
         }
     }
 
-    // ASSEMBLE + PUBLISH: the round event verifies against the pin.
+    // ASSEMBLE + PUBLISH: the round event verifies against the CoordId.
     let list = coord.finalize_components().expect("assembly");
     let skeleton = coord.tx_skeleton().expect("skeleton");
     let session_hash = coord.session_hash.unwrap();

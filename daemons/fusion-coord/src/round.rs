@@ -3,7 +3,7 @@
 // The eCash Fusion ROUND ENGINE — the coordinator's half of the CashFusion
 // phase machine, adapted per the public /fusion spec (§4):
 //
-//   1 Announce  — the pinned identity signs a round announcement that
+//   1 Announce  — the CoordId signs a round announcement that
 //                 CONTAINS the fresh per-round blind-signature key.
 //   2 Register  — each player submits 23 (component-hash commitment,
 //                 Pedersen commitment, communication key) triples, the
@@ -237,7 +237,7 @@ impl RoundCoordinator {
         (content, tags)
     }
 
-    /// The signed round announcement (NIP-01 event, pinned-key signed,
+    /// The signed round announcement (NIP-01 event, CoordId-signed,
     /// containing the fresh round key — the MITM anchor).
     pub fn announcement(&self, created_at: u64) -> serde_json::Value {
         let (content, tags) = self.announcement_parts();

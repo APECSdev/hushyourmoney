@@ -16,7 +16,7 @@ Per round attempt this runner:
      keys, so every evolved UTXO carries its own keyHex),
   4. relaunches (a fresh random subset every round).
 
-Usage: fleet-runner.py <pool#> <pin-hex> <select-min> <select-max>
+Usage: fleet-runner.py <pool#> <coord-id-hex> <select-min> <select-max>
 State: ~/.secrets/fusion-pool<N>-wallet.json  (mode 600 — real keys)
 """
 import json
@@ -27,7 +27,7 @@ import sys
 import time
 
 POOL = sys.argv[1]
-PIN = sys.argv[2]
+COORD_ID = sys.argv[2]
 SELECT_MIN, SELECT_MAX = int(sys.argv[3]), int(sys.argv[4])
 # THE REAL CLIENT'S MODE FRACTION (Electron-Cash plugin.py): normal
 # 0.5, fan-out 0.1, consolidate 1.0 — the selection probability per
@@ -39,7 +39,7 @@ GEN = f"/tmp/fusion-pool{POOL}-gen.json"
 RECEIPTS = f"/tmp/fusion-pool{POOL}-receipts.json"
 BIN = f"{HOME}/build/hushyourmoney/daemons/fusion-coord/target/debug/fusion-coord"
 
-print(f"[pool {POOL}] fleet runner: pin {PIN[:12]}… select {SELECT_MIN}-{SELECT_MAX} fraction {FRACTION}", flush=True)
+print(f"[pool {POOL}] fleet runner: CoordId {COORD_ID[:12]}… select {SELECT_MIN}-{SELECT_MAX} fraction {FRACTION}", flush=True)
 while True:
     try:
         bots = json.load(open(STATE))
@@ -50,7 +50,7 @@ while True:
         os.chmod(GEN, 0o600)
         t0 = time.time()
         r = subprocess.run(
-            [BIN, "player", "--coordinator", PIN, "--network", "signet",
+            [BIN, "player", "--coordinator", COORD_ID, "--network", "signet",
              "--wallet", GEN, "--receipts-file", RECEIPTS, "--one-attempt",
              "--fraction", str(FRACTION)],
             capture_output=True, text=True, timeout=1500,

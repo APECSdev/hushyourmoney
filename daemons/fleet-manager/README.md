@@ -50,7 +50,7 @@ tier-shaped coins under fresh keys — the wallets **self-sustain**
 python3 fleet-rebuild.py /path/to/funding-wallet.json
 
 # the per-pool runners (all pools now hold exactly 3 bots → select 3-3)
-python3 fleet-runner.py <pool#> <pin-hex> 3 3 0.8
+python3 fleet-runner.py <pool#> <coord-id-hex> 3 3 0.8
 ```
 
 Wallet state lives at `~/.secrets/fusion-pool{1,2,3}-wallet.json`
