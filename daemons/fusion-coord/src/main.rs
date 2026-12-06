@@ -299,6 +299,7 @@ fn player() {
         chain_url: "https://explorer.signet.drivechain.info".to_string(),
         receipts_file: None,
         one_attempt: false,
+        fraction: 0.5,
     };
     // REAL-INPUT mode: repeatable --real-utxo/--real-key pairs (one
     // player per pair, funding its round input on-chain).
@@ -344,6 +345,12 @@ fn player() {
                 cfg.receipts_file = Some(value(&mut i).expect("--receipts-file needs a path"))
             }
             "--one-attempt" => cfg.one_attempt = true,
+            "--fraction" => {
+                cfg.fraction = value(&mut i)
+                    .expect("--fraction needs a probability")
+                    .parse()
+                    .expect("--fraction must be a number in [0, 1]")
+            }
             "--chain-url" => cfg.chain_url = value(&mut i).expect("--chain-url needs a base URL"),
             other => {
                 eprintln!("unknown player flag: {other}");

@@ -437,51 +437,70 @@ fn full_round_signs_and_assembles_bip143() {
 /// spendable (the engine's fee arithmetic holds by construction), with
 /// the round denominations at varied granularities and the organic
 /// remainder carrying the odd sats — and a multi-input,
-/// THE SPEC'S RANDOM-OUTPUT RULE (CASHFusion.md line 70 + the
-/// 2026-12-06 owner finding): outputs are a RANDOM list summing to
-/// inputs less fees — count in the 8–14 target range, every amount
-/// random (never clones), dust-safe, exact-sum, and a multi-input
-/// varied-outputs player builds and signs cleanly.
+/// THE REAL CLIENT'S COIN SELECTION, ported (2026-12-06 owner order:
+/// implement the ACTUAL CashFusion selection from Electron-Cash):
+/// the tier-scaled EXPONENTIAL allocation (random_outputs_for_tier)
+/// and the fraction-based bucket selection (select_random_coins) —
+/// exact sums, the count EMERGING from the draws, offsets honored,
+/// the batch cap, the fallback bucket.
 #[test]
-fn real_world_allocation_is_varied_and_exact() {
-    use fusion_coord::live_player::allocate_outputs;
+fn real_client_coin_selection_is_faithful() {
+    use fusion_coord::live_player::{random_outputs_for_tier, MIN_OUTPUT, MIN_TX_COMPONENTS, DEFAULT_MAX_COINS, MAX_COMPONENTS};
     use fusion_coord::player::build_player_outputs;
 
-    // Varied spendables (the real-world scale), varied counts across
-    // the full 8–14 target range — every allocation must be exact +
-    // distinct + dust-safe.
-    for (spendable, n) in [
-        (137_250_000u64 - 5_000, 8usize),
-        (96_415_000 - 4_000, 14),
-        (13_260_800 - 3_000, 8),
-        (58_720_000 - 2_500, 11),
-        (45_910_000 - 1_800, 9),
-        (3_000_000, 5), // a small wallet: fewer outputs, still exact
+    // The exponential allocation: varied spendables against varied
+    // tier scales — every result must be an exact-sum list of
+    // offset-carrying values, count 1..=max_count. Borderline ratios
+    // (spendable/scale ≈ max_count) legitimately FAIL on many draws —
+    // the real client skips such tiers that round — so the test
+    // retries, exactly as the client does, and requires an eventual
+    // success whose properties then hold.
+    let offset = MIN_OUTPUT + 62; // + the P2WPKH output component fee
+    for (spendable, scale, max_count) in [
+        (137_250_000u64, 10_000_000, 20usize),
+        (96_415_000, 5_000_000, 20),
+        (13_260_800, 2_000_000, 17),
+        (58_720_000, 5_000_000, 12),
+        (45_910_000, 2_000_000, 20),
+        (3_000_000, 200_000, 20), // a small wallet at a small tier
     ] {
-        let amounts = allocate_outputs(spendable, n);
-        assert_eq!(amounts.len(), n);
+        let amounts = (0..200)
+            .filter_map(|_| random_outputs_for_tier(spendable, scale, offset, max_count))
+            .next()
+            .expect("an allocation must eventually succeed");
+        assert!(!amounts.is_empty() && amounts.len() <= max_count);
         assert_eq!(amounts.iter().sum::<u64>(), spendable, "exact sum");
         for a in &amounts {
-            assert!(*a as i128 >= 546, "dust-safe: {a}");
+            assert!(*a >= offset, "every output carries the offset: {a}");
         }
-        let mut sorted = amounts.clone();
-        sorted.sort();
-        sorted.dedup();
-        assert_eq!(sorted.len(), n, "distinct amounts: {amounts:?}");
     }
 
-    // A multi-input, random-outputs player builds exactly: a player
-    // with 2 inputs (90M + 47.25M) and 10 allocated outputs.
-    let params = RoundParams::tier_default(100_000_000);
+    // The failure classes the real client skips tiers for: scale too
+    // large (one draw exceeds the amount) and scale too small (would
+    // need more than max_count outputs).
+    assert!(random_outputs_for_tier(1_000_000, 1_000_000_000, offset, 20).is_none());
+    assert!(random_outputs_for_tier(50_000_000, 1_000, offset, 5).is_none());
+
+    // The constants match the real client.
+    assert_eq!(MIN_OUTPUT, 10_000);
+    assert_eq!(MIN_TX_COMPONENTS, 11);
+    assert_eq!(DEFAULT_MAX_COINS, 20);
+    assert_eq!(MAX_COMPONENTS, 23);
+
+    // A multi-input, tier-scaled player builds exactly: 2 inputs
+    // (90M + 47.25M) with the exponential allocation at the 10M
+    // tier, the fee arithmetic exact at build time.
+    let params = RoundParams::tier_default(10_000_000);
     let key: [u8; 32] = [0x33; 32];
     let secret = fusion_coord::crypto::scalar_from_bytes_strict(&key).unwrap();
     let pubkey_hex = fusion_coord::crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
     let excess = 250i64;
-    let spendable = 90_000_000 + 47_250_000 - excess - 2 * 136 - 10 * 62;
-    let outputs: Vec<(String, u64)> = allocate_outputs(spendable as u64, 10)
-        .into_iter()
+    let avail = 90_000_000u64 + 47_250_000 - excess as u64 - 2 * 136;
+    let drawn = random_outputs_for_tier(avail, params.tier_sats, offset, 20).unwrap();
+    let outputs: Vec<(String, u64)> = drawn
+        .iter()
         .enumerate()
-        .map(|(i, amount)| (format!("0014{}", hex::encode([0x60 + i as u8; 20])), amount))
+        .map(|(i, o)| (format!("0014{}", hex::encode([0x60 + i as u8; 20])), o - 62))
         .collect();
     let material = build_player_outputs(
         &params,

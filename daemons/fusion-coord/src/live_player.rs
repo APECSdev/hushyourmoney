@@ -84,6 +84,12 @@ pub struct PlayerConfig {
     /// runner's mode: it relaunches per attempt so the random bot
     /// subset re-rolls every round.
     pub one_attempt: bool,
+    /// THE REAL CLIENT'S MODE FRACTION (Electron-Cash plugin.py
+    /// get_target_params_2): the per-bucket selection probability —
+    /// normal 0.5 (the default; equilibrium ≈ 20 coins), fan-out 0.1
+    /// (≈ 100 coins — the spec's line-367 equilibrium), consolidate
+    /// 1.0 (merge down).
+    pub fraction: f64,
 }
 
 /// One real player's wallet spec (the `--wallet` file's entries): the
@@ -211,16 +217,18 @@ fn build_material(params: &RoundParams, excess: i64) -> PlayerMaterial {
 fn build_real_material(
     params: &RoundParams,
     entry: &WalletPlayer,
-    default_excess: i64,
+    fraction: f64,
     player_index: usize,
 ) -> Result<(PlayerMaterial, RealSpec), String> {
     if entry.utxos.is_empty() {
         return Err(format!("player {player_index}: no UTXOs in the wallet spec"));
     }
-    // THE SPEC'S INPUT SELECTION: spend all when the wallet is small,
-    // a random ~MAX_INPUTS subset when it has outgrown the component
-    // budget (the ~100-coin equilibrium shape, CASHFusion line 367).
-    let selected = select_inputs(entry);
+    // THE REAL INPUT SELECTION (Electron-Cash plugin.py
+    // select_random_coins): fraction-based bucket sampling — linked
+    // coins spend together, each bucket an independent `fraction`
+    // chance (normal 0.5 / fan-out 0.1 / consolidate 1.0), the batch
+    // capped at DEFAULT_MAX_COINS.
+    let selected = select_random_coins(entry, fraction);
     let key: [u8; 32] = hex::decode(&entry.key_hex)
         .map_err(|_| "real key is not hex".to_string())?
         .try_into()
@@ -259,44 +267,94 @@ fn build_real_material(
     // a random count in the 8–14 target range (the ~10-in/~10-out
     // equilibrium, CASHFusion.md lines 51/367), capped by the
     // 23-component budget and by what the spendable can fund.
-    let excess = entry.excess.unwrap_or(default_excess);
-    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
-    let budget_cap = MAX_COMPONENTS.saturating_sub(inputs.len()).max(1);
-    let rand_target = {
-        let (lo, hi) = OUT_TARGET_RANGE;
-        let r = u64::from_le_bytes(random32()[..8].try_into().unwrap());
-        lo + (r as usize) % (hi - lo + 1)
+    // THE FUZZ FEE (the real client's linkage randomization, verbatim
+    // from fusion.py allocate_outputs): "To keep privacy at higher
+    // tiers, we need to randomize our input-output linkage somehow" —
+    // a uniform-random extra fee in [0, tier/10⁶], capped by the
+    // client's MAX_EXCESS_FEE and the server's excess window, added
+    // to the announced minimum. A pinned per-entry excess overrides
+    // (the real client's 'custom' mode).
+    let declared_excess = match entry.excess {
+        Some(e) => {
+            if e < params.min_excess_sats || e > params.max_excess_sats {
+                return Err(format!(
+                    "player {player_index}: pinned excess {e} outside the announced window [{}, {}]",
+                    params.min_excess_sats, params.max_excess_sats
+                ));
+            }
+            e
+        }
+        None => {
+            let window = (params.max_excess_sats - params.min_excess_sats).max(0) as u64;
+            let cap_client = (MAX_EXCESS_FEE - params.min_excess_sats).max(0) as u64;
+            let fuzz_max = (params.tier_sats / 1_000_000)
+                .min(window)
+                .min(cap_client);
+            let fuzz =
+                u64::from_le_bytes(random32()[..8].try_into().unwrap()) % (fuzz_max + 1);
+            params.min_excess_sats + fuzz as i64
+        }
     };
-    // Feasibility (closed form): n_out outputs are fundable iff
-    //   input_total − excess − in_fee×n_in − out_fee×n_out ≥ dust×n_out
-    // → n_out ≤ (input_total − excess − in_fee×n_in) / (dust + out_fee).
-    let numer = input_total as i128 - excess as i128
-        - params.input_component_fee() as i128 * inputs.len() as i128;
-    let denom = crate::round::DUST_LIMIT_SATS as i128 + params.output_component_fee() as i128;
-    let feasible_cap = if numer <= 0 { 0 } else { (numer / denom) as usize };
-    let n_out = entry
-        .outputs
-        .unwrap_or(rand_target)
-        .min(budget_cap)
-        .min(feasible_cap.max(1))
-        .max(1);
+    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
 
-    // The spendable: Σ inputs − excess − component fees (the exact
-    // arithmetic the engine enforces at assembly).
-    let spendable = input_total as i128
-        - excess as i128
-        - params.input_component_fee() as i128 * inputs.len() as i128
-        - params.output_component_fee() as i128 * n_out as i128;
-    if spendable < (crate::round::DUST_LIMIT_SATS as i128) * n_out as i128 {
+    // THE OBFUSCATION FLOOR (the real client, fusion.py): "when there
+    // are few distinct inputs we want to have many outputs" —
+    // min_outputs = MIN_TX_COMPONENTS − distinct input keys.
+    let mut distinct_keys: Vec<&str> = Vec::new();
+    for u in &selected {
+        let k = u.key_hex.as_deref().unwrap_or(&entry.key_hex);
+        if !distinct_keys.contains(&k) {
+            distinct_keys.push(k);
+        }
+    }
+    let max_outputs = MAX_COMPONENTS
+        .min(params.components_per_player)
+        .saturating_sub(inputs.len())
+        .max(1);
+    let min_outputs = MIN_TX_COMPONENTS.saturating_sub(distinct_keys.len()).max(1);
+    if max_outputs < min_outputs {
         return Err(format!(
-            "player {player_index}: spendable {spendable} cannot fund {n_out} dust-safe outputs"
+            "player {player_index}: too few distinct inputs ({}; cannot satisfy the output floor {min_outputs} ≤ {max_outputs})",
+            distinct_keys.len()
         ));
     }
 
-    // THE SPEC'S RANDOM-OUTPUT RULE: a list of random outputs summing
-    // to the inputs less fees (CASHFusion.md line 70) — every amount
-    // random, never clones, the last absorbing the rounding exactly.
-    let amounts = allocate_outputs(spendable as u64, n_out);
+    // The available amount after input fees and the declared excess
+    // (the real client's avail_for_outputs).
+    let input_fees = params.input_component_fee() as i128 * inputs.len() as i128;
+    let avail = input_total as i128 - input_fees - declared_excess as i128;
+    let fee_per_output = params.output_component_fee() as u64;
+    let offset_per_output = MIN_OUTPUT + fee_per_output;
+    if avail < offset_per_output as i128 {
+        return Err(format!(
+            "player {player_index}: selected inputs had too little value"
+        ));
+    }
+
+    // THE TIER-SCALED EXPONENTIAL ALLOCATION (the real client's
+    // random_outputs_for_tier): the announced tier IS the scale; the
+    // output count EMERGES from the draws (≈ avail/scale).
+    let drawn = random_outputs_for_tier(
+        avail as u64,
+        params.tier_sats,
+        offset_per_output,
+        max_outputs,
+    )
+    .ok_or_else(|| {
+        format!(
+            "player {player_index}: the announced tier {} does not fit this spend (too small or too large)",
+            params.tier_sats
+        )
+    })?;
+    if drawn.len() < min_outputs {
+        return Err(format!(
+            "player {player_index}: tier produced {} outputs < the obfuscation floor {min_outputs}",
+            drawn.len()
+        ));
+    }
+    // Subtract off the per-output fees the offsets provided for.
+    let amounts: Vec<u64> = drawn.iter().map(|o| o - fee_per_output).collect();
+    let n_out = amounts.len();
     let out_keys: Vec<[u8; 32]> = (0..n_out).map(|_| random32()).collect();
     let out_scripts: Vec<String> = out_keys
         .iter()
@@ -312,7 +370,7 @@ fn build_real_material(
         .cloned()
         .zip(amounts.iter().cloned())
         .collect();
-    let material = build_player_outputs(params, &inputs, &outputs, excess);
+    let material = build_player_outputs(params, &inputs, &outputs, declared_excess);
     let spec = RealSpec {
         key,
         utxos,
@@ -333,60 +391,182 @@ fn build_real_material(
 /// the LAST output carries the organic remainder with its odd sats.
 /// All amounts are distinct by construction and dust-safe (the build
 /// asserts the exact sum).
-pub fn allocate_outputs(spendable: u64, n: usize) -> Vec<u64> {
-    // THE SPEC'S RANDOM-OUTPUT RULE (CASHFUSION.md line 70): "for their
-    // given inputs, make a list of random outputs that sum to those
-    // inputs less fees" — a uniform-random partition into n parts,
-    // each ≥ dust, summing EXACTLY to spendable (the last part absorbs
-    // the rounding error of the floors).
-    assert!(n >= 1);
-    let dust = crate::round::DUST_LIMIT_SATS;
-    // Uniform-random weights, never zero (a zero weight would still
-    // yield a dust-sized output, but the amounts read better nonzero).
-    let weights: Vec<u128> = (0..n)
-        .map(|_| u128::from(u64::from_le_bytes(random32()[..8].try_into().unwrap()) | 1))
+/// Natural log via exponent/mantissa decomposition + the atanh
+/// series — dependency-free, ~1e-12 relative (ample for the draw).
+fn ln_approx(x: f64) -> f64 {
+    if x <= 0.0 {
+        return f64::NAN;
+    }
+    let bits = x.to_bits();
+    let e = ((bits >> 52) & 0x7ff) as i64 - 1023;
+    let m = f64::from_bits((bits & !(0x7ffu64 << 52)) | (1023u64 << 52));
+    let z = (m - 1.0) / (m + 1.0);
+    let z2 = z * z;
+    let mut term = z;
+    let mut sum = 0.0;
+    for i in 1..=12u32 {
+        sum += term / (2.0 * i as f64 - 1.0);
+        term *= z2;
+    }
+    e as f64 * std::f64::consts::LN_2 + 2.0 * sum
+}
+
+/// Uniform random in (0, 1).
+fn uniform01() -> f64 {
+    let u = u64::from_le_bytes(random32()[..8].try_into().unwrap());
+    ((u >> 11) as f64 / (1u64 << 53) as f64).clamp(1e-12, 1.0 - 1e-12)
+}
+
+/// The exponential draw (the real client's `rng.expovariate`).
+fn expovariate(lambd: f64) -> f64 {
+    -ln_approx(1.0 - uniform01()) / lambd
+}
+
+/// THE REAL CLIENT'S OUTPUT ALLOCATION, ported verbatim from
+/// Electron-Cash `electroncash_plugins/fusion/fusion.py`
+/// `random_outputs_for_tier` (the 2026-12-06 owner order: implement
+/// the ACTUAL CashFusion coin selection): up to `max_count` random
+/// output values drawn from the EXPONENTIAL DISTRIBUTION scaled by
+/// the TIER (`expovariate(1/scale)` — the tier IS the output scale,
+/// exactly as the real server's tier ladder defines it), each
+/// carrying the `offset` (MIN_OUTPUT + the output component fee),
+/// renormalized in cumulative space so the sum is EXACT and the
+/// rounding is distributed fairly. The COUNT EMERGES from the
+/// draws (≈ spendable/scale) — it is not chosen upfront.
+/// Returns None when the scale doesn't fit the amount (too small or
+/// too large — the real client skips such tiers).
+pub fn random_outputs_for_tier(
+    spendable: u64,
+    scale: u64,
+    offset: u64,
+    max_count: usize,
+) -> Option<Vec<u64>> {
+    if spendable < offset {
+        return None;
+    }
+    let lambd = 1.0 / scale as f64;
+    let mut remaining = spendable as i128;
+    let mut values: Vec<f64> = Vec::new();
+    let mut exhausted_early = false;
+    for _ in 0..=max_count {
+        let val = expovariate(lambd);
+        // The ceil makes sure rounding errors can't put us over the top
+        // (the real client's comment).
+        remaining -= val.ceil() as i128 + offset as i128;
+        if remaining < 0 {
+            exhausted_early = true;
+            break;
+        }
+        values.push(val);
+    }
+    if !exhausted_early {
+        // We'd need more than max_count outputs — this tier doesn't fit
+        // (the real client returns None; the change-output path is
+        // abnormal and not ported).
+        return None;
+    }
+    if values.is_empty() {
+        // The first draw already exceeded the amount — scale too large.
+        return None;
+    }
+    let desired_random_sum = spendable as i128 - values.len() as i128 * offset as i128;
+    // Rescale and round in cumulative space so the sum is exact and
+    // the rounding is distributed fairly (the real algorithm).
+    let mut cumsum = 0.0;
+    let cum: Vec<f64> = values
+        .iter()
+        .map(|v| {
+            cumsum += v;
+            cumsum
+        })
         .collect();
-    let total: u128 = weights.iter().sum();
-    let free = spendable.saturating_sub(dust * n as u64) as u128; // above-dust value
-    let mut amounts = Vec::with_capacity(n);
-    let mut used: u128 = 0;
-    for i in 0..n.saturating_sub(1) {
-        let amount = dust + (free * weights[i] / total) as u64;
-        amounts.push(amount);
-        used += amount as u128;
+    let rescale = desired_random_sum as f64 / cum[cum.len() - 1];
+    let mut normed: Vec<i128> = cum
+        .iter()
+        .map(|c| (rescale * c).round() as i128)
+        .collect();
+    // Pin the final cumulative to the exact target (float safety —
+    // the real client asserts this equality; we make it hold).
+    let n = normed.len();
+    normed[n - 1] = desired_random_sum;
+    let mut result = Vec::with_capacity(n);
+    let mut prev = 0i128;
+    for v in &normed {
+        result.push((v - prev + offset as i128) as u64);
+        prev = *v;
     }
-    amounts.push(spendable - used as u64);
-    amounts
+    debug_assert_eq!(result.iter().map(|r| *r as i128).sum::<i128>(), spendable as i128);
+    Some(result)
 }
 
-/// The spec's component budget: exactly 23 components per player
-/// (inputs + outputs + blanks — CASHFusion.md line 51: "this allows
-/// for example 8 outputs and 15 inputs").
+/// THE REAL CLIENT'S SELF-IMPOSED FLOOR (Protocol.MIN_OUTPUT): "The
+/// server only enforces dust limits, but clients should not make
+/// outputs smaller than this" — 10,000 sats in the real client.
+pub const MIN_OUTPUT: u64 = 10_000;
+/// The real client's obfuscation floor (MIN_TX_COMPONENTS): "For
+/// privacy reasons, don't submit less than this many distinct tx
+/// components" — drives min_outputs = 11 − distinct inputs.
+pub const MIN_TX_COMPONENTS: usize = 11;
+/// The real client's max excess fee (MAX_EXCESS_FEE).
+pub const MAX_EXCESS_FEE: i64 = 10_000;
+/// The real client's batch cap (DEFAULT_MAX_COINS).
+pub const DEFAULT_MAX_COINS: usize = 20;
+
+/// THE REAL INPUT SELECTION — ported from Electron-Cash
+/// `plugin.py select_random_coins`: bucket the coins by spending key
+/// (the real client buckets by ADDRESS — linked coins always spend
+/// together), shuffle, give each bucket an independent `fraction`
+/// chance of joining (the modes: normal 0.5, fan-out 0.1,
+/// consolidate 1.0 — the equilibrium coin count ≈ 10/fraction), cap
+/// the batch at DEFAULT_MAX_COINS, and fall back to one bucket when
+/// nothing was selected. (The real client's semi-linkage avoidance —
+/// skipping address buckets whose txid history collides with
+/// already-selected ones, KEEP_LINKED_PROBABILITY 0.1 — needs the
+/// wallet's address history; that belongs to the real wallets — the
+/// TS port must implement it. Not portable to the stateless harness.)
+fn select_random_coins(entry: &WalletPlayer, fraction: f64) -> Vec<WalletUtxo> {
+    // Bucket by key (stable order, first-seen).
+    let mut buckets: Vec<(String, Vec<WalletUtxo>)> = Vec::new();
+    for u in &entry.utxos {
+        let key = u.key_hex.clone().unwrap_or_else(|| entry.key_hex.clone());
+        match buckets.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, b)) => b.push(u.clone()),
+            None => buckets.push((key, vec![u.clone()])),
+        }
+    }
+    // Shuffle the buckets (the real client's random.shuffle).
+    for i in (1..buckets.len()).rev() {
+        let j = (u64::from_le_bytes(random32()[..8].try_into().unwrap())
+            % (i as u64 + 1)) as usize;
+        buckets.swap(i, j);
+    }
+    let mut result: Vec<WalletUtxo> = Vec::new();
+    let mut num_coins = 0usize;
+    for (_, b) in &buckets {
+        if num_coins >= DEFAULT_MAX_COINS {
+            break;
+        } else if num_coins + b.len() > DEFAULT_MAX_COINS {
+            continue;
+        }
+        // Each bucket gets a separate chance of joining.
+        if uniform01() > fraction {
+            continue;
+        }
+        num_coins += b.len();
+        result.extend(b.iter().cloned());
+    }
+    if result.is_empty() {
+        // The fallback: grab the first nonempty bucket.
+        if let Some((_, b)) = buckets.iter().find(|(_, b)| !b.is_empty()) {
+            result = b.clone();
+        }
+    }
+    result
+}
+
+/// The component budget: exactly 23 components per player (inputs +
+/// outputs + blanks — CASHFusion.md line 51).
 pub const MAX_COMPONENTS: usize = crate::round::COMPONENTS_PER_PLAYER;
-/// The spec's equilibrium shape (line 367): a wallet "randomly choose[s]
-/// ~10 inputs to mix together into ~10 outputs" — the output-count
-/// target range when the wallet entry doesn't pin one.
-pub const OUT_TARGET_RANGE: (usize, usize) = (8, 14);
-/// The input-selection cap: leave room for the output target.
-pub const MAX_INPUTS: usize = MAX_COMPONENTS - OUT_TARGET_RANGE.0;
-
-/// The spec's input selection (line 367): when the wallet holds more
-/// UTXOs than the component budget allows, randomly choose ~MAX_INPUTS
-/// of them; a smaller wallet spends all.
-fn select_inputs(entry: &WalletPlayer) -> Vec<WalletUtxo> {
-    if entry.utxos.len() <= MAX_INPUTS {
-        return entry.utxos.clone();
-    }
-    // Fisher–Yates over a random byte stream — the per-round random
-    // subset, spending only what the budget admits.
-    let mut idx: Vec<usize> = (0..entry.utxos.len()).collect();
-    for i in (1..idx.len()).rev() {
-        let j = (u64::from_le_bytes(random32()[..8].try_into().unwrap()) % (i as u64 + 1)) as usize;
-        idx.swap(i, j);
-    }
-    idx.truncate(MAX_INPUTS);
-    idx.iter().map(|&i| entry.utxos[i].clone()).collect()
-}
 
 /// Run the live player until one round completes. Prints the receipts.
 pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
@@ -501,7 +681,9 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
         params.components_per_player =
             content["componentsPerPlayer"].as_u64().unwrap_or(23) as usize;
         params.network_id = Some(cfg.network_id.clone());
-        if cfg.excess < params.min_excess_sats || cfg.excess > params.max_excess_sats {
+        if cfg.wallet.is_none()
+            && (cfg.excess < params.min_excess_sats || cfg.excess > params.max_excess_sats)
+        {
             return Err(format!(
                 "excess {} outside the announced window [{}, {}]",
                 cfg.excess, params.min_excess_sats, params.max_excess_sats
@@ -517,7 +699,7 @@ pub fn run_player(cfg: &PlayerConfig) -> Result<(), String> {
                     (Some(wallet), _) if i < wallet.len() => {
                         let entry = &wallet[i];
                         let (m, spec) =
-                            build_real_material(&params, entry, cfg.excess, i)
+                            build_real_material(&params, entry, cfg.fraction, i)
                                 .unwrap_or_else(|e| panic!("real player {i}: {e}"));
                         (m, Some(spec))
                     }
