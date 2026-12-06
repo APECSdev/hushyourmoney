@@ -116,7 +116,11 @@ impl Default for ServeConfig {
             max_players: 12,
             register_deadline: Duration::from_secs(600),
             component_deadline: Duration::from_secs(600),
-            announce_interval: Duration::from_secs(120),
+            // 30 s (was 120 s) — the 2026-12-06 sidecoin client handoff's
+            // ephemeral-window ask: a client that subscribes mid-window
+            // catches a live announcement within one interval; the fresh-id
+            // re-announce below makes every interval beat re-deliver.
+            announce_interval: Duration::from_secs(30),
             signature_deadline: Duration::from_secs(600),
             broadcast_url: None,
         }
@@ -218,12 +222,22 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
     let mut registration_closed = false;
     let phase_start = Instant::now();
     let mut last_announce = Instant::now();
+    let opened_at = announcement["created_at"].as_u64().unwrap_or_else(unix_now);
+    let mut announce_seq = 0u64;
 
     // 2. INTAKE — the registration phase, then the component phase.
     'intake: loop {
-        // Keep the ephemeral-band announcement alive.
+        // Keep the ephemeral-band announcement alive — every interval a
+        // FRESH-ID re-announce (same content, same created_at, a seq tag)
+        // so mid-window subscribers and relay-flake windows heal within
+        // one beat (the 2026-12-06 sidecoin client handoff).
         if last_announce.elapsed() >= cfg.announce_interval {
-            pool.publish(&announcement);
+            announce_seq += 1;
+            pool.publish(&coord.reannouncement(opened_at, announce_seq));
+            println!(
+                "announcement re-published: seq {announce_seq}, {} s into the registration window",
+                phase_start.elapsed().as_secs()
+            );
             last_announce = Instant::now();
         }
 

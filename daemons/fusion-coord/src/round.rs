@@ -216,9 +216,9 @@ impl RoundCoordinator {
         }
     }
 
-    /// The signed round announcement (NIP-01 event, pinned-key signed,
-    /// containing the fresh round key — the MITM anchor).
-    pub fn announcement(&self, created_at: u64) -> serde_json::Value {
+    /// The announcement's content + tags (shared by the first publish
+    /// and every re-announce).
+    fn announcement_parts(&self) -> (String, Vec<serde_json::Value>) {
         let content = serde_json::json!({
             "v": 1,
             "roundKey": self.round_keypair.public_hex,
@@ -234,6 +234,30 @@ impl RoundCoordinator {
         if let Some(network) = &self.params.network_id {
             tags.push(serde_json::json!(["network", network]));
         }
+        (content, tags)
+    }
+
+    /// The signed round announcement (NIP-01 event, pinned-key signed,
+    /// containing the fresh round key — the MITM anchor).
+    pub fn announcement(&self, created_at: u64) -> serde_json::Value {
+        let (content, tags) = self.announcement_parts();
+        self.identity
+            .sign_announcement(created_at, &serde_json::json!(tags), &content)
+    }
+
+    /// A RE-ANNOUNCE of the same round (the ephemeral-window fix, the
+    /// 2026-12-06 sidecoin client handoff): identical content and
+    /// created_at — the age stays honest, so a late client's freshness
+    /// gate still sees the round's TRUE age — plus a seq tag, making
+    /// each re-publish a FRESH event id. Relays dedupe by id (some
+    /// swallow same-id re-publishes, some don't — the sidecoin team
+    /// observed both); fresh ids re-deliver deterministically to every
+    /// live subscriber, so a client that subscribes mid-window catches
+    /// the round within one interval instead of waiting for the next
+    /// round's first publish.
+    pub fn reannouncement(&self, created_at: u64, seq: u64) -> serde_json::Value {
+        let (content, mut tags) = self.announcement_parts();
+        tags.push(serde_json::json!(["n", seq.to_string()]));
         self.identity
             .sign_announcement(created_at, &serde_json::json!(tags), &content)
     }
