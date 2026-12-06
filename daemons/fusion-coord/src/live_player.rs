@@ -217,6 +217,10 @@ fn build_real_material(
     if entry.utxos.is_empty() {
         return Err(format!("player {player_index}: no UTXOs in the wallet spec"));
     }
+    // THE SPEC'S INPUT SELECTION: spend all when the wallet is small,
+    // a random ~MAX_INPUTS subset when it has outgrown the component
+    // budget (the ~100-coin equilibrium shape, CASHFusion line 367).
+    let selected = select_inputs(entry);
     let key: [u8; 32] = hex::decode(&entry.key_hex)
         .map_err(|_| "real key is not hex".to_string())?
         .try_into()
@@ -225,14 +229,14 @@ fn build_real_material(
         .ok_or("real key is not a valid secp256k1 scalar".to_string())?;
     let pubkey_hex = point_hex_compressed(&(ProjectivePoint::GENERATOR * secret));
 
-    // Inputs: every funded UTXO — each under ITS OWN key (the entry
+    // Inputs: the SELECTED UTXOs — each under ITS OWN key (the entry
     // primary by default, or the UTXO's `key_hex` — the fleet
     // evolution shape: fused outputs return under fresh keys).
-    let mut inputs: Vec<([u8; 32], u32, String, u64)> = Vec::with_capacity(entry.utxos.len());
-    let mut utxos: Vec<([u8; 32], u32, u64)> = Vec::with_capacity(entry.utxos.len());
-    let mut input_keys: Vec<[u8; 32]> = Vec::with_capacity(entry.utxos.len());
-    let mut input_pubkeys: Vec<String> = Vec::with_capacity(entry.utxos.len());
-    for u in &entry.utxos {
+    let mut inputs: Vec<([u8; 32], u32, String, u64)> = Vec::with_capacity(selected.len());
+    let mut utxos: Vec<([u8; 32], u32, u64)> = Vec::with_capacity(selected.len());
+    let mut input_keys: Vec<[u8; 32]> = Vec::with_capacity(selected.len());
+    let mut input_pubkeys: Vec<String> = Vec::with_capacity(selected.len());
+    for u in &selected {
         let txid: [u8; 32] = hex::decode(&u.txid_hex)
             .map_err(|_| "real utxo txid is not hex".to_string())?
             .try_into()
@@ -251,18 +255,34 @@ fn build_real_material(
         input_pubkeys.push(upubkey_hex);
     }
 
-    // Output count: per-player override, else the varied pattern.
-    let n_out = entry.outputs.unwrap_or(match player_index % 4 {
-        0 => 2,
-        1 => 3,
-        2 => 1,
-        _ => 4,
-    });
+    // Output count: per-player override, else the SPEC'S RANDOM RULE —
+    // a random count in the 8–14 target range (the ~10-in/~10-out
+    // equilibrium, CASHFusion.md lines 51/367), capped by the
+    // 23-component budget and by what the spendable can fund.
     let excess = entry.excess.unwrap_or(default_excess);
+    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
+    let budget_cap = MAX_COMPONENTS.saturating_sub(inputs.len()).max(1);
+    let rand_target = {
+        let (lo, hi) = OUT_TARGET_RANGE;
+        let r = u64::from_le_bytes(random32()[..8].try_into().unwrap());
+        lo + (r as usize) % (hi - lo + 1)
+    };
+    // Feasibility (closed form): n_out outputs are fundable iff
+    //   input_total − excess − in_fee×n_in − out_fee×n_out ≥ dust×n_out
+    // → n_out ≤ (input_total − excess − in_fee×n_in) / (dust + out_fee).
+    let numer = input_total as i128 - excess as i128
+        - params.input_component_fee() as i128 * inputs.len() as i128;
+    let denom = crate::round::DUST_LIMIT_SATS as i128 + params.output_component_fee() as i128;
+    let feasible_cap = if numer <= 0 { 0 } else { (numer / denom) as usize };
+    let n_out = entry
+        .outputs
+        .unwrap_or(rand_target)
+        .min(budget_cap)
+        .min(feasible_cap.max(1))
+        .max(1);
 
     // The spendable: Σ inputs − excess − component fees (the exact
     // arithmetic the engine enforces at assembly).
-    let input_total: u64 = inputs.iter().map(|i| i.3).sum();
     let spendable = input_total as i128
         - excess as i128
         - params.input_component_fee() as i128 * inputs.len() as i128
@@ -273,10 +293,10 @@ fn build_real_material(
         ));
     }
 
-    // The MIXED-DENOMINATION allocation: round amounts at varied
-    // granularities (10M / 1M / 100k) + the organic remainder carrying
-    // the odd sats — the shape real fusions produce.
-    let amounts = allocate_outputs(spendable as u64, n_out, player_index);
+    // THE SPEC'S RANDOM-OUTPUT RULE: a list of random outputs summing
+    // to the inputs less fees (CASHFusion.md line 70) — every amount
+    // random, never clones, the last absorbing the rounding exactly.
+    let amounts = allocate_outputs(spendable as u64, n_out);
     let out_keys: Vec<[u8; 32]> = (0..n_out).map(|_| random32()).collect();
     let out_scripts: Vec<String> = out_keys
         .iter()
@@ -313,28 +333,59 @@ fn build_real_material(
 /// the LAST output carries the organic remainder with its odd sats.
 /// All amounts are distinct by construction and dust-safe (the build
 /// asserts the exact sum).
-pub fn allocate_outputs(spendable: u64, n: usize, seed: usize) -> Vec<u64> {
-    const GRANULARITY: [u64; 3] = [10_000_000, 1_000_000, 100_000];
-    const WEIGHTS: [[f64; 3]; 3] = [[0.55, 0.00, 0.00], [0.42, 0.28, 0.00], [0.36, 0.26, 0.18]];
-    let weights = WEIGHTS[n.saturating_sub(2).min(2)];
+pub fn allocate_outputs(spendable: u64, n: usize) -> Vec<u64> {
+    // THE SPEC'S RANDOM-OUTPUT RULE (CASHFUSION.md line 70): "for their
+    // given inputs, make a list of random outputs that sum to those
+    // inputs less fees" — a uniform-random partition into n parts,
+    // each ≥ dust, summing EXACTLY to spendable (the last part absorbs
+    // the rounding error of the floors).
+    assert!(n >= 1);
+    let dust = crate::round::DUST_LIMIT_SATS;
+    // Uniform-random weights, never zero (a zero weight would still
+    // yield a dust-sized output, but the amounts read better nonzero).
+    let weights: Vec<u128> = (0..n)
+        .map(|_| u128::from(u64::from_le_bytes(random32()[..8].try_into().unwrap()) | 1))
+        .collect();
+    let total: u128 = weights.iter().sum();
+    let free = spendable.saturating_sub(dust * n as u64) as u128; // above-dust value
     let mut amounts = Vec::with_capacity(n);
     let mut used: u128 = 0;
     for i in 0..n.saturating_sub(1) {
-        let mut gran = GRANULARITY[(i + seed) % 3];
-        let share = (spendable as f64 * weights[i]) as u64;
-        // Never let the granularity swallow the share (a small wallet
-        // with 4 outputs must not round to zero) — step down until it
-        // fits, and keep the chunk dust-safe.
-        while gran > share && gran > 100_000 {
-            gran /= 10;
-        }
-        let amount = if gran <= share { (share / gran) * gran } else { share };
+        let amount = dust + (free * weights[i] / total) as u64;
         amounts.push(amount);
         used += amount as u128;
     }
-    let remainder = spendable as u128 - used;
-    amounts.push(remainder as u64);
+    amounts.push(spendable - used as u64);
     amounts
+}
+
+/// The spec's component budget: exactly 23 components per player
+/// (inputs + outputs + blanks — CASHFusion.md line 51: "this allows
+/// for example 8 outputs and 15 inputs").
+pub const MAX_COMPONENTS: usize = crate::round::COMPONENTS_PER_PLAYER;
+/// The spec's equilibrium shape (line 367): a wallet "randomly choose[s]
+/// ~10 inputs to mix together into ~10 outputs" — the output-count
+/// target range when the wallet entry doesn't pin one.
+pub const OUT_TARGET_RANGE: (usize, usize) = (8, 14);
+/// The input-selection cap: leave room for the output target.
+pub const MAX_INPUTS: usize = MAX_COMPONENTS - OUT_TARGET_RANGE.0;
+
+/// The spec's input selection (line 367): when the wallet holds more
+/// UTXOs than the component budget allows, randomly choose ~MAX_INPUTS
+/// of them; a smaller wallet spends all.
+fn select_inputs(entry: &WalletPlayer) -> Vec<WalletUtxo> {
+    if entry.utxos.len() <= MAX_INPUTS {
+        return entry.utxos.clone();
+    }
+    // Fisher–Yates over a random byte stream — the per-round random
+    // subset, spending only what the budget admits.
+    let mut idx: Vec<usize> = (0..entry.utxos.len()).collect();
+    for i in (1..idx.len()).rev() {
+        let j = (u64::from_le_bytes(random32()[..8].try_into().unwrap()) % (i as u64 + 1)) as usize;
+        idx.swap(i, j);
+    }
+    idx.truncate(MAX_INPUTS);
+    idx.iter().map(|&i| entry.utxos[i].clone()).collect()
 }
 
 /// Run the live player until one round completes. Prints the receipts.

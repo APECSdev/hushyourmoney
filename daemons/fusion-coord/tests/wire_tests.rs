@@ -437,23 +437,28 @@ fn full_round_signs_and_assembles_bip143() {
 /// spendable (the engine's fee arithmetic holds by construction), with
 /// the round denominations at varied granularities and the organic
 /// remainder carrying the odd sats — and a multi-input,
-/// varied-outputs player must build and sign cleanly.
+/// THE SPEC'S RANDOM-OUTPUT RULE (CASHFusion.md line 70 + the
+/// 2026-12-06 owner finding): outputs are a RANDOM list summing to
+/// inputs less fees — count in the 8–14 target range, every amount
+/// random (never clones), dust-safe, exact-sum, and a multi-input
+/// varied-outputs player builds and signs cleanly.
 #[test]
 fn real_world_allocation_is_varied_and_exact() {
     use fusion_coord::live_player::allocate_outputs;
     use fusion_coord::player::build_player_outputs;
 
-    // Varied spendables (the 8-player real-world scale), varied output
-    // counts, varied seeds — every allocation must be exact + distinct.
-    for (spendable, n, seed) in [
-        (137_250_000u64 - 5_000, 2usize, 0usize),
-        (96_415_000 - 4_000, 3, 1),
-        (13_260_800 - 3_000, 1, 2),
-        (58_720_000 - 2_500, 4, 3),
-        (45_910_000 - 1_800, 2, 5),
-        (13_260_800 - 3_100, 4, 7), // small wallet, 4 outputs — no zero-chunks
+    // Varied spendables (the real-world scale), varied counts across
+    // the full 8–14 target range — every allocation must be exact +
+    // distinct + dust-safe.
+    for (spendable, n) in [
+        (137_250_000u64 - 5_000, 8usize),
+        (96_415_000 - 4_000, 14),
+        (13_260_800 - 3_000, 8),
+        (58_720_000 - 2_500, 11),
+        (45_910_000 - 1_800, 9),
+        (3_000_000, 5), // a small wallet: fewer outputs, still exact
     ] {
-        let amounts = allocate_outputs(spendable, n, seed);
+        let amounts = allocate_outputs(spendable, n);
         assert_eq!(amounts.len(), n);
         assert_eq!(amounts.iter().sum::<u64>(), spendable, "exact sum");
         for a in &amounts {
@@ -463,20 +468,17 @@ fn real_world_allocation_is_varied_and_exact() {
         sorted.sort();
         sorted.dedup();
         assert_eq!(sorted.len(), n, "distinct amounts: {amounts:?}");
-        // The organic remainder carries the odd sats.
-        let last = *amounts.last().unwrap();
-        assert!(last % 100_000 != 0 || n == 1, "remainder is organic: {last}");
     }
 
-    // A multi-input, varied-outputs player builds exactly: a player
-    // with 2 inputs (90M + 47.25M) and 3 allocated outputs.
+    // A multi-input, random-outputs player builds exactly: a player
+    // with 2 inputs (90M + 47.25M) and 10 allocated outputs.
     let params = RoundParams::tier_default(100_000_000);
     let key: [u8; 32] = [0x33; 32];
     let secret = fusion_coord::crypto::scalar_from_bytes_strict(&key).unwrap();
     let pubkey_hex = fusion_coord::crypto::point_hex_compressed(&(k256::ProjectivePoint::GENERATOR * secret));
     let excess = 250i64;
-    let spendable = 90_000_000 + 47_250_000 - excess - 2 * 136 - 3 * 62;
-    let outputs: Vec<(String, u64)> = allocate_outputs(spendable as u64, 3, 1)
+    let spendable = 90_000_000 + 47_250_000 - excess - 2 * 136 - 10 * 62;
+    let outputs: Vec<(String, u64)> = allocate_outputs(spendable as u64, 10)
         .into_iter()
         .enumerate()
         .map(|(i, amount)| (format!("0014{}", hex::encode([0x60 + i as u8; 20])), amount))
