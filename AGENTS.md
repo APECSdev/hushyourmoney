@@ -398,6 +398,37 @@ selector (announcement poolId + player pool choice — the nito.cash
 scan-binding lesson) is the wire change to design before the wallet
 port.
 
+**THE SPEC-CORRECT PLAYER SHAPE — SHIPPED, FUNDED, AND PROVEN ON
+CHAIN (2026-12-06, the owner's finding via the sidecoin handoff
+`docs/FUSION-OUTPUTS-HANDOFF-2026-12-06.md`)**: our 2-output shape
+was WRONG against CASHFUSION.md — line 51 (23 components = "8
+outputs and 15 inputs"), line 70 ("make a list of random outputs
+that sum to those inputs less fees"), line 367 (the ~100-coin
+wallet, ~10 in → ~10 out equilibrium). THE FIX (commit `2722a16`,
+36/36 green): `allocate_outputs` = the uniform-random partition
+(each part ≥ dust, summing EXACTLY to spendable, the last absorbing
+rounding); the output count = random 8–14 capped by the 23-budget
+and a closed-form feasibility bound; the input selection = a random
+~15-coin subset when the wallet outgrows the budget (the equilibrium
+direction). THE FLEET RE-FUNDED: each bot 1–3 coins → **11
+random-sized coins** under its primary key (8 txs, all confirmed);
+repartitioned **3/3/2** (pool 1 select 2–3, pool 2 select 3,
+pool 3 select 2 — pool 3 stays human-gated); the runners
+relaunched. THE HUB IMAGE FIXED (their §4 action item): the push
+that failed on the VM (insufficient_scope — the VM's docker auth is
+nyusternie) now runs from the namecheap push host; `apecsdev/
+ecash-fusion-coord:latest` = digest `f8452b48…` (the 21018 parts
+channel + the shape fix) and all three orch-1 containers are
+redeployed from it — running == published again. **THE PROOF
+ROUNDS (both CONFIRMED at block 1968): pool 1 `ad6ee213…` — 33
+inputs → 31 outputs, fee 6,585; pool 2 `563e9df3…` — 33 → 32, fee
+8,422 — vs the retired shape's 6-in/8-out: the fusion shape went
+from 14 moving parts to 65 in one tranche, and the runners' wallet
+evolution adopted the 60+ fresh per-key outputs (self-sustaining
+~11-in/~11-out equilibrium). The response to the sidecoin team:
+`docs/FUSION-OUTPUTS-RESPONSE-2026-12-06.md` (their side mirrors
+the same rule in the TS player).**
+
 **THE DEPLOY (2026-12-05, the user's GO — "eCash Fusion" two-word
 naming order applied, then deploy when ready)**: the naming sweep ran
 across the public prose (ecash-fusion README/EIP/conformance + the
