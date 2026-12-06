@@ -486,6 +486,68 @@ the image publishes (the registry is push-ready the moment it's given).
 eCash = the Bitcoin hard fork at block ~973,728 (Oct 31 2026) with
 BIP-300/301 drivechains — NOT the XEC chain.
 
+### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
+
+**The owner's order**: cover ALL COIN TIERS — no matter which tier a
+human connects to, the bots must provide liquidity for at least the
+pool minimum (3 players). Do the math; adjust bots/wallets/coins.
+
+**THE MATH (the deliverable)****: a wallet of n coins at tier scale T
+with fraction f selects k ~ Bin(n,f) coins (the fraction-based bucket
+selection), spends S = kT, draws m ≈ S/T exponentially scaled outputs,
+and fits the round's component rules iff **11 − k ≤ m ≤ 23 − k** (the
+MIN_TX_COMPONENTS=11 obfuscation floor + the 23-component budget). With
+coins AT the tier scale, m ≈ k, so the fit band is k ∈ [6,11]. The
+chosen shape — n=10 coins at the tier scale, f=0.8 — gives P(k∈[6,10])
+= 96.7% per attempt, and the player's 64× in-process re-roll (the real
+client skips to another tier; one tier per pool → re-roll within it)
+makes the join certain: every round at every tier reaches the 3-player
+minimum from bots alone. Post-fusion the exponential redistribution
+returns tier-shaped coins under fresh keys — the wallets SELF-SUSTAIN
+(decay ≈ fees only, ~1.4k sats/bot/round). Fleet: 3 pools × 3 bots ×
+10 tier-coins = 240M sats mint (150M/60M/30M at the 5M/2M/1M ladder) +
+ONE reserve UTXO for refills.
+
+**THE INCIDENT (the fleet was burned and rebuilt)**: the first
+restructure execution had a dry-run bug — the script's DRY flag never
+reached the spend binary, so the "dry" pass BROADCAST the mint
+(`a9846063…`, 109→91, confirmed block 1984) with output keys that
+existed only in process memory — **the entire 417.5M-sat (4.18 ECX)
+fleet is locked under lost keys, unrecoverable** (all 150 archived
+keys swept: zero unspent). The owner re-funded 5 ECX to the recovery
+address `tb1qhygrrf0qr9t5l5r6nxxfracv6auf4r9lc62wm0`; the rebuild mint
+`97ddbfe0…` (block 1987) executed with keys-to-disk-FIRST discipline.
+Lesson now enforced in the fleet-rebuild tool and recorded in its
+header. Also fixed en route: this signet esplora's /tx status has
+{confirmed, block_height,…} and NO confirmations field (wait loops
+must key on status.confirmed), and its vout objects use lowercase
+`scriptpubkey`.
+
+**THE FLEET MANAGER (the owner's review ask, repo restructure per
+orders)**: `daemons/fleet-manager/` — `fleet-rebuild.py` (the
+mint/rebuild tool; renamed from fleet-manager.py per the owner: the
+directory IS the manager), `fleet-runner.py` (the per-pool runner +
+receipts wallet evolution, moved alongside), `README.md` (the math,
+the fleet table, the incident, usage). Commits `b0c32ba` → `97e0dd6` →
+`e39fc03`. The runner gained the fraction argument (argv[5] →
+`--fraction`); the wallets dropped their fixed excess pins (the fuzz
+fee path).
+
+**THE FIRST TIER-SCALED BOTS-ONLY ROUNDS (CONFIRMED broadcasts,
+2026-12-06)**: pool 2 (2M tier) `30fa6606…` — 23 in / 23 outputs, fee
+4,586; pool 3 (1M tier) `16708e02…` — 23 in / 31 outputs, fee 5,078;
+both "ROUND COMPLETE … state evolved" in the runner logs. Exact
+conservation verified: 60M − 4,586 = 59,995,414 and 30M − 5,078 =
+29,994,922; the evolved wallets hold 29/37 coins (unspent + fresh
+exponentially-tier-scaled outputs under fresh keys) — the equilibrium
+mechanics working. Pool 1 (5M tier) followed after its first round
+aborted (a killed manual test player had left 3 ghost registrations in
+it — the abort-then-rejoin self-healed).
+
+**Signet cadence correction (owner)**: blocks move every ~10 minutes —
+the earlier "30s blocks" record was WRONG; what read as a stall was
+the normal cadence. Records corrected in the fleet-manager README.
+
 ## CURRENT HANDOFF — 2026-11-28 (LATER — the reload session) — THE CHIPNET MACHINE RELOADED SAME-DAY ON THE NITO ASK, THE REGISTRY COMPLETED, AND FIVE NEW MEASURED LANDMINES
 
 **Read this section FIRST.** The one-paragraph state: the Nito team's reload request
