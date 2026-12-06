@@ -83,6 +83,7 @@
                         <li><NuxtLink to="/roadmap" class="f-link">roadmap</NuxtLink></li>
                         <li><NuxtLink to="/security" class="f-link">security</NuxtLink></li>
                         <li><NuxtLink to="/legal" class="f-link">legal</NuxtLink></li>
+                        <li><NuxtLink to="/campaigns" class="f-link">campaigns</NuxtLink></li>
                         <li><NuxtLink to="/help" class="f-link">need help?</NuxtLink></li>
                     </ul>
                 </nav>

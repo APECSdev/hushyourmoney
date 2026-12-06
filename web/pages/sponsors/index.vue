@@ -214,6 +214,20 @@ onMounted(() => {
                 </div>
             </section>
 
+            <!-- ── Campaigns cross-link ── -->
+            <section class="reveal mt-16">
+                <div class="flex flex-col items-start justify-between gap-5 rounded-2xl border border-lime-300/20 bg-lime-300/[0.03] p-6 sm:flex-row sm:items-center">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-white">Back a specific mission</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Active campaigns set concrete goals you can fund in ECX — with a 1-coin
+                            bootstrap and no all-or-nothing terms.
+                        </p>
+                    </div>
+                    <NuxtLink to="/campaigns" class="mt-4 inline-block shrink-0 rounded-full border border-lime-300/40 px-5 py-2.5 font-mono text-[0.8rem] uppercase tracking-[0.2em] text-lime-300 transition-colors hover:bg-lime-300/10 sm:mt-0">see the campaigns</NuxtLink>
+                </div>
+            </section>
+
             <!-- ── Sponsor recognition tiers ── -->
             <section class="reveal mt-16">
                 <h2 class="font-display text-2xl font-bold text-white">

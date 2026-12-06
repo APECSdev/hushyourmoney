@@ -131,6 +131,7 @@ function tryAgain() {
                     <NuxtLink to="/readme" class="text-slate-200 transition hover:text-lime-300">readme</NuxtLink>
                     <NuxtLink to="/legal" class="text-slate-200 transition hover:text-lime-300">legal</NuxtLink>
                     <NuxtLink to="/sponsors" class="text-slate-200 transition hover:text-lime-300">sponsors</NuxtLink>
+                    <NuxtLink to="/campaigns" class="text-slate-200 transition hover:text-lime-300">campaigns</NuxtLink>
                     <NuxtLink to="/help" class="text-slate-200 transition hover:text-lime-300">help</NuxtLink>
                 </div>
             </nav>

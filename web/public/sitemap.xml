@@ -85,6 +85,16 @@
         <priority>0.4</priority>
     </url>
     <url>
+        <loc>https://hushyourmoney.com/campaigns</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://hushyourmoney.com/campaigns/incognito-ecash</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://hushyourmoney.com/legal</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
