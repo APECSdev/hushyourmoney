@@ -426,7 +426,11 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
     // so byte slicing cannot split a UTF-8 sequence.
     {
         let content = &round.content;
-        debug_assert!(content.is_ascii(), "round content must be ASCII for part slicing");
+        // Hard assert (not debug_assert): this guard must survive the
+        // release build (Kudelski 2020 O-01 lineage — Python asserts
+        // compiled out under -O; Rust debug_assert! compiles out under
+        // --release, and this ships as a release image).
+        assert!(content.is_ascii(), "round content must be ASCII for part slicing");
         const PART_BYTES: usize = 8_000;
         let bytes = content.as_bytes();
         let n_parts = bytes.len().div_ceil(PART_BYTES);

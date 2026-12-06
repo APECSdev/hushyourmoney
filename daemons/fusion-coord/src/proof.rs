@@ -17,6 +17,20 @@
 // zero bytes (the envelope is one block-chain of exactly 80 bytes; the
 // spec does not name an IV). If the upstream spec is confirmed
 // otherwise, change BOTH implementations together via the vectors.
+//
+// AUDIT LINEAGE (Kudelski Security, "CashFusion Security Audit",
+// 2020-07-29, finding F-01): this is the EXACT construction the
+// original's audit flagged — zero IV + one ECDH-derived K used for
+// both AES-256-CBC and the HMAC-SHA256 tag. Kudelski's own verdict:
+// SAFE under key freshness ("the all-zero IV is not a problem if you
+// never reuse the same key" — true here, fresh ECDH per envelope) and
+// EtM with HMAC "should be resistant to related-key attacks"; flagged
+// as poor practice / not future-proof. The mitigations we inherit for
+// free: the 80-byte FIXED body (no padding oracle surface), the
+// coordinator never holding a key, and NIP-44 v2 doing HKDF key
+// separation at the transport layer. Key-separated envelope crypto is
+// a wire-v2 candidate (it breaks the frozen vectors — change both
+// implementations together, per the pinned assumption above).
 
 use crate::crypto::{sha256, scalar_hex};
 use aes::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
