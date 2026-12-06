@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""THE FLEET MANAGER — the eCash Fusion liquidity-fleet mint/rebuild tool.
+"""THE FLEET REBUILD TOOL — part of the fleet manager (daemons/fleet-manager/);
+mints the tier-scaled eCash Fusion liquidity fleet from a single funding UTXO.
 
 WHAT THIS IS
 ============
@@ -65,7 +66,7 @@ wait loops must key on status.confirmed.
 
 USAGE
 =====
-    python3 fleet-manager.py <funding-wallet.json>
+    python3 fleet-rebuild.py <funding-wallet.json>
 
 where <funding-wallet.json> holds the funding key record:
     {"keyHex": "<32-byte hex>", "address": "tb1…"}

@@ -9,7 +9,7 @@ completes from bots alone.
 
 | file | role |
 |---|---|
-| `fleet-manager.py` | the mint/rebuild tool — generates the tier-scaled bot wallets from a single funding UTXO, broadcasts the mint, writes the per-pool wallet state. **Keys-to-disk-FIRST discipline** (every output key saved mode-600 before the tx is built or broadcast). |
+| `fleet-rebuild.py` | the mint/rebuild tool — generates the tier-scaled bot wallets from a single funding UTXO, broadcasts the mint, writes the per-pool wallet state. **Keys-to-disk-FIRST discipline** (every output key saved mode-600 before the tx is built or broadcast). |
 | `fleet-runner.py` | the per-pool runner loop — selects the pool's bots, launches the player harness each round (`--one-attempt`), and evolves the wallet state from the receipts (spent UTXOs out, fresh per-UTXO-key fused outputs in). |
 
 ## The math (why the shape is what it is)
@@ -47,7 +47,7 @@ tier-shaped coins under fresh keys — the wallets **self-sustain**
 
 ```sh
 # rebuild/mint (the funding record: {"keyHex": "…", "address": "tb1…"})
-python3 fleet-manager.py /path/to/funding-wallet.json
+python3 fleet-rebuild.py /path/to/funding-wallet.json
 
 # the per-pool runners (all pools now hold exactly 3 bots → select 3-3)
 python3 fleet-runner.py <pool#> <pin-hex> 3 3 0.8
