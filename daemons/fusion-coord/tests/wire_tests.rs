@@ -25,7 +25,7 @@ use fusion_coord::round::{RoundCoordinator, RoundParams};
 use fusion_coord::wire::{
     self, component_from_json, component_to_json, intake_gift, registration_from_json,
     registration_to_json, PlayerPacket, FUSION_COMPONENT_KIND, FUSION_JOIN_KIND,
-    FUSION_REGISTER_KIND, FUSION_REPLY_KIND, FUSION_ROUND_KIND,
+    FUSION_REGISTER_KIND, FUSION_REPLY_KIND, FUSION_ROUND_KIND, FUSION_ROUND_PART_KIND,
 };
 use serde_json::json;
 
@@ -284,6 +284,158 @@ fn full_round_through_the_wire() {
     assert_eq!(content["roundKey"], coord.round_keypair.public_hex);
     assert_eq!(content["list"].as_array().unwrap().len(), list.len());
     assert_eq!(content["tx"]["outputs"].as_array().unwrap().len(), skeleton.outputs.len());
+}
+
+// The 30 s fresh-id re-announce cadence (shipped 2026-12-06 — the
+// sidecoin client handoff's ephemeral-window ask): every re-publish
+// carries IDENTICAL content and created_at (a late client's freshness
+// gate must see the round's TRUE age — the re-announce is the SAME
+// round, not a new one) but a DISTINCT event id per seq (relays
+// dedupe by id — the sidecoin team observed same-id re-publishes both
+// swallowed and re-delivered; fresh ids re-deliver deterministically
+// to every live subscriber). Regressing ANY of these properties
+// breaks mid-window joiners.
+#[test]
+fn reannouncement_refreshes_the_id_but_keeps_content_and_age() {
+    let identity = CoordinatorIdentity::generate();
+    let mut params = RoundParams::tier_default(100_000_000);
+    params.network_id = Some("signet".to_string());
+    let coord = RoundCoordinator::new(params, identity.clone());
+
+    let announcement = coord.announcement(NOW);
+    let re1 = coord.reannouncement(NOW, 1);
+    let re2 = coord.reannouncement(NOW, 2);
+
+    // Same round content — the re-announce is not a new round.
+    assert_eq!(re1["content"], announcement["content"]);
+    assert_eq!(re2["content"], announcement["content"]);
+    // Same created_at — the age stays honest for mid-window joiners.
+    assert_eq!(re1["created_at"], json!(NOW));
+    assert_eq!(re1["created_at"], announcement["created_at"]);
+    // Same CoordId — and every publish verifies as a genuine signed
+    // announcement (id recipe + BIP-340 signature).
+    assert_eq!(re1["pubkey"], announcement["pubkey"]);
+    assert_eq!(re1["kind"], announcement["kind"]);
+    assert!(verify_announcement(&re1, &identity.public_hex));
+    assert!(verify_announcement(&re2, &identity.public_hex));
+    // FRESH ids: distinct from the announcement and per-seq.
+    assert_ne!(re1["id"], announcement["id"]);
+    assert_ne!(re1["id"], re2["id"]);
+    // The seq tag is the ONLY tags delta — a client filtering on the
+    // announcement shape still recognizes every re-announce.
+    let n1: serde_json::Value = json!(["n", "1"]);
+    assert!(re1["tags"].as_array().unwrap().contains(&n1));
+    let n2: serde_json::Value = json!(["n", "2"]);
+    assert!(re2["tags"].as_array().unwrap().contains(&n2));
+    assert!(!announcement["tags"].as_array().unwrap().contains(&n1));
+    assert_eq!(
+        re1["tags"].as_array().unwrap().len(),
+        announcement["tags"].as_array().unwrap().len() + 1
+    );
+}
+
+// The RN LARGE-FRAME BYPASS (2026-12-05): serve slices the round
+// content into <= 8 KB parts on kind 21018 for the mobile player.
+// This test pins the exact contract serve.rs depends on: REAL round
+// content is pure ASCII (the hard assert! guard — the O-01 lineage,
+// the promoted parts-channel guard must never meet a live round it
+// would reject at broadcast time), slices on byte boundaries, every
+// part event verifies against the CoordId, and in-order reassembly
+// is byte-identical to the original content.
+#[test]
+fn round_parts_slice_reassemble_and_verify() {
+    // A real 3-player engine round — enough components that the
+    // content spans MULTIPLE parts (the fleet's live rounds are
+    // 12–16 KB).
+    let identity = CoordinatorIdentity::generate();
+    let params = RoundParams::tier_default(100_000_000);
+    let mut coord = RoundCoordinator::new(params.clone(), identity.clone());
+    let round_pub = coord.round_keypair.public_hex.clone();
+    let mut players: Vec<fusion_coord::player::PlayerMaterial> = (0..3)
+        .map(|i| {
+            fusion_coord::player::build_player(
+                &params,
+                &[
+                    ([0x33 * (i + 1); 32], 0, pubkey33(), 500_000_000),
+                    ([0x44 * (i + 1); 32], 1, pubkey33(), 400_000_000),
+                ],
+                2,
+                45,
+            )
+        })
+        .collect();
+    for player in players.iter_mut() {
+        let points = coord.issue_nonces(params.components_per_player);
+        player.make_requests(&points, &round_pub);
+    }
+    for player in players.iter_mut() {
+        let responses = coord.register(&player.registration).expect("registration");
+        player.unblind_tokens(&responses);
+    }
+    for player in &players {
+        for c in &player.components {
+            coord.accept_component(c).expect("component");
+        }
+    }
+    let list = coord.finalize_components().expect("assembly");
+    let skeleton = coord.tx_skeleton().expect("skeleton");
+    let session_hash = coord.session_hash.unwrap();
+
+    let round = wire::round_event(
+        &identity,
+        &coord.round_keypair.public_hex,
+        "signet",
+        params.tier_sats,
+        &session_hash,
+        &list,
+        &skeleton,
+        NOW,
+        FUSION_ROUND_KIND,
+    );
+    let content = round.content.as_str();
+    // serve.rs asserts this before slicing — pin the property here so a
+    // non-ASCII round content regression dies in CI, not at broadcast.
+    assert!(content.is_ascii(), "round content must be ASCII for part slicing");
+
+    // serve.rs's exact arithmetic, mirrored byte-for-byte.
+    const PART_BYTES: usize = 8_000;
+    let bytes = content.as_bytes();
+    let n_parts = bytes.len().div_ceil(PART_BYTES);
+    assert!(
+        n_parts >= 2,
+        "the fixture must span multiple parts (content is {} B)",
+        bytes.len()
+    );
+    let coord_id: [u8; 32] = hex::decode(&identity.public_hex).unwrap()[..32]
+        .try_into()
+        .unwrap();
+    let mut reassembled = String::with_capacity(content.len());
+    for (i, slice) in bytes.chunks(PART_BYTES).enumerate() {
+        let chunk = std::str::from_utf8(slice).expect("ASCII content slices on byte boundaries");
+        let part = wire::round_part_event(
+            &identity,
+            &coord.round_keypair.public_hex,
+            i,
+            n_parts,
+            chunk,
+            NOW,
+            FUSION_ROUND_PART_KIND,
+        );
+        // The part is a genuine CoordId-signed event (id + BIP-340).
+        assert!(wire::verify_coordinator_event(&part, &coord_id));
+        assert_eq!(part.kind, FUSION_ROUND_PART_KIND);
+        // The part-content contract the mobile player reassembles by.
+        let pc: serde_json::Value = serde_json::from_str(&part.content).unwrap();
+        assert_eq!(pc["v"], 1);
+        assert_eq!(pc["roundKey"], coord.round_keypair.public_hex);
+        assert_eq!(pc["part"], i);
+        assert_eq!(pc["of"], n_parts);
+        assert_eq!(pc["chunk"], chunk);
+        reassembled.push_str(pc["chunk"].as_str().unwrap());
+    }
+    // In-order reassembly is byte-identical — the bypass can never
+    // corrupt a round.
+    assert_eq!(reassembled, content);
 }
 
 #[test]

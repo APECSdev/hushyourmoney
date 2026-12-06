@@ -104,4 +104,18 @@ mod tests {
         let after = HEARTBEAT.load(Ordering::Relaxed);
         assert!(after >= before);
     }
+
+    #[test]
+    fn threshold_exceeds_the_longest_legitimate_span() {
+        // THE INVARIANT the threshold exists under: the longest
+        // legitimately un-ticked span in the healthy serve path is the
+        // broadcast HTTP call — bounded at 30 s (bip143::broadcast's
+        // .timeout(30 s); the chain poll is 20 s). The threshold must
+        // stay strictly above it or a slow-but-legitimate broadcast
+        // alone would exit the process. Anyone lowering the threshold
+        // below the network-call bounds breaks this test BEFORE it
+        // false-positives a live pool.
+        assert!(THRESHOLD_SECS > 30, "the threshold must exceed the 30 s broadcast HTTP timeout");
+        assert!(CHECK_INTERVAL_SECS < THRESHOLD_SECS, "the check cadence must be under the threshold");
+    }
 }
