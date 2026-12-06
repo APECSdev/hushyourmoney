@@ -8,8 +8,8 @@ guarantee EVERY announced tier carries liquidity for at least the pool
 minimum (3 players) at all times — a human connecting at any tier never
 waits for peers: every round completes from bots alone.
 
-Companion: ops/fleet-runner.py (already in-repo) — the per-pool runner
-loop that launches the player harness each round and evolves the wallet
+Companion: fleet-runner.py (same directory) — the per-pool runner loop
+that launches the player harness each round and evolves the wallet
 state from the receipts (spent UTXOs out, fresh per-UTXO-key fused
 outputs in).
 
