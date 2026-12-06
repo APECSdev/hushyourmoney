@@ -84,6 +84,8 @@ pub struct ServeConfig {
     /// The announcement/round event kinds (the v0.2 kind review).
     pub announce_kind: u64,
     pub round_kind: u64,
+    /// The parts channel kind (the RN large-frame bypass — see wire.rs).
+    pub part_kind: u64,
     pub tier_sats: u64,
     pub min_players: usize,
     pub max_players: usize,
@@ -108,6 +110,7 @@ impl Default for ServeConfig {
             network_id: "signet".to_string(),
             announce_kind: wire::FUSION_ANNOUNCE_KIND,
             round_kind: wire::FUSION_ROUND_KIND,
+            part_kind: wire::FUSION_ROUND_PART_KIND,
             tier_sats: 100_000_000, // 1 ECX pool class
             min_players: 3,
             max_players: 12,
@@ -402,6 +405,33 @@ fn run_round(cfg: &ServeConfig, identity: &CoordinatorIdentity, pool: &RelayPool
         cfg.round_kind,
     );
     pool.publish(&round.to_json());
+    // THE RN LARGE-FRAME BYPASS (2026-12-05): publish the identical
+    // round content in <= 8 KB slices on the parts channel (kind 21018)
+    // — the mobile player reassembles; the Rust bots keep the legacy
+    // single-event path above. The content is ASCII JSON (hex + digits),
+    // so byte slicing cannot split a UTF-8 sequence.
+    {
+        let content = &round.content;
+        debug_assert!(content.is_ascii(), "round content must be ASCII for part slicing");
+        const PART_BYTES: usize = 8_000;
+        let bytes = content.as_bytes();
+        let n_parts = bytes.len().div_ceil(PART_BYTES);
+        for (i, slice) in bytes.chunks(PART_BYTES).enumerate() {
+            let chunk = std::str::from_utf8(slice)
+                .expect("ASCII round content slices on byte boundaries");
+            let part = wire::round_part_event(
+                identity,
+                &coord.round_keypair.public_hex,
+                i,
+                n_parts,
+                chunk,
+                unix_now(),
+                cfg.part_kind,
+            );
+            pool.publish(&part.to_json());
+        }
+        println!("round parts: {} x <= 8 KB (kind {})", n_parts, cfg.part_kind);
+    }
     println!(
         "assembled: {} inputs / {} outputs — session hash {}",
         skeleton.inputs.len(),

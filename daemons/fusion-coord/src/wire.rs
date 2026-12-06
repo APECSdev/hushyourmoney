@@ -62,6 +62,14 @@ pub const FUSION_REGISTER_KIND: u64 = 21012;
 pub const FUSION_COMPONENT_KIND: u64 = 21013;
 pub const FUSION_REPLY_KIND: u64 = 21014;
 pub const FUSION_ROUND_KIND: u64 = 21015;
+/// THE RN LARGE-FRAME BYPASS (2026-12-05): React Native's WebSocket
+/// bridge kills the JS runtime when a large (~20 KB) text frame lands —
+/// five device captures, every round skeleton, zero exceptions. The
+/// parts channel re-publishes the IDENTICAL round-event content in
+/// ≤ 8 KB slices (kind 21018); the mobile player reassembles and signs
+/// without ever receiving a large frame. The Rust bots keep the legacy
+/// single-event 21015 path (they are not subject to the RN bug).
+pub const FUSION_ROUND_PART_KIND: u64 = 21018;
 pub const FUSION_SIGS_KIND: u64 = 21016;
 pub const FUSION_TX_KIND: u64 = 21017;
 
@@ -341,6 +349,39 @@ pub fn send_reply(
 /// The ROUND completion event (kind 21015) — the public, signed
 /// artifact carrying the shuffled component list, the session hash,
 /// and the tx skeleton.
+pub fn round_part_event(
+    identity: &crate::identity::CoordinatorIdentity,
+    round_key_hex: &str,
+    part_index: usize,
+    part_of: usize,
+    chunk: &str,
+    created_at: u64,
+    kind: u64,
+) -> NostrEvent {
+    let content = json!({
+        "v": 1,
+        "roundKey": round_key_hex,
+        "part": part_index,
+        "of": part_of,
+        "chunk": chunk,
+    })
+    .to_string();
+    let tags = json!([
+        ["fusion", "v1"],
+        ["part", part_index.to_string()],
+        ["of", part_of.to_string()],
+        ["round", round_key_hex],
+    ]);
+    crate::event::sign_event(
+        &identity.public_hex,
+        created_at,
+        kind,
+        &tags,
+        &content,
+        &identity.secret,
+    )
+}
+
 pub fn round_event(
     identity: &crate::identity::CoordinatorIdentity,
     round_key_hex: &str,
