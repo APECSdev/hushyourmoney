@@ -700,10 +700,23 @@ sweep minimum); **redteam 63/63 as expected** (57 runs + controls; owner checks 
 **The BLS premium vs the deployed BN254 measured: 36,245 vs 27,624 score, 25.92M vs 20.72M op,
 4 vs 3 inputs.** The record + the ported sources + the artifacts + the reproducibility recipe:
 pusd-shielded-pool `bls12-381/verifier-build/` (README + math.mjs + mkfixtures-bls.mjs +
-build.json + redeem/program.hex + redteam-report-ourvk.json + our-bls.fixtures.json). NEXT
-tranches: the snarkjs-minted liveness sweep (the `gen-sweep-proofs` pattern — the synthetic
-worst-case mints are dead under a ceremony key), the role-2 hook port (the walk scripts +
-carrier/actionHash are curve-independent), the pool-shaped gates, the chipnet dress rehearsal.
+build.json + redeem/program.hex + redteam-report-ourvk.json + our-bls.fixtures.json).
+
+**THE LIVENESS SWEEP UNDER OUR VK — 64/64 GREEN (the same session; pusd-shielded-pool `69e75b9`)**:
+the gen-sweep-proofs pattern executed — 64 seeded (`sweep-bls-v1a`) conservation-exact random
+transfer-class witnesses (`gen-sweep-inputs-bls12381.mjs`, the tree/actionHash machinery verbatim
+from the 5-fixture generator), minted under `pool4_bls_final.zkey` via the VPS driver (wtns →
+prove → verify, all 64 snarkjs-"OK!", ~9 s/case), then run through the real bch-2026 VM both
+modes by the new bench-side `sweep-ours-bls.mjs` (math.mjs gained the `fromSnarkjs` export).
+**64 cases, 0 failed** — every proof valid consensus+standard, every unlocking ≤ 10,000 B, every
+tx ≤ 100,000 B. **n_q 81..101** (the toy forced extremes [44,116] stay unreachable under a
+ceremony key — the honest limitation); min margins: input 0 19.81% std/20.69% cons · input 1
+6.32/6.55% · input 2 6.28/6.51% · input 3 **6.25/6.51%** — the ~6.25% standard floor stable
+across the toy sweep (6.18%), the 5-fixture check (6.31%), and the 64-real-proof sweep. The
+op-cost spread across random statements is wide (input 0: 1.29M..5.29M op — the GLS nibble
+work varies with the statement), all inside budget. Report: `ours-sweep-report.json`.
+NEXT tranches: the role-2 hook port (the walk scripts + carrier/actionHash are curve-independent),
+the pool-shaped gates, the chipnet dress rehearsal.
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
