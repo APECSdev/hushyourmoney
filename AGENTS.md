@@ -794,7 +794,29 @@ at walkB — role 2 accepts by design, the two-script pin), the GRAPH pin (5-inp
 10.6k op) + the 4w hash pins ×2 (16.0k/16.8k). The layering measured end-to-end: R pins →
 hook checks → head pairing → the walks' own scripts. **The chipnet-readiness gates now:
 the funded-scenario sweep + the extended red team under the hooked program, then the
-deploy/op tooling port → the chipnet deployment → THE MOMENT.** The `scenarioOf` actionHash self-consistency
+deploy/op tooling port → the chipnet deployment → THE MOMENT.**
+
+**THE POOL-SHAPED GATES — ALL THREE GREEN (the same session; pusd-shielded-pool `f6fe721`;
+CHIPNET-READINESS CLEARED)**: (1) **the funded-scenario sweep 64/64, 0 failed**
+(`pool-sweep-bls.mjs`): the 64 seeded snarkjs-minted transfer-class proofs each spent as a
+REAL six-input pool action — all inputs ok both modes, unlockings ≤ 10,000 B, tx ≤ 100,000 B;
+n_q 81..101; **min margins input 0 19.48% / 1 6.71% / 2 6.35% / 3 13.73% std, the walks
+36.26/35.71%** (the ~6.3% floor ≈ the unhooked sweep's 6.25%). (2) **the extended red team
+68/68, owner checks 45/45** (`pool-redteam-bls.mjs`): the stock battery VERBATIM (controls,
+pins, layout, program, constants, transcript, statement, quotient, claims, canonical,
+points, staple) with every case carrying the honest pool envelope — every class rejects at
+the right owner — PLUS the 4-class walk-tamper surface (the walkA sibling flip → input 4;
+the walkB sibling flip → input 5; the pinned midRoot flip → 4+5; the swapped walk unlockings
+→ P2SH32). **TWO MEASURED FINDINGS en route: (a) THE PAYOUT DUST RULE — the unshield's
+public payout must carry ≥ 1,000 sats (the 546-sat shape dies at the TX-LEVEL token checks,
+never at the scripts; the red team's honest-unshield control was the FIRST full `verify` of
+the payout shape and caught the floor; the v4h ops already paid 1,000-sat payouts — the BLS
+op tooling must too); (b) the `pushesFor` trap — transaction.mjs embeds the ON-DISK STOCK
+blob in its pushes; the pool harnesses must use `prove(fx)` + `txPushes(w, hookedBlob)`
+(the first sweep run failed all 64 at the statement split until measured).** THE NEXT
+TRANCHE: the deploy/op tooling port (the v3.1-era chain tooling adapted to the six-input
+shape) → the chipnet dress rehearsal → **THE MOMENT — the first real on-chain BLS pool
+action, the user's eye-verifiable chipnet confirmation.** The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
