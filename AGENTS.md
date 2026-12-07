@@ -715,8 +715,31 @@ ceremony key — the honest limitation); min margins: input 0 19.81% std/20.69% 
 across the toy sweep (6.18%), the 5-fixture check (6.31%), and the 64-real-proof sweep. The
 op-cost spread across random statements is wide (input 0: 1.29M..5.29M op — the GLS nibble
 work varies with the statement), all inside budget. Report: `ours-sweep-report.json`.
-NEXT tranches: the role-2 hook port (the walk scripts + carrier/actionHash are curve-independent),
-the pool-shaped gates, the chipnet dress rehearsal.
+
+**THE ROLE-2 HOOK PORT — THE FIRST HOOKED BLS POOL ACTION ACCEPTED (the same session;
+pusd-shielded-pool `4520856`)**: the pool rules ride the BLS verifier, ported 1:1 from the
+deployed BN254 v3.1 hook. The bench `script.mjs` gained the COVENANT mechanism (`setCovenant`,
+inert unless registered — stock builds byte-identical) + the injection in the HEAD after the
+statement section (n0/n1 decoded + range-checked named items — the BN254 hook's exact
+precondition; the spent k0/k1 dropped at the call site for the head's exact-FRAME arrange)
++ the POOL pin in `buildR` (`POOL_NULLDATA_HASHES`: TXINPUTCOUNT NIN+2 + the two walk-locking
+SHA256 pins). `pool-hook-bls.mjs`: STATE_INDEX 3 (the last program input carries the state NFT),
+the 4w walk pins at 4/5, the 3-out carrier — everything else 1:1 (the 11 checks, the D0
+discipline, the deposit tag, the actionHash dance, the payout rules). `walk-scripts.mjs`
+parametrized {state:3, walkA:4, walkB:5}. **THE SIX-INPUT SHAPE**: [fuel0, fuel1,
+plain-step@2 (tokenless, burn-by-omission), state@3, walkA@4, walkB@5] → carrier, new state,
+(payout). **THE POOL BLOB LAYOUT (the measured fix)**: the stock blob split overflowed input 2
+to 10,407 B with the +624-B hook; the `NATIVE_PLACE` override (layout.json untouched) adds a
+third carrier — parts [4,229, 2,200, remainder] on inputs 1/2/3 — every unlocking under the
+cap in both builds. **THE SMOKE** (fixture 'committed' = the transfer, the REAL ceremony-key
+proof): the six-input tx 54,385 B (unlockings 8,500/9,842/9,771/8,775/8,445/8,425 — all ≤
+10,000) **ACCEPTED on every input, consensus AND standard, verifyTx VALID both modes**;
+margins 21.6/6.9/7.0/14.1% std + the walks 36–38%; **the tamper control BITES** (a flipped
+state-commitment byte dies at check 5); the walk scripts verify the REAL fixture SMT data
+end-to-end. Artifacts: **hooked program 7,089 B `8df202bc…` (+624 hook bytes), R 168 B
+`bc3f0b1a…`, locking `9964dc1a…`**. NEXT: the pool-shaped gates (the acceptance suite, the
+extended red team, the funded-scenario sweep, the filler re-tune), then the chipnet dress
+rehearsal.
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
