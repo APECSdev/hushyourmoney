@@ -46,27 +46,27 @@ const ROSTER = {
         byDefault: { big: 'opt-in tools', sub: 'Base layer transparent; privacy is added by choice (CashFusion today, our ZK pool next).', chip: 'cited', src: [{ label: 'cashfusion.org', href: 'https://cashfusion.org/' }] },
         plain: {
             big: '≈ $0.0008',
-            sub: '24h median fee 360 sats ≈ $0.0008; average $0.0039. Measured at the 1 sat/B BARE-fee floor our own runs confirm (1.03–1.07 sat/B).',
+            sub: '24h median fee 360 sats ≈ $0.0008; average $0.0039. Measured at the 1 sat/B BARE-fee floor our own runs confirm (1.03–1.19 sat/B). Sending a CashToken (FT or NFT) costs the same class — tokens ride the same UTXO transaction, ~45 B of token data attached.',
             chip: 'measured',
-            src: [{ label: 'Blockchair BCH stats', href: 'https://api.blockchair.com/bitcoin-cash/stats' }, { label: 'our fee record', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/POOL-DEPLOYMENT.md' }],
+            src: [{ label: 'Blockchair BCH stats', href: 'https://api.blockchair.com/bitcoin-cash/stats' }, { label: 'our fee record', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/POOL-DEPLOYMENT.md' }, { label: 'CashTokens', href: 'https://cashtokens.org/' }],
         },
         shield: {
-            big: '≈ $0.06',
-            sub: '30,000 sats (0.0003 BCH) — our own SHIELD op, measured: ~28.1 KB action at the BARE 1.06 sat/B floor.',
+            big: '≈ $0.12',
+            sub: 'BLS12-381 DEPOSIT, measured on our chipnet pool 2026-12-07: 54,673 B action, 65,000 sats at 1.19 sat/B (tx 2771bfc3…). The fee is value-independent — 1 FT or 100,000 FT costs the same. The prior BN254 build measured ≈ $0.06; the bigger curve is the ~2× premium.',
             chip: 'measured',
-            src: [{ label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
+            src: [{ label: 'deposit tx (Selene)', href: 'https://explorer.selene.cash/tx/2771bfc3fda25d78d046c9f32a6d884f1fee9afcfa8b2bc336d4371479c95697?network=chipnet' }, { label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
         },
         transfer: {
-            big: '≈ $0.06',
-            sub: 'Same shape, same fee: a shielded TRANSFER is one ~28 KB action — 30,000 sats measured.',
+            big: '≈ $0.12',
+            sub: 'BLS12-381 TRANSFER (public value 0, notes shuffled), same pool: 55,489 B, 65,000 sats at 1.17 sat/B (tx 213d5011…), measured 2026-12-07.',
             chip: 'measured',
-            src: [{ label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
+            src: [{ label: 'transfer tx (Selene)', href: 'https://explorer.selene.cash/tx/213d5011567ec3a20c14be3620f2cbefc09db18ab89c72be870e3a93e150de27?network=chipnet' }, { label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
         },
         unshield: {
-            big: '≈ $0.06',
-            sub: 'UNSHIELD pays out publicly and continues the shielded balance — same one-action fee, measured.',
+            big: '≈ $0.12',
+            sub: 'BLS12-381 UNSHIELD, same pool: 54,600 B, 64,000 sats at 1.17 sat/B (tx 42d2d655…) — 400 FT paid out publicly to a plain P2PKH output on chain, balance stays shielded.',
             chip: 'measured',
-            src: [{ label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
+            src: [{ label: 'unshield tx (Selene)', href: 'https://explorer.selene.cash/tx/42d2d655bcb1706e3b0896d219d166c96dc41e27f66a5afe9ae1d6ac65e2bdd8?network=chipnet' }, { label: 'our shielded pool', href: 'https://hushyourmoney.com/research/shielded-pool' }],
         },
         confirm: { big: '~10 min', sub: 'Target block time — the slowest row on this table.', chip: 'cited', src: [{ label: 'Wikipedia: BCH', href: 'https://en.wikipedia.org/wiki/Bitcoin_Cash' }] },
         consensus: { big: 'PoW · SHA-256', sub: 'Proof-of-work, same family as Bitcoin.', chip: 'cited', src: [{ label: 'Wikipedia: BCH', href: 'https://en.wikipedia.org/wiki/Bitcoin_Cash' }] },
@@ -311,9 +311,9 @@ function cell(coin, key) {
 /* Sources — all verified reachable at publish time. */
 const SOURCES = [
     { title: 'Blockchair public stats (BCH · ZEC · DASH · XMR)', href: 'https://api.blockchair.com/bitcoin-cash/stats', body: 'Live 24h median/average transaction fees + block counts — captured 2026-11-27T12:45Z for the cost rows.', cls: 'text-emerald-300' },
-    { title: 'Reference prices — Coinbase spot · Kraken · CoinGecko', href: 'https://api.coinbase.com/v2/prices/BCH-USD/spot', body: 'BCH $210.21 / ZEC $758.21 / DASH $36.84 (Coinbase), XMR $440.00 (Kraken), ZANO $3.92 / FIRO $0.67 / GRIN $0.0115 / BEAM $0.0039 / SCRT $0.0024 / ZEN $3.82 (CoinGecko) — captured 2026-11-27T12:44Z.', cls: 'text-white' },
+    { title: 'Reference prices — Coinbase spot · Kraken · CoinGecko', href: 'https://api.coinbase.com/v2/prices/BCH-USD/spot', body: 'BCH $186.39 / ZEC $749.80 / DASH $29.78 (Coinbase), XMR $315.60 (Kraken), ZANO $2.51 / FIRO $0.61 / GRIN $0.0117 / BEAM $0.0049 / SCRT $0.0031 / ZEN $3.35 (CoinGecko; FIRO id zcoin, ZEN id zencash) — captured 2026-12-07T23:41Z.', cls: 'text-white' },
     { title: 'ZIP-317 — Zcash conventional fees', href: 'https://zips.z.cash/zip-0317', body: '10,000 zatoshi minimal conventional fee, +5,000 per logical action — the Zcash cost rows.', cls: 'text-yellow-300' },
-    { title: 'Our own measured pool record', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/POOL-DEPLOYMENT.md', body: 'The BCH SHIELD/TRANSFER/UNSHIELD costs: ~28 KB actions at the measured BARE 1.03–1.07 sat/B floor (30,000 sats).', cls: 'text-lime-300' },
+    { title: 'Our own measured pool record', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/POOL-DEPLOYMENT.md', body: 'The full BLS12-381 lifecycle on our chipnet pool (2026-12-07): DEPOSIT 54,673 B / 65,000 sats · TRANSFER 55,489 B / 65,000 sats · UNSHIELD 54,600 B / 64,000 sats — all at the BARE 1.17–1.19 sat/B floor. The prior BN254 generation measured ~28 KB / 30,000 sats per action.', cls: 'text-lime-300' },
     { title: 'Our shielded pool research', href: 'https://hushyourmoney.com/research/shielded-pool', body: 'The zero-knowledge Groth16 pool on BCH — live lifecycle on testnet, costs measured.', cls: 'text-lime-300' },
     { title: 'CashTokens', href: 'https://cashtokens.org/', body: 'The May 2023 BCH upgrade that lets tokens — including USD tokens — live natively on-chain.', cls: 'text-emerald-300' },
     { title: 'pool-registry.json — the PUSD mainnet entry', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/pool-registry.json', body: 'The USD CashToken our pool runs: mainnet category 2469acc5… (anchor probed 200 on Selene mainnet, 2026-11-27).', cls: 'text-emerald-300' },
@@ -333,8 +333,9 @@ const FAQ = [
         q: 'Why is Bitcoin Cash pinned first?',
         a: `Because this is a Bitcoin Cash privacy project, and the star deserves a fixed seat. The table doesn't rig the
             game, though — BCH loses the block-time row to Zcash outright, and its privacy is opt-in while Monero's is
-            automatic. Where BCH genuinely runs away with it is the money rows: sub-cent transfers, measured ~$0.06
-            shielded actions, and the only cell on this table with a native on-chain USD token our own pool runs.`,
+            automatic. Where BCH genuinely runs away with it is the money rows: sub-cent transfers (tokens included),
+            the full shield/transfer/unshield lifecycle priced on our own running pool, and the only cell on this
+            table with a native on-chain USD token our own pool runs.`,
     },
     {
         q: 'Why do some cells say UNMEASURED?',
@@ -560,7 +561,7 @@ const FAQ = [
                 <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-100">
                     <li><strong class="text-white">Stablecoin access</strong> — the only chain here with a native on-chain USD token our own pool runs (PUSD). The dollar never has to leave.</li>
                     <li><strong class="text-white">Plain transfer cost</strong> — 24h median ≈ $0.0008, measured. The cheapest verified row on the table.</li>
-                    <li><strong class="text-white">Full lifecycle priced</strong> — shield, transfer and unshield each ≈ $0.06, measured on our own running pool — no other chain publishes all three.</li>
+                    <li><strong class="text-white">Full lifecycle priced</strong> — the complete deposit → transfer → unshield matrix measured on our own running BLS12-381 pool (≈ $0.12 per action, tx-linked) — no other chain publishes all three.</li>
                 </ul>
             </div>
             <div class="rounded-2xl border border-rose-400/25 bg-rose-400/[0.04] p-6">
