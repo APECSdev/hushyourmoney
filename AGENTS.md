@@ -876,9 +876,47 @@ tx CONFIRMED (Selene `?network=chipnet`, each probed 200):
 proofs; the on-chain BLS program verifies them by the pairing equation on chipnet; the
 pool's rules (the deposit tag, the conservation, the walk-script nullifier SMT) enforced
 by the hook all held on the REAL chain. **The mainnet step is ON THE USER'S GO** (the
-EF-disclosure gate holds at the final deploy cut). The next chipnet ops available any
-time: TRANSFER (spend 2 of the 3 notes) → UNSHIELD (the public payout) to complete the
-lifecycle record. The `scenarioOf` actionHash self-consistency
+EF-disclosure gate holds at the final deploy cut).
+
+**THE COMPLETE LIFECYCLE MATRIX — ALL THREE ACTIONS CONFIRMED ON CHIPNET (the same
+evening, 2026-12-07; the dress rehearsal CLOSED)**:
+- **TRANSFER `213d5011567ec3a20c14be3620f2cbefc09db18ab89c72be870e3a93e150de27`** — 55,489
+  B, fee 65,000 (1.171 sat/B): spent notes 0,1 (700) → 3 out-notes 280+210+210 at tree
+  3..5, pv=0, FT 1,000 conserved, all 6 inputs VM-ACCEPT both modes; CONFIRMED.
+- **UNSHIELD `42d2d655bcb1706e3b0896d219d166c96dc41e27f66a5afe9ae1d6ac65e2bdd8`** — 54,600
+  B, fee 64,000 (1.172 sat/B): spent notes 3,4 (490) → **400 FT PAID OUT PUBLICLY** at
+  `42d2d655…:2` (1,000 sats + 400 FT at the wallet, electrum-verified) + 3 out-notes
+  36+27+27, FT 1,000 conserved (400 public + 600 shielded); CONFIRMED.
+- **The matrix's economics (the user's `65,000 sats = $0.12` review)**: every action ≈
+  64–65k sats ≈ **$0.12 at BCH $186.44** — the fee is VALUE-INDEPENDENT (the witness size,
+  not the amount); the BLS premium = the 4th carrier input + longer witnesses vs the
+  BN254 build's ~$0.06/30,000-sats class. **The transparent comparison (the user's
+  question): a plain CashToken FT transfer is the SAME CLASS as plain BCH — tokens ride
+  the same UTXO transaction (+~45 B of token data) — sub-cent; the $0.12 buys the
+  zero-knowledge machinery, not the transfer.**
+- Funding en route: the wallet ran sats-thin after the deposit action (45,018 vs the
+  ~66,700 lock) — a SECOND faucet claim `3af8c6c4…` (200,000 sats, PoW solved in 47,527
+  nonces) funded the remaining two locks. Final pool state: balance **600** shielded ·
+  5 notes · the nullSet 6 keys · the wallet holds 59 guard blanks + the 99,999,000-FT
+  supply change + the 400-FT payout.
+
+**THE /compare PAGE UPDATED (the user's order — the BLS measured data for review; commit
+`a94a602`)**: every BCH cost cell now carries the measured BLS12-381 lifecycle, tx-linked
+to Selene (DEPOSIT `2771bfc3…` 54,673 B/65,000 sats · TRANSFER `213d5011…` 55,489 B/65,000
+· UNSHIELD `42d2d655…` 54,600 B/64,000 — all ≈ $0.12, value-independent, the BN254 ≈ $0.06
+kept as the historical comparison); the plain-transfer cell now answers the tokens
+question (CashTokens ride the same UTXO tx, sub-cent); the reference prices re-captured
+2026-12-07T23:41Z (BCH $186.39; CoinGecko's FIRO/ZEN ids renamed zcoin/zencash — noted).
+Pipeline per the standing recipe: SFC check OK → single unraced VM build `5aa20885bd28`
+(~4 min, yarn layer cached) → VM smoke 200 + every marker ×1 + the stale `28.1 KB` = 0
++ 4 regression routes 200 → **pushed: Hub digest `sha256:5aa20885bd28e5b187467e9f9ed178993b4fb0e4108f825fd99979b0864aacf1`
+(2026-12-07T23:47:08Z)** → local `hush-local` recreated on :3100 (128,449 B byte-identical,
+the user's review copy) → **FLUX PENDING** (live `/compare` 126,232 B, BLS markers 0 at
+23:50Z — the queue rolls in ~2h per the record; do NOT declare live until the live page
+carries `BLS12-381 DEPOSIT`).
+
+**Standing**: mainnet on the user's GO; the EF-disclosure gate at the final deploy cut;
+the MPC entropies NEVER published. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
