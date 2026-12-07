@@ -740,6 +740,50 @@ end-to-end. Artifacts: **hooked program 7,089 B `8df202bc…` (+624 hook bytes),
 `bc3f0b1a…`, locking `9964dc1a…`**. NEXT: the pool-shaped gates (the acceptance suite, the
 extended red team, the funded-scenario sweep, the filler re-tune), then the chipnet dress
 rehearsal.
+
+### The user's chipnet/mainnet confirmation directive (2026-12-07, later — THE CURRENT MISSION)
+
+The user (verbatim intent): **"i want to confirm with my own eyes that our BLS12-381 prover
+is in fact valid on both Chipnet and then Mainnet, so please let me know the moment we can
+run the 1st test on Chipnet"** — then "please proceed when ready". THE GOAL IS ON-CHAIN,
+EYE-VERIFIABLE: the prover (zkey+wasm+the witness path) proves → the hooked BLS program
+verifies on REAL chain → a real pool action confirms on chipnet (the dress-rehearsal pattern,
+the mandatory standing rule), then the same on mainnet on the user's GO (the EF-disclosure
+gate holds at the final deploy cut). **THE MOMENT = the first chipnet BLS pool action confirmed
+— tell the user the instant it is.**
+
+**THE PATH (in order, each tranche its own commit):** (1) the ACCEPTANCE SUITE port —
+`pool-test-bls.mjs`, the 29/29-class bar every pool generation cleared before touching the
+chain (the 4 controls incl. the DEPOSIT onboarding, the 2 walk-script evaluations, the 19
+rejection classes: the carrier tampers, the state/out1 classes, the payout rules, the
+4c/4g deposit-tag classes incl. THE THEFT replay, the v3 nullifier classes incl. the REPLAY,
+the GRAPH shape pin, the 4w hash pins); (2) the funded-scenario sweep + the extended red team
+under the hooked program + the filler re-tune for the worst-case witnesses; (3) the DEPLOY/OP
+TOOLING port — the v3.1-era chain tooling (`pool-deploy-role2-v3.mjs` / `pool-refill` /
+`pool-op-role2-v3.mjs` in `~/zkb/pusd-shielded-pool/` on the VM) adapted to the BLS six-input
+shape (the 4th program input = the tokenless step@2 burn-by-omission; the walk UTXO funding
+at the P2SH32 wraps; the state NFT at input 3); (4) the chipnet deployment (anchor → mint →
+deploy, born-guarded, the genesis commitment = zh[20]‖EMPTY_NULL_ROOT per the BLS zero
+values `zh_bls12381.json`) + the first action → THE MOMENT. The BN254 precedents: the v3.1
+chipnet deploy ran the full DEPOSIT→TRANSFER→UNSHIELD; the first BLS test = the same class.
+
+**THE PORT IN PROGRESS (started this turn)**: the BN254 harness `pool-test-v3.mjs` (200 L,
+the 29-class suite) READ and the mapping to the BLS shape worked out — the 5-input shape
+[fuel0, fuel1, state@2, walkA@3, walkB@4] → the BLS **6-input** [fuel0, fuel1, plain-step@2,
+state@3, walkA@4, walkB@5] with the BLS's FOURTH program input funded tokenless at the
+program locking (the smoke's burn-by-omission source); `evalInput 2` (the hook) → `evalInput
+3`; the walk evals 3/4 → 4/5; the GRAPH pin NIN+2 = 6 (dropWalkB → 5-input reject); the 4w
+pins hash the P2SH32 wraps; the fixture map (mkfixtures-bls): **committed=transfer,
+proof1=shield, dense=unshield, zero=transfer2, max=DEPOSIT** — the suite's 4 controls run
+fixtures 0/1/2/4 (transfer/shield/unshield/deposit) with their REAL ceremony-key proofs +
+each fixture's metadata nullSet walk data. The `scenarioOf` actionHash self-consistency
+check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
+288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
+dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
+`lock3`/`lock4` become the walkA/walkB input lockings (inputs 4/5 on BLS); the walk inputs'
+source outputs stay 300-sat bare at the P2SH32 wraps. **The suite runs per-input evaluations
+on VMS[mode].evaluate directly (not verifyTx) — the per-class pin (input-level reject) is the
+proof the RIGHT check fired.**
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
