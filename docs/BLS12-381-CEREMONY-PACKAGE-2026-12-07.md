@@ -134,8 +134,8 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 | 0 | — | τ=1 start: `pot18_bls_0000.ptau` | `586762ae…355dea86` (first contribution hash) | 2026-12-07 |
 | 1 | Nito | 0000 → 0001 | `e9879a4f 7fea3a78 d8edbe05 09814e15 4993da21 8df1f6fd 7e6e7e76 a10e9017 2c893488 005dc49c 8f6b116b eb299fac fdcfa370 cc1a0633 cd704359 c7bdf406` | 2026-12-07 |
 | 2 | Hush | 0001 → 0002 | `b1ad985e f9fe1a33 eec1f65f 299d1fdc 3aefc62c 9368215e a2d8f82c 75301b5f 734e2aa8 924e9abc 39f63291 103be7df d676f6e6 ae1957c4 9f5cffed cc805c46` | 2026-12-07 |
-| 3 | USER (final) — **READY, staged on the user's own host** | 0002 → 0003 | pending — THE USER'S HANDS, THE USER'S ENTROPY | |
-| — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | | |
+| 3 | USER (final) — **EXECUTED on the user's own host** | 0002 → 0003 | `4eb5baa0 0c81db30 190bf6a9 2ff86d96 eee7cf1a 009c9fc0 b5b94352 5fac927a 62318d92 f3ce9a01 ee720b61 55a5ad91 0dfbc742 3fd449ae 086abea4 00b9c561` | 2026-12-07 |
+| — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | **IN FLIGHT** — launched 17:18:29 UTC 2026-12-07, VPS, `/root/bls-test/prepare-phase2.sh` | 2026-12-07 |
 | p2 setup | — | r1cs + final ptau → `pool4_bls_0000.zkey` | | |
 | p2 #1 | Nito | 0000 → 0001 | | |
 | p2 #2 | Hush | 0001 → 0002 | | |
@@ -170,6 +170,30 @@ NEW LANDMINE (slot 2, this session): the snarkjs 0.7.6 CLI rejects the `-e "valu
 form (the value lands as a positional → usage error rc 99); flags are equals-form only
 (`-name="…"` / `-e="…"`) — and the cleanest pattern is the interactive prompt via a stdin
 pipe, which keeps the entropy out of argv entirely (the form used for slots 1 and 2).
+
+**SLOT-3 EXECUTION RECORD (2026-12-07, the USER's personal final slot — PHASE-1 COMPLETE).**
+Executed BY THE USER on their own host (§4b form — their hands, their entropy typed at the
+interactive prompt, never a file, never argv, discarded after). Output
+`/tmp/pot18_bls_0003.ptau` (151,001,576 B), sha256
+`4526e5b26b9297279171aea2382281d271b3b0baa9e9fd8e0f910dd1d9dd3ef6`. The verify chain
+(re-run and confirmed by the Hush side the same day): **"Powers of Tau Ok!"** — Contribution
+#3 "Final slot 3" consumed slot-2's challenge `913f01cf…37fa966d` ✓ (the recorded slot-3
+input binding — CLOSED byte-for-byte), response hash `4eb5baa0 0c81db30 190bf6a9 2ff86d96
+eee7cf1a 009c9fc0 b5b94352 5fac927a 62318d92 f3ce9a01 ee720b61 55a5ad91 0dfbc742 3fd449ae
+086abea4 00b9c561`; the full chain walks #3 → #2 (Hush `b1ad985e…cc805c46` ✓) → #1 (Nito
+`e9879a4f…c7bdf406` ✓) → the τ=1 base (`586762ae…`). **PHASE-1 IS COMPLETE — three
+contributions, chain verified, production-usable.** Transcript mirrors (all sha256-identical):
+the user's host `/tmp/pot18_bls_0003.ptau`, the VPS `/root/bls-test/pot18_bls_0003.ptau`,
+the VM archive `~/bls-ceremony/pot18_bls_0003.ptau`. The transcript's next-challenge (a
+hypothetical slot 4): `104a18cc b436acfd 2d4288ae 92ffe919 1b782efb 54a19f63 845a3968 365eaadc
+55b955d3 9fb06ca4 640ede46 e19f9898 e8cfe37b 1e10dc82 a980bf88 8f885c89`. **
+`powersoftau prepare phase2` (0003 → `pot18_bls_final.ptau`) LAUNCHED detached on the VPS**
+17:18:29 UTC 2026-12-07 (script `/root/bls-test/prepare-phase2.sh`, log
+`/root/bls-test/prepare-phase2.log`, snarkjs worker PID 295598 at ~608 % CPU; the pidfile
+records the wrapper PID 295595 — kill by exact PID only). The script self-verifies on
+completion (`powersoftau verify pot18_bls_final.ptau`) and sha256s the final. **The remaining
+phase-2 start (`groth16 setup`) waits on the user's circuit-freeze GO — the freeze candidate
+stands: `pool4_bls12381.circom` sha256 `c19b2364…`, 247,128 constraints, 5/5 witness oracle.**
 
 **SLOT-1 EXECUTION RECORD (2026-12-07, the Nito side — fill-in per the table above).**
 Run detached on the **apecsdev VM** (user ruling 2026-12-07), node v24.18.1 + snarkjs 0.7.6
