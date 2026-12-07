@@ -515,6 +515,73 @@ BIP-300/301 drivechains — NOT the XEC chain.
 
 10. **THE OVERNIGHT-CONTINUATION ORDERS + STATE (2026-12-07, later — the VPS move + the toolchain BANKED).** THREE NEW BINDING USER ORDERS: (a) **"DO NOT USE THE LOCAL VM FOR THIS — run EVERYTHING on the remote VPS"** — the apecsdev VirtualBox VM is OUT for the BLS12-381 work; the work host is **`apecsdev-namecheap`** (root@, 8 cores / 11 GB RAM / 167 GB free, node v22.23.5, Docker 29.1.3 — the whole working state rsynced to **`/root/bls-test/`** — the ptaus, the params, the scripts, the r1cs/wasm artifacts, the grain sage script, plus `npm install snarkjs@0.7.6 circomlib@2.0.5` done there and the circom 2.2.3 binary copied in — it runs on the VPS). All VM BLS jobs were killed (the pkill self-match landmine hit AGAIN — exit 255, kill by PID only); (b) **the ceremony structure is FIXED at three slots: Nito first → Hush second → THE USER, PERSONALLY, third and final** ("i will run the 3rd and final slot PERSONALLY!") — for BOTH phase-1 (PoT) and phase-2 (zkey); (c) "BLS12-384" reads as BLS12-381 (stated, uncorrected). **BANKED ON THE VPS (all measured):** the pot14 chain completed → **groth16 setup → `zkey verify` = "ZKey Ok!" → wtns calculate → groth16 prove → `groth16 verify` = "OK!"** — VK `groth16/bls12381` — **THE END-TO-END BLS12-381 GROTH16 PIPELINE IS PROVEN** (the witness format landmine: snarkjs 0.7.6 `groth16 prove` takes `[zkey] [witness.wtns] [proof] [public]` — the wasm+input goes through `snarkjs wtns calculate [wasm] [input.json] [witness.wtns]` FIRST; the 5-arg prove form does not exist). `powersoftau verify pot18_bls_0000.ptau` → "This file has no contribution! It cannot be used in production" = CORRECT for the τ=1 fresh transcript (structurally valid as the chain START; the three contributions make it production-usable). **THE POSEIDON PARAMETERS — GENERATED, VERIFIED BYTE-FOR-BEAN AGAINST THE OFFICIAL REFERENCE:** the grain script (t=3: R_F=8/R_P=57; t=5: R_F=8/R_P=60 over 0x73eda753…00000001) ran in the sagemath docker (the `--user root` fix for the PermissionError) → `/root/bls-test/params/poseidon_t{3,5}_bls12381.txt` — all three security algorithms `[True]`; the round constants + MDS matrix match the reference repo's own `poseidonperm_x5_255_3.sage` constants EXACTLY (deterministic grain — `0x6c4ffa72…`, MDS `0x3d955d6c…`) — the parity oracle is satisfied. **THE CIRCUIT-FORM DISCOVERY:** circomlib's `N_ROUNDS_P` array (t=3→57, t=5→60) ALREADY EQUALS the official BLS12-381 round counts — **the BLS Poseidon template is circomlib's poseidon.circom VERBATIM with only the constants file swapped**; the plain-form fallback (the jmagan approach, full M-mix every round) would cost ~+27% constraints ≈ 315k → EXCEEDS pot18 (262,144) → would force a pot19 ceremony — the OPTIMIZED S/P form (circomlib-grade) keeps pot18 and the fast client prover. **THE NEXT CRITICAL-PATH ITEM = the S/P sparse constants derivation:** the official `generate_params_poseidon.sage` emits only C+M (no S/P); the derivation (the paper's optimized-implementation appendix, eprint 2019/458) must be implemented and validated by the DUAL ORACLE — (1) byte-regression: derivation(circomlib's BN254 M) must reproduce circomlib's published POSEIDON_S/POSEIDON_P exactly; (2) functional equality: optimized(x) == plain(x) on random inputs. The paper PDF fetch hit Cloudflare from both hosts (the 5 KB stub — needs a workaround: a different mirror or the arxiv version); the derivation can proceed from first principles WITH the regression oracle as the safety net. After S/P: the constants converter → `poseidon_bls12381.circom` → the include-swap circuit generation (pool4_bls12381.circom — the sed-generated copy of pool4.circom with note.circom's poseidon include swapped; the deployed BN254 circuits stay untouched) → compile -p bls12381 → measure → the JS-side BLS Poseidon (port circomlib's poseidon.js to the new constants — needed for the fixture generators + Nito's client) → the 5-fixture regeneration → the witness oracle. **OVERNIGHT SCOPE (user-approved): the S/P derivation + the full circuit port + measurement; the ceremony-chain prep (the exact 3-slot commands + the entropy discipline + the Nito phase-1 package — the 151 MB pot18_bls_0000.ptau transfer logistics + their contribute command + the verification recipe) — prepared for the user to relay in the morning.**
 
+### THE OVERNIGHT EXECUTION — ALL SIX TASKS COMPLETE (2026-12-07, the small hours — the S/P derivation VALIDATED by the dual oracle, the circuit port at 247,128, POT18 CONFIRMED)
+
+**The full overnight scope is DONE — every oracle green, all on the VPS per the order, nothing
+needed from the user overnight.** The record (the evidence: pusd-shielded-pool `bls12-381/`, the
+continuous log `migration-log-2026-12-07.txt`):
+
+1. **THE GRAIN PORT** (`bls12-381/grain_port.py`): a pure-Python port of the official hadeshash
+   grain generator, validated BYTE-FOR-BYTE against the official BLS12-381 sagemath-docker params
+   (t=3: 195 constants; t=5: 340 — the handoff's "325" was a transcription slip, the file holds
+   340 = (8+60)·5; both MDS exact) — no Sage pull needed; the port then generated the OFFICIAL
+   BN254 constants for the regression (the script header documents the exact invocations:
+   n=254, t=3 R_P=57 / t=5 R_P=60 over 0x30644e72…).
+2. **THE S/P DERIVATION — DUAL ORACLE PASSED** (`bls12-381/derive_sp.py`; the structural recon
+   `hypotheses.py` confirmed EVERY closed form against circomlib's published arrays BEFORE the
+   solve). The closed forms: **M_stored = TRANSPOSE of the grain MDS** (the math matrix is the
+   grain matrix as printed); **P**: row 0 = M[0][:], rows 1.. = M_sub^R_P · M[1:][:];
+   **S_j = [M[0][0] ‖ M[0][1:]·M_sub^(j−R_P) (NEGATIVE powers!) ‖ M_sub^(R_P−1−j)·μ]**; the C'
+   compact layout: slot 0 = c_0, full-round slots = M⁻¹·c_r, the middle slot + the R_P partial
+   scalars solved from the SQUARE (t+R_P) constant-part linear system. **ORACLE 1 (byte-regression):
+   derivation(official BN254 grain constants) == circomlib's published POSEIDON_C/S/P(t)
+   BYTE-FOR-BYTE, t=3 AND t=5 — which ALSO proves circomlib's BN254 permutation ≡ the official
+   sage reference permutation** (a durable fact for the record). **ORACLE 2 (functional equality):
+   derived-optimized == official-plain, 0/200 mismatches, both curves, both t.** The one derivation
+   bug (fixed + recorded): the K1/K2 constant targets must include the entry constant's sub-part
+   propagated as M_sub^j·c'_0[1:] (the `carried_const` helper). The paper PDF was NEVER needed —
+   the oracle-first discipline worked exactly as designed.
+3. **THE CIRCUIT PORT + THE MEASUREMENT** (`circuits/*_bls12381.circom`, generated by
+   `bls12-381/make_bls_circuits.py` from the deployed sources — the BN254 originals untouched):
+   circomlib's poseidon.circom VERBATIM (include swapped) + the note/noteappend include swaps +
+   **the REGENERATED depth-20 zh ladder** (the BLS zero-hashes CHANGE — new values in
+   `zh_bls12381.json`, cross-checked JS/Python/circuit) + **THE ONE LOGIC CHANGE in the whole
+   port: `FieldToBE256`'s `Num2Bits(254)` is a BN254-ism** — the WITNESS ORACLE caught it live
+   (the first compile at 247,120 failed ALL 5 fixtures exactly at Num2Bits inside FieldToBE256);
+   the fix widens to `Num2Bits(255)` — BLS elements reach bit 254; the 32-byte BE preimage
+   semantics are UNCHANGED (byte 0 < 0x80 on BLS vs < 0x40 on BN254); the 253-bit actionHash
+   truncation holds a fortiori (2^253 < p). **FINAL COUNT: 247,128 constraints** (194,649
+   nonlinear + 52,479 linear — the +8 over BN254's 247,120 = the 8 FieldToBE256 instances
+   gaining one bit each), 2 public, 174 private, 245,609 wires, curve bls12-381 —
+   **247,131 with I/O < 262,144 = POT18 CONFIRMED, margin 15,013. No pot19. The fallback never
+   came into play.**
+4. **THE JS CLIENT HASH** (`bls12-381/poseidon-bls12381.mjs` — ffjavascript F1Field over the BLS
+   prime): circuit oracle 10/10 witness accepts on BOTH curves (the compiled circomlib template
+   accepts the Python hash as the `out` public input), negative controls (out+1) REJECTED,
+   JS-vs-Python 0/100 mismatches, the zh ladder JS == Python 21/21.
+5. **THE FIXTURES** (`bls12-381/fixtures-bls12381/`): all 5 regenerated under BLS Poseidon
+   (transfer/shield/unshield/transfer2/deposit; SMT 4/4 walks each) — **WITNESS ORACLE 5/5**
+   against the compiled wasm. These are the phase-2 proving inputs.
+6. **THE CEREMONY PACKAGE** (`docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md`): the relay-ready
+   3-slot phase-1 PoT doc — Nito's slot-1 command + entropy discipline + the pot18_bls_0000.ptau
+   logistics (150,995,200 B, sha256 `b70fcfbb…37f62`, first contribution hash `586762ae…355dea86`),
+   Hush's slot 2, THE USER's personal slot 3 (two options: on the VPS or their own machine), the
+   prepare-phase2 detached recipe (hours-class), the phase-2 zkey chain + the circuit FREEZE STATE
+   (pool4_bls12381.circom sha256 `c19b2364…`, r1cs `3d8bad9a…`, wasm `369ae198…`), and the
+   ceremony record table to fill as slots run.
+
+**COMMITS:** pusd-shielded-pool **`8de5812`** (31 files, +9,945: the five `circuits/*_bls12381.circom`,
+the `bls12-381/` workspace — tooling, params, fixtures, oracle logs, the README with the full record
++ run recipes + artifact hashes); hushyourmoney (this commit: the ceremony package + this record).
+
+**THE MORNING MISSION (for the user, in order):** (1) relay package §1–§2 to Nito — their slot,
+their entropy; (2) run YOUR personal slot 3 after Nito's and Hush's land (§4 — your hands, your
+entropy, never a file); (3) the phase-1 chain then `prepare phase2` on the VPS (detached,
+hours-class); (4) the phase-2 GO = the circuit freeze call — the freeze candidate is on the table,
+sha-pinned at 247,128. NOTHING ran tonight that needed a user decision; the pot18/pot19 call was
+never forced. Standing gates unchanged: the EF-disclosure gate at the final deploy cut; PUSD
+parked; the MPC entropies NEVER published.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
