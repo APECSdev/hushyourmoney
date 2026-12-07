@@ -582,14 +582,16 @@ sha-pinned at 247,128. NOTHING ran tonight that needed a user decision; the pot1
 never forced. Standing gates unchanged: the EF-disclosure gate at the final deploy cut; PUSD
 parked; the MPC entropies NEVER published.
 
-### THE CEREMONY CHAIN — PHASE-1 COMPLETE: ALL THREE SLOTS EXECUTED AND VERIFIED; `prepare phase2` IN FLIGHT ON THE VPS (2026-12-07, session 3 — the continuation)
+### THE CEREMONY CHAIN — PHASE-1 CLOSED; THE CIRCUIT IS FROZEN (THE USER'S GO) AND PHASE-2 IS LIVE: THE SETUP zkey IS BUILT + VERIFIED, NITO'S p2 SLOT 1 STAGED ON THE VM (2026-12-07, session 3 — the continuation + the GO)
 
-**Read this first when resuming: PHASE-1 IS FULLY COMPLETE — the three-slot PoT chain (Nito →
-Hush → the USER, personally) is executed and verified end-to-end, AND `prepare phase2` is
-DONE: `pot18_bls_final.ptau` (452,991,032 B, sha256 `c97b737b…d112`) is verified and staged on
-the VPS. THE ONLY REMAINING GATE FOR PHASE-2 IS THE USER'S CIRCUIT-FREEZE GO** (the candidate
-stands: `pool4_bls12381.circom` `c19b2364…` → r1cs `3d8bad9a…` staged + re-verified on the VPS,
-247,128 constraints, 5/5 witness oracle). The state (all verified on chain-in-the-transcript —
+**Read this first when resuming: PHASE-1 IS FULLY CLOSED (all three slots + `prepare phase2`),
+THE USER GAVE THE CIRCUIT-FREEZE GO (~18:45 UTC 2026-12-07), and PHASE-2 HAS STARTED: `groth16
+setup` is DONE — `pool4_bls_0000.zkey` (168,509,048 B, sha256 `e43af93c…fd87993`) self-verified
+"ZKey Ok!" on the VPS, and the phase-2 artifacts are STAGED ON THE apecsdev VM for Nito's
+p2 slot 1 (`~/bls-ceremony/`: the 0000 zkey + the freeze-pin r1cs + the final ptau). NEXT:
+Nito runs their p2 slot 1 (their entropy, stdin pipe — the staged command is ceremony package
+§6), 0001 returns to the VPS, then Hush slot 2 → the USER's personal p2 slot 3 final →
+`zkey verify` → VK export.** The state (all verified on chain-in-the-transcript —
 every `powersoftau verify` green):
 
 - **Slot 0** — τ=1 start `pot18_bls_0000.ptau`, first contribution hash `586762ae…355dea86`, sha256
@@ -627,10 +629,26 @@ every `powersoftau verify` green):
   452,991,032 B, sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112`**
   (the pot14 3× size ratio held: 151 MB → 453 MB). Phase-2 staging VERIFIED on the VPS:
   `build_bls/pool4_bls12381.r1cs` 47,815,700 B, sha256 `3d8bad9a432b…` == the recorded
-  freeze-candidate r1cs pin. **Phase-2 (`groth16 setup` → the same 3-slot zkey chain:
-  Nito → Hush → user, final → `zkey verify` → VK export) waits on the user's circuit-freeze GO**
-  — the candidate stands: `pool4_bls12381.circom` sha256 `c19b2364…`, 247,128 constraints,
-  5/5 witness oracle (the exact recipe: ceremony package §6).
+  freeze-candidate r1cs pin. **THE CIRCUIT-FREEZE GO IS GIVEN (the user, ~18:45 UTC 2026-12-07)
+  — THE CIRCUIT IS FROZEN at `pool4_bls12381.circom` sha256 `c19b2364…` → r1cs `3d8bad9a…`,
+  247,128 constraints, 5/5 witness oracle; any change now restarts phase-2.**
+- **PHASE-2 SETUP — DONE (this session, 18:45:19 → 18:48:14 UTC):** `groth16 setup` detached on
+  the VPS (`/root/bls-test/phase2-setup.sh`, log `phase2-setup.log`, worker PID 298349) →
+  **`pool4_bls_0000.zkey` = 168,509,048 B, sha256
+  `e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`** — self-verify on the
+  fresh zkey **"ZKey Ok!"** (zero contributions is a clean pass — the verify loop skips; verified
+  from the cli.cjs source before running). ~3 min wall — minutes-class like every BLS step on
+  the VPS so far. **NITO'S p2 SLOT 1 — STAGED ON THE VM** (the entropy-isolation precedent):
+  `~/bls-ceremony/` holds `pool4_bls_0000.zkey` (`e43af93c…`) + `pool4_bls12381.r1cs`
+  (`3d8bad9a…` — the freeze pin; the VM's `/tmp/bls-test/pool4.r1cs` sha `ec9920df…` is the
+  STALE Phase-0 artifact — do not use) + `pot18_bls_final.ptau` (`c97b737b…`); node v24.18.1 at
+  `~/bin/node` (non-interactive ssh has no node in PATH) + snarkjs 0.7.6 at
+  `~/apps/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs`, both verified. Their command
+  (stdin-pipe entropy, equals-form flags, never a file, never argv): ceremony package §6. Then
+  0001 returns to the VPS (sha256 re-verified) for Hush slot 2 — the phase-1 hand-back pattern.
+  **The p2 flag discipline is CORRECTED in the package: the `-e "value"` space form is REJECTED
+  (rc 99) — equals-form only; the interactive stdin pipe is the pattern (all three phase-1
+  slots).**
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**

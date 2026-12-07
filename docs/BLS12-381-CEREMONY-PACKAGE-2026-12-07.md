@@ -107,18 +107,52 @@ Freeze state at package time (2026-12-07): `pool4_bls12381.circom`
 compiles to **247,128 constraints** (r1cs sha256
 `3d8bad9a432b548b6104a4d09cbff4e1295f84aba8b0ccea1f18f872e3fa2c81`, wasm sha256
 `369ae1989830d032a63c960fac054aacb1449a1082a675373faeff3c564462b4`) and passed the
-5/5 fixture witness oracle. **The freeze CALL is the user's GO — any circuit change
-restarts phase-2.**
+5/5 fixture witness oracle. **THE FREEZE CALL IS MADE: the user's GO, 2026-12-07
+~18:45 UTC — THE CIRCUIT IS FROZEN AT `c19b2364…` / r1cs `3d8bad9a…` / 247,128 c.**
+Any circuit change now restarts phase-2.
+
+**PHASE-2 SETUP — EXECUTED (this session, 18:45:19 → 18:48:14 UTC):** `groth16 setup` on
+the VPS (detached, `/root/bls-test/phase2-setup.sh`, log `phase2-setup.log`) → **
+`pool4_bls_0000.zkey` = 168,509,048 B, sha256
+`e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`** — self-verify on the
+fresh zkey: **"ZKey Ok!"** (zero contributions is a clean pass — the verify loop simply
+skips). Minutes-class again (~3 min wall incl. verify).
 
 ```bash
 $SN groth16 setup build_bls/pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_0000.zkey
-# the SAME three slots, same discipline (Nito → Hush → the user, personally, final):
-$SN zkey contribute pool4_bls_0000.zkey pool4_bls_0001.zkey --name="Nito p2 #1" -e "..."
-$SN zkey contribute pool4_bls_0001.zkey pool4_bls_0002.zkey --name="Hush p2 #2" -e "..."
+# DONE 2026-12-07 — pool4_bls_0000.zkey 168,509,048 B sha256 e43af93c…fd87993, "ZKey Ok!"
+# the SAME three slots, same discipline (Nito → Hush → the user, personally, final).
+# FLAG DISCIPLINE (the phase-1 landmines, live-confirmed): the snarkjs 0.7.6 CLI REJECTS
+# the -e "value" SPACE form (rc 99) — equals-form only (-name="…" / -e="…") — and the
+# cleanest entropy pattern is the interactive prompt via a stdin pipe (never a file,
+# never argv; the form used for ALL THREE phase-1 slots):
+$SN zkey contribute pool4_bls_0000.zkey pool4_bls_0001.zkey --name="Nito p2 #1"
+$SN zkey contribute pool4_bls_0001.zkey pool4_bls_0002.zkey --name="Hush p2 #2"
 $SN zkey contribute pool4_bls_0002.zkey pool4_bls_final.zkey  --name="User p2 #3 final"
 $SN zkey verify build_bls/pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_final.zkey   # "ZKey Ok!"
 $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 ```
+
+**NITO'S PHASE-2 SLOT 1 — STAGED ON THE apecsdev VM** (the entropy-isolation precedent
+from phase-1 slot 1; node v24.18.1 at `~/bin/node` — non-interactive ssh has no node in
+PATH — + snarkjs 0.7.6 at `~/apps/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs`,
+both verified). Staged in `~/bls-ceremony/`: `pool4_bls_0000.zkey` (sha256 `e43af93c…`),
+`pool4_bls12381.r1cs` (sha256 `3d8bad9a…` — the freeze pin; NOTE: the VM's
+`/tmp/bls-test/pool4.r1cs` sha `ec9920df…` is the STALE Phase-0 artifact, do not use), and
+`pot18_bls_final.ptau` (sha256 `c97b737b…`). Their command (their entropy, stdin pipe,
+never a file, never argv, discarded after):
+```bash
+cd ~/bls-ceremony
+E=$(head -c 64 /dev/urandom | xxd -p -c 64)
+printf "%s\n" "$E" | ~/bin/node ~/apps/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs \
+    zkey contribute pool4_bls_0000.zkey pool4_bls_0001.zkey --name="Nito p2 #1"
+RC=${PIPESTATUS[1]}; unset E; echo "rc=$RC"
+~/bin/node ~/apps/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs \
+    zkey verify pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_0001.zkey   # "ZKey Ok!"
+sha256sum pool4_bls_0001.zkey
+```
+Then `pool4_bls_0001.zkey` returns to the VPS `/root/bls-test/` (sha256 re-verified) for
+Hush's slot 2 — the phase-1 hand-back pattern.
 
 ## 7. The standing entropy rules (every slot, both phases)
 
@@ -136,7 +170,7 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 | 2 | Hush | 0001 → 0002 | `b1ad985e f9fe1a33 eec1f65f 299d1fdc 3aefc62c 9368215e a2d8f82c 75301b5f 734e2aa8 924e9abc 39f63291 103be7df d676f6e6 ae1957c4 9f5cffed cc805c46` | 2026-12-07 |
 | 3 | USER (final) — **EXECUTED on the user's own host** | 0002 → 0003 | `4eb5baa0 0c81db30 190bf6a9 2ff86d96 eee7cf1a 009c9fc0 b5b94352 5fac927a 62318d92 f3ce9a01 ee720b61 55a5ad91 0dfbc742 3fd449ae 086abea4 00b9c561` | 2026-12-07 |
 | — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | **COMPLETE** — 44 min wall, self-verify "Powers of Tau Ok!", 452,991,032 B, sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112` | 2026-12-07 |
-| p2 setup | — | r1cs + final ptau → `pool4_bls_0000.zkey` | | |
+| p2 setup | — (Hush, the freeze GO) | r1cs + final ptau → `pool4_bls_0000.zkey` | **COMPLETE** — 168,509,048 B, sha256 `e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`, self-verify "ZKey Ok!" | 2026-12-07 |
 | p2 #1 | Nito | 0000 → 0001 | | |
 | p2 #2 | Hush | 0001 → 0002 | | |
 | p2 #3 | USER (final) | 0002 → `pool4_bls_final.zkey` | | |
