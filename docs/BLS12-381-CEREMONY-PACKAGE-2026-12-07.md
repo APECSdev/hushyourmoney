@@ -171,7 +171,7 @@ Hush's slot 2 — the phase-1 hand-back pattern.
 | 3 | USER (final) — **EXECUTED on the user's own host** | 0002 → 0003 | `4eb5baa0 0c81db30 190bf6a9 2ff86d96 eee7cf1a 009c9fc0 b5b94352 5fac927a 62318d92 f3ce9a01 ee720b61 55a5ad91 0dfbc742 3fd449ae 086abea4 00b9c561` | 2026-12-07 |
 | — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | **COMPLETE** — 44 min wall, self-verify "Powers of Tau Ok!", 452,991,032 B, sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112` | 2026-12-07 |
 | p2 setup | — (Hush, the freeze GO) | r1cs + final ptau → `pool4_bls_0000.zkey` | **COMPLETE** — 168,509,048 B, sha256 `e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`, self-verify "ZKey Ok!" | 2026-12-07 |
-| p2 #1 | Nito | 0000 → 0001 | | |
+| p2 #1 | Nito | 0000 → 0001 | `e603513e 505fc576 6da0fa44 150e6263 d86d064a c70edacb 36f70c50 9695cf12 ecb59a20 b6c08f6a 8895b580 d9853237 1bee0b7d 0d5e80f0 5c4a9fe9 f211726f` | 2026-12-07 |
 | p2 #2 | Hush | 0001 → 0002 | | |
 | p2 #3 | USER (final) | 0002 → `pool4_bls_final.zkey` | | |
 
@@ -250,6 +250,28 @@ ba1d1342 decb185d 239f2ffa 035f7947 731a5dcb 7a4bcc9d 07c19c61 6514188f af96bcb0
 self-matches the invoking session (exit 255, silent death) — list with `ps`, kill by exact
 PID only. The user's slot 3 will run **directly on their own host** (user ruling 2026-12-07; §4b
 form — their machine, their entropy, typed interactively).
+
+**NITO P2-SLOT-1 EXECUTION RECORD (2026-12-07, phase-2 slot 1).** Run detached on the
+apecsdev VM per §6's staged block, VERBATIM inside `~/bls-ceremony/nito-p2-slot1.sh`
+(script-file + nohup — landmine #2), node v24.18.1 (`~/bin/node`) + snarkjs 0.7.6
+(`build/cli.cjs`). Receipt check on the staged inputs (all byte-identical to §8):
+`pool4_bls_0000.zkey` sha256 `e43af93c…fd87993` ✓, `pot18_bls_final.ptau` `c97b737b…02d112` ✓,
+`pool4_bls12381.r1cs` `3d8bad9a…3fa2c81` (the freeze pin) ✓. Entropy 64 B `/dev/urandom`
+piped via stdin at run time (the staged `E`/`printf`/`unset` form) — never a file, never
+argv, discarded. **`zkey contribute` completed in ~5 min** (168,509,048 → 168,509,612 B, a
+564-B zkey contribution record), **rc=0** captured via `PIPESTATUS`; the zkey ceremony prints
+its own chain: **Circuit Hash `fd8e17fb aed9870c 1cb16bca e9fce4c5 81fff504 69c6997a 8b70936f
+94595edb 2f54cf82 74829ef1 95aca919 e6e524fb 4f74a6cc 0c910037 77f7075c a1c4ee7f` +
+Contribution Hash `e603513e 505fc576 6da0fa44 150e6263 d86d064a c70edacb 36f70c50 9695cf12
+ecb59a20 b6c08f6a 8895b580 d9853237 1bee0b7d 0d5e80f0 5c4a9fe9 f211726f`**.
+`zkey verify pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_0001.zkey` → **"ZKey Ok!"**
+(~10.5 min at ~296 % CPU), chain printing `contribution #1 Nito p2 #1: e603513e…f211726f` ✓
+(the contribute output binding — CLOSED). sha256 `pool4_bls_0001.zkey` =
+`9bcfce1182f0ebd0d5b720743c478ecd2f3602d979395ee2fa8ef6a902a8f035` (168,509,612 B); returned
+to `apecsdev-namecheap:/root/bls-test/pool4_bls_0001.zkey`, sha256 re-verified identical at
+the VPS. Total script wall ~16 min (contribute ~5 + verify ~11). **Hush p2 slot 2 is NEXT**
+(on the VPS), then the user's personal p2 #3 final directly on their own host (§4b — their
+hands, their entropy typed interactively, never a file).
 
 ---
 
