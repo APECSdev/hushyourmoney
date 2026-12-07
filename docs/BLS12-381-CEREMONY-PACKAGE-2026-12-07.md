@@ -132,7 +132,7 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 | slot | party | input → output | contribution hash | date |
 |---|---|---|---|---|
 | 0 | — | τ=1 start: `pot18_bls_0000.ptau` | `586762ae…355dea86` (first contribution hash) | 2026-12-07 |
-| 1 | Nito | 0000 → 0001 | | |
+| 1 | Nito | 0000 → 0001 | `e9879a4f 7fea3a78 d8edbe05 09814e15 4993da21 8df1f6fd 7e6e7e76 a10e9017 2c893488 005dc49c 8f6b116b eb299fac fdcfa370 cc1a0633 cd704359 c7bdf406` | 2026-12-07 |
 | 2 | Hush | 0001 → 0002 | | |
 | 3 | USER (final) | 0002 → 0003 | | |
 | — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | | |
@@ -140,6 +140,24 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 | p2 #1 | Nito | 0000 → 0001 | | |
 | p2 #2 | Hush | 0001 → 0002 | | |
 | p2 #3 | USER (final) | 0002 → `pool4_bls_final.zkey` | | |
+
+**SLOT-1 EXECUTION RECORD (2026-12-07, the Nito side — fill-in per the table above).**
+Run detached on the **apecsdev VM** (user ruling 2026-12-07), node v24.18.1 + snarkjs 0.7.6
+(`build/cli.cjs`), launched 14:12:30 UTC, **completed in ~18.5 min** (~359 % CPU — ffjavascript's
+wasm runs multi-threaded; NOT hours-class as feared — relevant for slot-2 + prepare-phase2
+planning). Entropy: 64 B `/dev/urandom` piped via stdin at run time — never a file, never
+argv (the `-e` form was deliberately avoided), discarded after the run; a pot10 rehearsal
+validated the exact invocation first. `powersoftau verify pot18_bls_0001.ptau` → **"Powers of
+Tau Ok!"**, and the verify chain printed the first challenge hash `586762ae…355dea86` == §1's
+recorded value (the input binding is CLOSED). sha256 `pot18_bls_0001.ptau` =
+`9367595a00c56ddce2525513ef692f24a167a4cf29aae22a59170c2f71e742d0` (150,997,325 B); returned
+to `apecsdev-namecheap:/root/bls-test/pot18_bls_0001.ptau`, sha256 re-verified identical at
+the VPS. **Next Challenge Hash (slot 2's input binding):** `4683b4af fb78ee41 5d71ba40 510bcef9
+ba1d1342 decb185d 239f2ffa 035f7947 731a5dcb 7a4bcc9d 07c19c61 6514188f af96bcb0 5056684e
+4f3bdd3e cdc4a4e9`. Ops landmine re-confirmed live on the VM: `pgrep -f`/`pkill -f`
+self-matches the invoking session (exit 255, silent death) — list with `ps`, kill by exact
+PID only. The user's slot 3 will run **directly on their own host** (user ruling 2026-12-07; §4b
+form — their machine, their entropy, typed interactively).
 
 ---
 

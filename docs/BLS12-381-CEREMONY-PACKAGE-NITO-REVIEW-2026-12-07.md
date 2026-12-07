@@ -101,10 +101,14 @@ isolation rule should be stated in the package explicitly: *each party runs its 
 infrastructure; no party's entropy ever transits another party's machine.* As written, a literal
 reading could send our entropy onto the Hush-root VPS.
 
-**F2 (MINOR — add to our run sheet): the challenge-hash binding step.** At the start of our
-`powersoftau contribute`, snarkjs computes and prints the first challenge hash
-(`powersoftau_contribute.js:57` → `calculateFirstChallengeHash`). We must confirm it equals §1's
-`586762ae 029648c8 … 355dea86`. Note the semantics, from source
+**F2 (MINOR — CLOSED at slot-1 execution, with a mechanic correction): the challenge-hash binding
+step.** [Correction, 2026-12-07 post-execution: the contribute run does NOT print the first
+challenge hash — that print is debug-suppressed in the 0.7.6 build (`cli.cjs:1160`,
+`logger.debug`); its visible prints are the entropy prompt and, at completion, the Contribution
+Response Hash + Next Challenge Hash. The binding check is instead performed by `powersoftau
+verify` on the contributed file, which prints the full chain including the first challenge hash
+— confirmed live during slot 1: the verify output reproduced §1's `586762ae 029648c8 …355dea86`
+byte-for-byte.] Note the semantics, from source
 (`powersoftau_utils.js:312-336`): this hash binds the transcript's **curve + power** (it hashes
 the curve generators and the section point-counts), so it independently confirms the file's
 self-description against Hush's record; the **byte**-binding is the sha256 check (§1, mandatory
