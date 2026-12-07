@@ -816,7 +816,41 @@ blob in its pushes; the pool harnesses must use `prove(fx)` + `txPushes(w, hooke
 (the first sweep run failed all 64 at the statement split until measured).** THE NEXT
 TRANCHE: the deploy/op tooling port (the v3.1-era chain tooling adapted to the six-input
 shape) → the chipnet dress rehearsal → **THE MOMENT — the first real on-chain BLS pool
-action, the user's eye-verifiable chipnet confirmation.** The `scenarioOf` actionHash self-consistency
+action, the user's eye-verifiable chipnet confirmation.**
+
+**THE DEPLOY/OP TOOLING PORT — THE POOL IS DEPLOYED ON CHIPNET (the same session;
+pusd-shielded-pool `13bd931` + `2ef9bc6`)**: the v3.1 chain quartet ported to the BLS
+six-input shape in `bls12-381/op-tooling/` (run from the bench dir on the VPS):
+`pool-deploy-role2-bls.mjs` (anchor → mint → deploy, born inside the minting guard, the
+BLS genesis commitment LE32(zh_bls[20]) ‖ EMPTY_NULL_ROOT), `pool-tagbatch-role2-bls.mjs`
+(K=64 blanks through the guard), `role2-op-witness-bls.mjs` (the REAL op witness + proof
+under the ceremony zkey — NO BabyJub: ownerPub a plain BLS Fr; the secrets uniform in the
+BLS scalar field; the SHA256 nullifier-SMT walks 4/4), `pool-refill-role2-bls.mjs` (the
+LOCK: the tagged fuel pair 30,000×2 + the tokenless STEP + the two P2SH32 walk UTXOs),
+`pool-op-role2-bls.mjs` (the six-input action, VM-eval ×6 both modes, the state advance),
++ `keygen-bls.mjs` + `faucet-claim-bls.mjs` (the chipnet.bch.ninja PoW faucet —
+live-measured: the sats field must be a STRING; the proof = {payload, signature, nonce};
+sha256(payload:nonce) ≤ target). **The measured deltas recorded in the op-tooling README:
+the STEP input (the BLS 4th program input, burn-by-omission), the fuel sizing 30,000×2
+(the ~54.4-KB actions), the 1,000-sat payout dust floor, the pushesFor trap, the
+NATIVE_PLACE layout.**
+
+**THE LIVE CHIPNET STATE (all broadcast, confirmation pending at record time)**: the fresh
+VPS wallet `bchtest:qze8xcnypjah3zjse30pwrvdq497wlm6ygk7lxlj2u` funded 200,000 sats by the
+faucet tx `bb64d4c5b6ea5c1596e993631f7b09ba18e167cf1b0848f0d7f90adac8c608f7` (CONFIRMED);
+**anchor `56f3a4e1e6fb1ca7bf53230fb8dc7a8da432102399ffe0280891c244a9efb94f` = THE NEW
+CATEGORY** → mint `659b8c3513fe994baeb63af3b0dd0a606b0d5b42c48ab9f2300594d4b38f8c5c`
+(minting NFT + 100M FT) → **deploy `22258f58930476c9c957b9a165ad8f40412452ba41996c04267aadcaf215f2a0`**
+(the state NFT at the program locking `aa20172e0095513d…`, the BLS genesis commitment;
+program 7,089 B sha `2c5b2538…` UNDER THE REAL CATEGORY — a different sha than the harness
+build `8df202bc…` because the category pins bake in, expected); the guard locking
+`aa20023bd733bb448d…` (K=64). The state file `/root/bls-test/bls-pool-state.json`.
+**THE FIRST OP WITNESS PROVED under the ceremony zkey: the DEPOSIT pv=1000 on the genesis
+empty tree — 7.8 s, n0 = zh_bls[20], out-notes 400+300+300 at tree indices 0..2, the
+nullSet walks 4/4** (op JSON `/root/bls-test/bls-op.json`). **REMAINING FOR THE MOMENT:
+the deploy chain's confirmation → the tagbatch (K=64 blanks) → the refill (the tagged
+lock + step + walks) → pool-op-role2-bls.mjs — the six-input action broadcast + confirmed
+= the first real on-chain BLS pool action.** The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
