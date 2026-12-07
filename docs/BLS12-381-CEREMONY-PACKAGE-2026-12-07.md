@@ -135,7 +135,7 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 | 1 | Nito | 0000 → 0001 | `e9879a4f 7fea3a78 d8edbe05 09814e15 4993da21 8df1f6fd 7e6e7e76 a10e9017 2c893488 005dc49c 8f6b116b eb299fac fdcfa370 cc1a0633 cd704359 c7bdf406` | 2026-12-07 |
 | 2 | Hush | 0001 → 0002 | `b1ad985e f9fe1a33 eec1f65f 299d1fdc 3aefc62c 9368215e a2d8f82c 75301b5f 734e2aa8 924e9abc 39f63291 103be7df d676f6e6 ae1957c4 9f5cffed cc805c46` | 2026-12-07 |
 | 3 | USER (final) — **EXECUTED on the user's own host** | 0002 → 0003 | `4eb5baa0 0c81db30 190bf6a9 2ff86d96 eee7cf1a 009c9fc0 b5b94352 5fac927a 62318d92 f3ce9a01 ee720b61 55a5ad91 0dfbc742 3fd449ae 086abea4 00b9c561` | 2026-12-07 |
-| — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | **IN FLIGHT** — launched 17:18:29 UTC 2026-12-07, VPS, `/root/bls-test/prepare-phase2.sh` | 2026-12-07 |
+| — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | **COMPLETE** — 44 min wall, self-verify "Powers of Tau Ok!", 452,991,032 B, sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112` | 2026-12-07 |
 | p2 setup | — | r1cs + final ptau → `pool4_bls_0000.zkey` | | |
 | p2 #1 | Nito | 0000 → 0001 | | |
 | p2 #2 | Hush | 0001 → 0002 | | |
@@ -187,13 +187,17 @@ the user's host `/tmp/pot18_bls_0003.ptau`, the VPS `/root/bls-test/pot18_bls_00
 the VM archive `~/bls-ceremony/pot18_bls_0003.ptau`. The transcript's next-challenge (a
 hypothetical slot 4): `104a18cc b436acfd 2d4288ae 92ffe919 1b782efb 54a19f63 845a3968 365eaadc
 55b955d3 9fb06ca4 640ede46 e19f9898 e8cfe37b 1e10dc82 a980bf88 8f885c89`. **
-`powersoftau prepare phase2` (0003 → `pot18_bls_final.ptau`) LAUNCHED detached on the VPS**
-17:18:29 UTC 2026-12-07 (script `/root/bls-test/prepare-phase2.sh`, log
-`/root/bls-test/prepare-phase2.log`, snarkjs worker PID 295598 at ~608 % CPU; the pidfile
-records the wrapper PID 295595 — kill by exact PID only). The script self-verifies on
-completion (`powersoftau verify pot18_bls_final.ptau`) and sha256s the final. **The remaining
-phase-2 start (`groth16 setup`) waits on the user's circuit-freeze GO — the freeze candidate
-stands: `pool4_bls12381.circom` sha256 `c19b2364…`, 247,128 constraints, 5/5 witness oracle.**
+`powersoftau prepare phase2` (0003 → `pot18_bls_final.ptau`) ran detached on the VPS**
+(script `/root/bls-test/prepare-phase2.sh`, log `/root/bls-test/prepare-phase2.log`, snarkjs
+worker PID 295598): **17:18:29 → 18:01:19 UTC compute (43 min at ~610–710 % CPU — minutes-class
+like the contributes, NOT the feared hours-class) → self-verify "Powers of Tau Ok!" (the full
+#3 → #2 → #1 chain) → COMPLETE 18:02:15 UTC.** `pot18_bls_final.ptau` = **452,991,032 B**,
+sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112` (the pot14 3×
+size ratio held: 151 MB → 453 MB). **The remaining phase-2 start (`groth16 setup`) waits on
+the user's circuit-freeze GO — the freeze candidate stands: `pool4_bls12381.circom` sha256
+`c19b2364…` → r1cs sha256 `3d8bad9a…` (staged + verified at
+`/root/bls-test/build_bls/pool4_bls12381.r1cs`, 47,815,700 B), 247,128 constraints, 5/5
+witness oracle.**
 
 **SLOT-1 EXECUTION RECORD (2026-12-07, the Nito side — fill-in per the table above).**
 Run detached on the **apecsdev VM** (user ruling 2026-12-07), node v24.18.1 + snarkjs 0.7.6

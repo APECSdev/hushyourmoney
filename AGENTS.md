@@ -584,11 +584,12 @@ parked; the MPC entropies NEVER published.
 
 ### THE CEREMONY CHAIN — PHASE-1 COMPLETE: ALL THREE SLOTS EXECUTED AND VERIFIED; `prepare phase2` IN FLIGHT ON THE VPS (2026-12-07, session 3 — the continuation)
 
-**Read this first when resuming: PHASE-1 IS COMPLETE — the three-slot PoT chain (Nito → Hush
-→ the USER, personally) is executed and verified end-to-end; `powersoftau prepare phase2` is
-IN FLIGHT on the VPS.** First action on resume: `ssh apecsdev-namecheap 'tail
-/root/bls-test/prepare-phase2.log'` — look for `PREPARE-PHASE2 COMPLETE` (it self-verifies
-`pot18_bls_final.ptau` + sha256s it). The state (all verified on chain-in-the-transcript —
+**Read this first when resuming: PHASE-1 IS FULLY COMPLETE — the three-slot PoT chain (Nito →
+Hush → the USER, personally) is executed and verified end-to-end, AND `prepare phase2` is
+DONE: `pot18_bls_final.ptau` (452,991,032 B, sha256 `c97b737b…d112`) is verified and staged on
+the VPS. THE ONLY REMAINING GATE FOR PHASE-2 IS THE USER'S CIRCUIT-FREEZE GO** (the candidate
+stands: `pool4_bls12381.circom` `c19b2364…` → r1cs `3d8bad9a…` staged + re-verified on the VPS,
+247,128 constraints, 5/5 witness oracle). The state (all verified on chain-in-the-transcript —
 every `powersoftau verify` green):
 
 - **Slot 0** — τ=1 start `pot18_bls_0000.ptau`, first contribution hash `586762ae…355dea86`, sha256
@@ -617,16 +618,19 @@ every `powersoftau verify` green):
   chain walks #3 → #2 (Hush `b1ad985e…` ✓) → #1 (Nito `e9879a4f…` ✓) → the τ=1 base
   (`586762ae…`). Transcript mirrors (all sha256-identical): the user's host `/tmp/`, the VPS
   `/root/bls-test/`, the VM archive `~/bls-ceremony/`.
-- **`prepare phase2` IN FLIGHT (launched by this session, 17:18:29 UTC 2026-12-07):** the detached
+- **`prepare phase2` COMPLETE (this session, 17:18:29 → 18:02:15 UTC 2026-12-07):** the detached
   script-file + nohup run on the VPS (`/root/bls-test/prepare-phase2.sh`, log
-  `/root/bls-test/prepare-phase2.log`, snarkjs worker PID 295598 at ~608 % CPU; the pidfile
-  records the wrapper PID 295595 — kill by exact PID only). It runs `powersoftau prepare phase2
-  pot18_bls_0003.ptau pot18_bls_final.ptau`, then SELF-VERIFIES (`powersoftau verify
-  pot18_bls_final.ptau`) + sha256s the final — the log ends `PREPARE-PHASE2 COMPLETE` on success.
-  **Then phase-2 on the user's circuit-freeze GO** (the freeze candidate stands:
-  `pool4_bls12381.circom` sha256 `c19b2364…`, 247,128 constraints, 5/5 witness oracle):
-  `groth16 setup` → the same 3-slot zkey chain (Nito → Hush → user, final) → `zkey verify` →
-  VK export (the exact recipe: ceremony package §6).
+  `/root/bls-test/prepare-phase2.log`, worker PID 295598) ran `powersoftau prepare phase2
+  pot18_bls_0003.ptau pot18_bls_final.ptau` in **43 min at ~610–710 % CPU** (minutes-class like
+  the contributes — NOT the feared hours-class), then self-verified the final
+  ("Powers of Tau Ok!", the full #3 → #2 → #1 chain) and sha256'd it. **`pot18_bls_final.ptau` =
+  452,991,032 B, sha256 `c97b737b84e52caa419774bd949f5de07ee4a3ad3722a66a3b3c2475de02d112`**
+  (the pot14 3× size ratio held: 151 MB → 453 MB). Phase-2 staging VERIFIED on the VPS:
+  `build_bls/pool4_bls12381.r1cs` 47,815,700 B, sha256 `3d8bad9a432b…` == the recorded
+  freeze-candidate r1cs pin. **Phase-2 (`groth16 setup` → the same 3-slot zkey chain:
+  Nito → Hush → user, final → `zkey verify` → VK export) waits on the user's circuit-freeze GO**
+  — the candidate stands: `pool4_bls12381.circom` sha256 `c19b2364…`, 247,128 constraints,
+  5/5 witness oracle (the exact recipe: ceremony package §6).
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
