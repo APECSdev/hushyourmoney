@@ -675,6 +675,35 @@ verify green):
   The wasm is UNCHANGED from the freeze: `pool4_bls12381.wasm` 2,310,864 B `369ae198…` ✓ —
   phase-2 never touches the circuit. Final zkey + VK mirrored to the VM archive
   `~/bls-ceremony/`. **THE CEREMONY IS CLOSED; the proving assets are COMPLETE.**
+
+### THE VERIFIER-BUILD TRANCHE — THE BLS12-381 ON-CHAIN VERIFIER UNDER OUR VK: THE BUILD GATE GREEN (same session, post-ceremony — pusd-shielded-pool `5b30d2f`)
+
+**The migration-pipeline step 4 executed: the reviewed `bls-native-sound` verifier (current bch-2026,
+ONE standard tx / 4 P2SH32 inputs / one 81-B redeem, independent review 2026-10-26) BUILT AND
+GATED UNDER OUR CEREMONY VK.** The shape choice RESOLVED: sound-si-gls is the PROPOSED bch-spec
+VM build (undeployable on current rules), the grouped-residue form is not the role-2 shape —
+`bls-native-sound` is the only deployable one-program role-2 candidate. THE PORT: the bench's
+`math.mjs` went VK-parametric (`BLS_VK_FIXTURES`, the BN254 `BN_VK_FIXTURES` pattern — the
+`{vk, fixtures}` file converted to noble points at load, every fixture re-proven by the in-file
+pairing assert; `synthetic()`/`mint()` THROW under the file path — no trapdoor exists under a
+ceremony key; the identity fixtures skipped; the toy path BYTE-IDENTICAL, sha-regression green).
+`mkfixtures-bls.mjs` converts the snarkjs VK + the 5 REAL pool proofs (minted under
+`pool4_bls_final.zkey`, all "OK!": committed=transfer, proof1=shield, dense=unshield,
+zero=transfer2, max=deposit) into the bench file. THE GATES (all on the VPS, the standing BLS
+work host): build.mjs GREEN (twice byte-identical; the REAL transfer proof accepted by every
+input consensus+standard; tamper rejected) — **R 81 B `5711780e…`, program 6,465 B `0cf7d5e4…`,
+locking sha `fc3c2d3f…`, unlocking 8,413/9,755/9,720/8,025 = 35,913 B, tx 36,105 B, score
+36,245, op 25.92M std, margins 21.78/6.54/6.63/6.71% std (22.64/6.77/6.86/6.97% cons), n_q 87
+in [44,116], ε ≈ 2^−247.9**; test-protocol 5/5 (n_q 87/87/89/87/90, true==computed); check.mjs
+all 5 both modes, **min margin 6.31% std** (the ~6.2% class floor, == the bench's own 6.18%
+sweep minimum); **redteam 63/63 as expected** (57 runs + controls; owner checks 45/0 missed).
+**The BLS premium vs the deployed BN254 measured: 36,245 vs 27,624 score, 25.92M vs 20.72M op,
+4 vs 3 inputs.** The record + the ported sources + the artifacts + the reproducibility recipe:
+pusd-shielded-pool `bls12-381/verifier-build/` (README + math.mjs + mkfixtures-bls.mjs +
+build.json + redeem/program.hex + redteam-report-ourvk.json + our-bls.fixtures.json). NEXT
+tranches: the snarkjs-minted liveness sweep (the `gen-sweep-proofs` pattern — the synthetic
+worst-case mints are dead under a ceremony key), the role-2 hook port (the walk scripts +
+carrier/actionHash are curve-independent), the pool-shaped gates, the chipnet dress rehearsal.
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
