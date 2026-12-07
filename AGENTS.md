@@ -847,10 +847,38 @@ build `8df202bc…` because the category pins bake in, expected); the guard lock
 `aa20023bd733bb448d…` (K=64). The state file `/root/bls-test/bls-pool-state.json`.
 **THE FIRST OP WITNESS PROVED under the ceremony zkey: the DEPOSIT pv=1000 on the genesis
 empty tree — 7.8 s, n0 = zh_bls[20], out-notes 400+300+300 at tree indices 0..2, the
-nullSet walks 4/4** (op JSON `/root/bls-test/bls-op.json`). **REMAINING FOR THE MOMENT:
-the deploy chain's confirmation → the tagbatch (K=64 blanks) → the refill (the tagged
-lock + step + walks) → pool-op-role2-bls.mjs — the six-input action broadcast + confirmed
-= the first real on-chain BLS pool action.** The `scenarioOf` actionHash self-consistency
+nullSet walks 4/4** (op JSON `/root/bls-test/bls-op.json`).
+
+**THE MOMENT — THE FIRST REAL ON-CHAIN BLS12-381 POOL ACTION, CONFIRMED ON CHIPNET
+(2026-12-07T22:53Z, the user's eye-verifiable test DELIVERED)**: the full chain, every
+tx CONFIRMED (Selene `?network=chipnet`, each probed 200):
+- the guarded tagbatch `7ee141330dc04f2188c4981f00e9506c99157f36fb4f8e1399ad66a45078af16`
+  (9,830 B, 64 blanks through the guard, VM-ACCEPT 157,733/178,853 op — the exact K=64
+  precedent figures);
+- the LOCK `643a2bbd8e228c37f6dc6f8be448d06c21f5176e0881b8e8273a65cdbe07ad18` (1,038 B,
+  the atomic lock+action pattern): the tagged fuel pair 30,000×2 (the tag `a468d00e…` =
+  SHA256 of THIS op's nullifier pair), the tokenless STEP 1,000, the walks 2,000×2, out0
+  carrying the 1,000-FT deposit;
+- **THE ACTION `2771bfc3fda25d78d046c9f32a6d884f1fee9afcfa8b2bc336d4371479c95697`**
+  (54,673 B, fee 65,000 = 1.189 sat/B, FT 1,000 → 1,000 conserved): the SIX-input
+  signature-free spend — every input VM-ACCEPTED consensus + standard on the REAL source
+  outputs (5.35M/7.06M · 7.34M/7.91M · 7.27M/7.85M · 6.01M/7.05M · the walks 4.2M/6.79M) —
+  broadcast, node-accepted, **CONFIRMED with a merkle proof**. The on-chain BLS12-381
+  Groth16 pairing verification ran ON CHIPNET under the THREE-CONTRIBUTION ceremony VK.
+- **LINK: `https://explorer.selene.cash/tx/2771bfc3fda25d78d046c9f32a6d884f1fee9afcfa8b2bc336d4371479c95697?network=chipnet`**
+  (probed 200; the earlier 429s = the recorded Selene rate-limit landmine, re-probed with
+  backoff).
+- The state advanced + verified: balance 0 → **1,000** · the tree 3 leaves (the out-notes
+  400+300+300) · the nullSet 2 keys · the state NFT at `2771bfc3…:1` with the new
+  commitment `79c9a37e…` (= LE32(newRoot `430242068115523181…`) ‖ finalNullRoot).
+
+**WHAT THIS PROVES**: the prover (the ceremony zkey + the frozen wasm) generates real
+proofs; the on-chain BLS program verifies them by the pairing equation on chipnet; the
+pool's rules (the deposit tag, the conservation, the walk-script nullifier SMT) enforced
+by the hook all held on the REAL chain. **The mainnet step is ON THE USER'S GO** (the
+EF-disclosure gate holds at the final deploy cut). The next chipnet ops available any
+time: TRANSFER (spend 2 of the 3 notes) → UNSHIELD (the public payout) to complete the
+lifecycle record. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
