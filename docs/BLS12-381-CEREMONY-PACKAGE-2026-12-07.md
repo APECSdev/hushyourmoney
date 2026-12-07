@@ -133,13 +133,43 @@ $SN zkey export verificationkey pool4_bls_final.zkey verification_key_bls.json
 |---|---|---|---|---|
 | 0 | — | τ=1 start: `pot18_bls_0000.ptau` | `586762ae…355dea86` (first contribution hash) | 2026-12-07 |
 | 1 | Nito | 0000 → 0001 | `e9879a4f 7fea3a78 d8edbe05 09814e15 4993da21 8df1f6fd 7e6e7e76 a10e9017 2c893488 005dc49c 8f6b116b eb299fac fdcfa370 cc1a0633 cd704359 c7bdf406` | 2026-12-07 |
-| 2 | Hush | 0001 → 0002 | | |
-| 3 | USER (final) | 0002 → 0003 | | |
+| 2 | Hush | 0001 → 0002 | `b1ad985e f9fe1a33 eec1f65f 299d1fdc 3aefc62c 9368215e a2d8f82c 75301b5f 734e2aa8 924e9abc 39f63291 103be7df d676f6e6 ae1957c4 9f5cffed cc805c46` | 2026-12-07 |
+| 3 | USER (final) — **READY, staged on the user's own host** | 0002 → 0003 | pending — THE USER'S HANDS, THE USER'S ENTROPY | |
 | — | Hush (detached) | 0003 → `pot18_bls_final.ptau` | | |
 | p2 setup | — | r1cs + final ptau → `pool4_bls_0000.zkey` | | |
 | p2 #1 | Nito | 0000 → 0001 | | |
 | p2 #2 | Hush | 0001 → 0002 | | |
 | p2 #3 | USER (final) | 0002 → `pool4_bls_final.zkey` | | |
+
+**SLOT-2 EXECUTION RECORD (2026-12-07, the Hush side — this session).** Run via the script-file
++ nohup pattern (`/root/bls-test/slot2.sh`, per landmine #2) on the work VPS; entropy 64 B
+`/dev/urandom` piped to the interactive prompt via a stdin pipe at run time — never a file,
+never argv, unset after use; **~4 min wall at ~755 % CPU** (again minutes-class, not
+hours-class — the wasm workers). Consumed slot-1's challenge `4683b4af…cdc4a4e9` ✓ (input
+binding closed — visible in the verify chain). `powersoftau verify pot18_bls_0002.ptau` →
+**"Powers of Tau Ok!"** with the FULL chain walking #2 (Hush, response `b1ad985e…cc805c46`)
+→ #1 (Nito, response `e9879a4f…c7bdf406` ✓) → the τ=1 base (`586762ae…`). sha256
+`pot18_bls_0002.ptau` = `58b5247627534e5d74482b458b8c4f90d6b0979f0314adf8736cb71f61114c5a`
+(150,999,450 B). **Next Challenge Hash (slot 3's input binding):** `913f01cf 98aaa0af e63f3f44
+3dd42d29 c6df7fc1 c28bf07f f13753ad 4327c20d 7324e4e0 aca897b9 893748d6 68773eb3 94c5cecd
+37c19cf8 d28d7c3f 37fa966d`. Transcript staged on the user's own host at
+`/tmp/pot18_bls_0002.ptau` (sha256 verified identical) + mirrors on the VM (`~/bls-ceremony/`)
+and the VPS. **The slot-3 environment on the user's host is CONFIRMED:** node v24.18.1 +
+snarkjs@0.7.6 at `/Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs`.
+
+**The user's slot-3 command (§4b, one command — entropy typed personally):**
+
+```bash
+cd /tmp && node /Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs \
+    powersoftau contribute pot18_bls_0002.ptau pot18_bls_0003.ptau -name="Final slot 3"
+# → "Enter a random text. (Entropy):" — type your entropy personally; never a file; discard after.
+# then: node …/cli.cjs powersoftau verify pot18_bls_0003.ptau  →  "Powers of Tau Ok!" + 3 contributions
+```
+
+NEW LANDMINE (slot 2, this session): the snarkjs 0.7.6 CLI rejects the `-e "value"` SPACE
+form (the value lands as a positional → usage error rc 99); flags are equals-form only
+(`-name="…"` / `-e="…"`) — and the cleanest pattern is the interactive prompt via a stdin
+pipe, which keeps the entropy out of argv entirely (the form used for slots 1 and 2).
 
 **SLOT-1 EXECUTION RECORD (2026-12-07, the Nito side — fill-in per the table above).**
 Run detached on the **apecsdev VM** (user ruling 2026-12-07), node v24.18.1 + snarkjs 0.7.6

@@ -582,6 +582,53 @@ sha-pinned at 247,128. NOTHING ran tonight that needed a user decision; the pot1
 never forced. Standing gates unchanged: the EF-disclosure gate at the final deploy cut; PUSD
 parked; the MPC entropies NEVER published.
 
+### THE CEREMONY CHAIN — SLOTS 1 AND 2 EXECUTED, THE USER'S SLOT 3 IS READY AND WAITING (2026-12-07, later — the reload state)
+
+**Read this first when resuming: the phase-1 PoT chain is TWO-THIRDS DONE and your personal
+slot is the only remaining phase-1 event.** The state (all verified on chain-in-the-transcript —
+every `powersoftau verify` green):
+
+- **Slot 0** — τ=1 start `pot18_bls_0000.ptau`, first contribution hash `586762ae…355dea86`, sha256
+  `b70fcfbb…37f62`.
+- **Slot 1 (Nito side)** — EXECUTED per the user's ruling on the **apecsdev VM** (entropy isolation
+  from the Hush VPS; the Nito-side session ran it detached, 64 B /dev/urandom via stdin, ~18.5 min;
+  commit `33b8ab3`, review `067fba1`). Response hash `e9879a4f…c7bdf406`; sha256(0001)
+  `9367595a00c56ddce2525513ef692f24a167a4cf29aae22a59170c2f71e742d0`.
+- **Slot 2 (Hush, this session)** — EXECUTED on the VPS (`/root/bls-test/slot2.sh`, script-file +
+  nohup pattern; 64 B /dev/urandom piped via stdin, never a file, never argv; ~4 min wall at ~755 %
+  CPU). Consumed Nito's challenge `4683b4af…cdc4a4e9` ✓. Response hash
+  `b1ad985e f9fe1a33 eec1f65f 299d1fdc 3aefc62c 9368215e a2d8f82c 75301b5f 734e2aa8 924e9abc
+  39f63291 103be7df d676f6e6 ae1957c4 9f5cffed cc805c46`; sha256(0002)
+  `58b5247627534e5d74482b458b8c4f90d6b0979f0314adf8736cb71f61114c5a` (150,999,450 B); the full
+  chain verify walked #2 → #1 → τ=1 → "Powers of Tau Ok!". **Next challenge (YOUR slot-3 input
+  binding): `913f01cf 98aaa0af e63f3f44 3dd42d29 c6df7fc1 c28bf07f f13753ad 4327c20d 7324e4e0
+  aca897b9 893748d6 68773eb3 94c5cecd 37c19cf8 d28d7c3f 37fa966d`.**
+- **Slot 3 (THE USER, personally — §4b form, the user's ruling)** — **READY AND WAITING**: the
+  transcript is staged on the user's own host at `/tmp/pot18_bls_0002.ptau` (sha256 verified
+  `58b52476…14c5a`; mirrors: VM `~/bls-ceremony/`, VPS `/root/bls-test/`); node v24.18.1 +
+  snarkjs@0.7.6 confirmed at `/Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs`.
+  **THE ONE COMMAND (entropy typed personally, never a file, discard after):**
+  ```bash
+  cd /tmp && node /Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs \
+      powersoftau contribute pot18_bls_0002.ptau pot18_bls_0003.ptau -name="Final slot 3"
+  # then: node …/cli.cjs powersoftau verify pot18_bls_0003.ptau → "Powers of Tau Ok!" + 3 contributions
+  ```
+- **After slot 3:** the user hands back `pot18_bls_0003.ptau` (or just says it's in `/tmp`); the Hush
+  side then runs the DETACHED `powersoftau prepare phase2` on the VPS (0003 → final; still the long
+  pole — run script-file + nohup, single writer) + `verify pot18_bls_final.ptau`; then phase-2 on the
+  user's freeze GO: `groth16 setup` → the same 3-slot zkey chain (Nito → Hush → user, final) →
+  `zkey verify` → VK export.
+- **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
+  exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
+  files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
+  (rc 99 usage error — flags are equals-form `-name="…"`/`-e="…"`); the cleanest entropy pattern is
+  the interactive prompt via stdin pipe (used for both slots 1 and 2 — no argv exposure); the
+  contribute does NOT print the challenge hash it consumes (debug-suppressed, cli.cjs:1160) — the
+  binding is verified in the `verify` chain; timing: contributes are MINUTES-class (ffjavascript
+  wasm is multi-threaded — 18.5 min on the VM, 4 min on the VPS), NOT the feared hours-class.
+- The ceremony record + all execution details: `docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md` §8
+  (the table + the slot-1/slot-2 execution records) — committed alongside this AGENTS update.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
