@@ -582,17 +582,20 @@ sha-pinned at 247,128. NOTHING ran tonight that needed a user decision; the pot1
 never forced. Standing gates unchanged: the EF-disclosure gate at the final deploy cut; PUSD
 parked; the MPC entropies NEVER published.
 
-### THE CEREMONY CHAIN — PHASE-1 CLOSED; THE CIRCUIT IS FROZEN (THE USER'S GO) AND PHASE-2 IS LIVE: THE SETUP zkey IS BUILT + VERIFIED, NITO'S p2 SLOT 1 STAGED ON THE VM (2026-12-07, session 3 — the continuation + the GO)
+### THE CEREMONY CHAIN — PHASE-2 TWO-THIRDS DONE: NITO p2 #1 + HUSH p2 #2 EXECUTED AND CHAIN-VERIFIED; THE USER'S PERSONAL p2 #3 IS STAGED AT /tmp AND WAITING (2026-12-07, session 3 — the continuation, the GO, and slot 2)
 
-**Read this first when resuming: PHASE-1 IS FULLY CLOSED (all three slots + `prepare phase2`),
-THE USER GAVE THE CIRCUIT-FREEZE GO (~18:45 UTC 2026-12-07), and PHASE-2 HAS STARTED: `groth16
-setup` is DONE — `pool4_bls_0000.zkey` (168,509,048 B, sha256 `e43af93c…fd87993`) self-verified
-"ZKey Ok!" on the VPS, and the phase-2 artifacts are STAGED ON THE apecsdev VM for Nito's
-p2 slot 1 (`~/bls-ceremony/`: the 0000 zkey + the freeze-pin r1cs + the final ptau). NEXT:
-Nito runs their p2 slot 1 (their entropy, stdin pipe — the staged command is ceremony package
-§6), 0001 returns to the VPS, then Hush slot 2 → the USER's personal p2 slot 3 final →
-`zkey verify` → VK export.** The state (all verified on chain-in-the-transcript —
-every `powersoftau verify` green):
+**Read this first when resuming: the zkey chain is TWO-THIRDS DONE — Nito's p2 #1 (VM, ~16
+min wall, commit `56408b9`) and Hush's p2 #2 (VPS, **~2 min wall**) are executed and
+`zkey verify`-green end-to-end; YOUR personal p2 #3 final is the ONLY remaining ceremony
+event.** Staged at `/tmp` on the user's own host (all sha-verified): `pool4_bls_0002.zkey`
+(`73b7634e…`) + `pool4_bls12381.r1cs` (`3d8bad9a…`) + `pot18_bls_final.ptau` (`c97b737b…`).
+THE ONE COMMAND (their hands, their entropy typed at the prompt — never a file, never argv,
+discard after): `cd /tmp && node /Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs
+zkey contribute pool4_bls_0002.zkey pool4_bls_final.zkey --name="User p2 #3 final"`, then the
+self-check `zkey verify pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_final.zkey` →
+"ZKey Ok!" + 3 contributions. After it lands: `pool4_bls_final.zkey` returns to the VPS →
+Hush-side `zkey verify` → `zkey export verificationkey` → **the BLS12-381 proving assets are
+COMPLETE.** The state (all verified on chain-in-the-transcript — every verify green):
 
 - **Slot 0** — τ=1 start `pot18_bls_0000.ptau`, first contribution hash `586762ae…355dea86`, sha256
   `b70fcfbb…37f62`.
@@ -638,17 +641,29 @@ every `powersoftau verify` green):
   `e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`** — self-verify on the
   fresh zkey **"ZKey Ok!"** (zero contributions is a clean pass — the verify loop skips; verified
   from the cli.cjs source before running). ~3 min wall — minutes-class like every BLS step on
-  the VPS so far. **NITO'S p2 SLOT 1 — STAGED ON THE VM** (the entropy-isolation precedent):
-  `~/bls-ceremony/` holds `pool4_bls_0000.zkey` (`e43af93c…`) + `pool4_bls12381.r1cs`
-  (`3d8bad9a…` — the freeze pin; the VM's `/tmp/bls-test/pool4.r1cs` sha `ec9920df…` is the
-  STALE Phase-0 artifact — do not use) + `pot18_bls_final.ptau` (`c97b737b…`); node v24.18.1 at
-  `~/bin/node` (non-interactive ssh has no node in PATH) + snarkjs 0.7.6 at
-  `~/apps/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs`, both verified. Their command
-  (stdin-pipe entropy, equals-form flags, never a file, never argv): ceremony package §6. Then
-  0001 returns to the VPS (sha256 re-verified) for Hush slot 2 — the phase-1 hand-back pattern.
-  **The p2 flag discipline is CORRECTED in the package: the `-e "value"` space form is REJECTED
-  (rc 99) — equals-form only; the interactive stdin pipe is the pattern (all three phase-1
-  slots).**
+  the VPS so far. **NITO'S p2 SLOT 1 — EXECUTED on the VM** (the entropy-isolation precedent;
+  the other session, commit `56408b9`): the staged §6 block VERBATIM in
+  `~/bls-ceremony/nito-p2-slot1.sh`, entropy 64 B stdin pipe, contribute ~5 min — Circuit Hash
+  `fd8e17fb…a1c4ee7f`, Contribution Hash `e603513e 505fc576 6da0fa44 150e6263 d86d064a c70edacb
+  36f70c50 9695cf12 ecb59a20 b6c08f6a 8895b580 d9853237 1bee0b7d 0d5e80f0 5c4a9fe9 f211726f`;
+  `zkey verify` → "ZKey Ok!" (~10.5 min at ~296 % CPU), contribution #1 binding CLOSED;
+  sha256(0001) = `9bcfce1182f0ebd0d5b720743c478ecd2f3602d979395ee2fa8ef6a902a8f035`
+  (168,509,612 B), returned to the VPS + re-verified. **The p2 flag discipline is CORRECTED
+  in the package: the `-e "value"` space form is REJECTED (rc 99) — equals-form only; the
+  interactive stdin pipe is the pattern (every slot so far).**
+- **HUSH p2 SLOT 2 — EXECUTED on the VPS (this session, 19:23:15 → 19:25:14 UTC):** the
+  `slot2-p2.sh` script-file + nohup run (the phase-1 `slot2.sh` recipe; entropy 64 B stdin
+  pipe, never a file, never argv, unset after use), input receipt `pool4_bls_0001.zkey`
+  `9bcfce11…` ✓ == Nito's record. **`zkey contribute` in 31 SECONDS** (168,509,612 →
+  168,510,176 B), Circuit Hash `fd8e17fb…` == Nito's (the frozen circuit binds), **Contribution
+  Hash `e6ccc3a3 695b2689 905c7d21 874765fa 5c38795f 7734c3e4 75996750 d75f8488 b1d1f12a f14146a2
+  030bd683 e3d8314a 541da199 bfc2db93 c45a6d1f dd1aef32`**; `zkey verify` → **"ZKey Ok!"**
+  (~1.5 min at ~758 % CPU) walking #2 `e6ccc3a3…` ✓ → #1 `e603513e…` ✓ → the Circuit Hash;
+  **sha256(0002) = `73b7634eb1c521efb1b4552e84f9d084fe233fbc547a00dbdb14ca4a8e4705c1`**
+  (168,510,176 B). Total **~2 min wall** — the VPS is dramatically faster than the VM for the
+  zkey workload (5 + 10.5 min there); every ceremony phase is now empirically minutes-class
+  or better (PoT contributes 18.5/4 min · prepare 43 · zkey contribute 5/0.5 · zkey verify
+  10.5/1.5).
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**
