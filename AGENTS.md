@@ -582,20 +582,19 @@ sha-pinned at 247,128. NOTHING ran tonight that needed a user decision; the pot1
 never forced. Standing gates unchanged: the EF-disclosure gate at the final deploy cut; PUSD
 parked; the MPC entropies NEVER published.
 
-### THE CEREMONY CHAIN — PHASE-2 TWO-THIRDS DONE: NITO p2 #1 + HUSH p2 #2 EXECUTED AND CHAIN-VERIFIED; THE USER'S PERSONAL p2 #3 IS STAGED AT /tmp AND WAITING (2026-12-07, session 3 — the continuation, the GO, and slot 2)
+### THE CEREMONY CHAIN — COMPLETE: ALL SIX SLOTS (3 PoT + 3 zkey) EXECUTED AND VERIFIED END-TO-END; THE BLS12-381 PROVING ASSETS ARE COMPLETE (2026-12-07, session 3 — the continuation, the GO, slot 2, and the user's final slot)
 
-**Read this first when resuming: the zkey chain is TWO-THIRDS DONE — Nito's p2 #1 (VM, ~16
-min wall, commit `56408b9`) and Hush's p2 #2 (VPS, **~2 min wall**) are executed and
-`zkey verify`-green end-to-end; YOUR personal p2 #3 final is the ONLY remaining ceremony
-event.** Staged at `/tmp` on the user's own host (all sha-verified): `pool4_bls_0002.zkey`
-(`73b7634e…`) + `pool4_bls12381.r1cs` (`3d8bad9a…`) + `pot18_bls_final.ptau` (`c97b737b…`).
-THE ONE COMMAND (their hands, their entropy typed at the prompt — never a file, never argv,
-discard after): `cd /tmp && node /Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs
-zkey contribute pool4_bls_0002.zkey pool4_bls_final.zkey --name="User p2 #3 final"`, then the
-self-check `zkey verify pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_final.zkey` →
-"ZKey Ok!" + 3 contributions. After it lands: `pool4_bls_final.zkey` returns to the VPS →
-Hush-side `zkey verify` → `zkey export verificationkey` → **the BLS12-381 proving assets are
-COMPLETE.** The state (all verified on chain-in-the-transcript — every verify green):
+**Read this first when resuming: THE BLS12-381 TRUSTED SETUP IS DONE — the full ceremony
+(τ=1 PoT → Nito → Hush → the USER, personally → prepare phase2 → groth16 setup → the same
+3-slot zkey chain → VK export) executed and verified end-to-end, every link "Ok!", all six
+entropies UNPUBLISHED. The proving assets (canonical home `apecsdev-namecheap:/root/bls-test/`):
+`pool4_bls_final.zkey` 168,510,746 B sha256 `757882be…23c919c4` ("ZKey Ok!" ×2 — the user's
+host + the formal VPS side) · `verification_key_bls.json` 4,333 B `c30cf2f0…adf2bfa` (groth16) ·
+`pool4_bls12381.wasm` 2,310,864 B `369ae198…` (== the freeze pin).** The next migration tranches
+(the AGENTS pipeline): the role-2-shaped on-chain verifier, the hook rebuild, the client-assets
+release (M2-class + Nito re-pin), the chipnet dress rehearsal — the EF-disclosure gate still
+holds at the FINAL DEPLOY CUT. The state (all verified on chain-in-the-transcript — every
+verify green):
 
 - **Slot 0** — τ=1 start `pot18_bls_0000.ptau`, first contribution hash `586762ae…355dea86`, sha256
   `b70fcfbb…37f62`.
@@ -664,6 +663,18 @@ COMPLETE.** The state (all verified on chain-in-the-transcript — every verify 
   zkey workload (5 + 10.5 min there); every ceremony phase is now empirically minutes-class
   or better (PoT contributes 18.5/4 min · prepare 43 · zkey contribute 5/0.5 · zkey verify
   10.5/1.5).
+- **USER p2 SLOT 3 (final) — EXECUTED on the user's own host (their hands, their entropy at
+  the prompt):** Contribution Hash `6e0f5cd9 1441b30c ee8a3756 594de260 09874824 75013cce
+  216c487a d18a9ff6 df530c5b a1c2e99f 335dc2b1 0dd9b5c7 aaf9a223 5b06812c 055b1bef
+  f7661e58`, Circuit Hash `fd8e17fb…` ✓. Output `pool4_bls_final.zkey` 168,510,746 B, sha256
+  `757882beff8eeca3299f1aabf84d3eb432e29f1266daf5d9873e170d23c919c4`. The full-chain verify
+  ran TWICE green (the user's host, then the formal VPS side after the hand-back): #3
+  `6e0f5cd9…` ✓ (== their contribute print — binding CLOSED) → #2 `e6ccc3a3…` ✓ → #1
+  `e603513e…` ✓ → "ZKey Ok!". **VK exported on the VPS (20:26 UTC): `verification_key_bls.json`
+  4,333 B sha256 `c30cf2f0681e55f8b4a0c291802419c652957abe4334a15e3cda05c1fadf2bfa` (groth16).**
+  The wasm is UNCHANGED from the freeze: `pool4_bls12381.wasm` 2,310,864 B `369ae198…` ✓ —
+  phase-2 never touches the circuit. Final zkey + VK mirrored to the VM archive
+  `~/bls-ceremony/`. **THE CEREMONY IS CLOSED; the proving assets are COMPLETE.**
 - **Landmines confirmed live (slots 1–2):** `pgrep -f`/`pkill -f` self-match (exit 255 silent — kill by
   exact PID only); the trailing-`&`-binds-looser-than-`&&` ssh hang (detached jobs need script
   files; the nohup'd run survives); **NEW: the snarkjs 0.7.6 CLI rejects the `-e "value"` space form**

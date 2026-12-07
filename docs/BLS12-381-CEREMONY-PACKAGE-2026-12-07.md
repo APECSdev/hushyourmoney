@@ -173,7 +173,7 @@ Hush's slot 2 — the phase-1 hand-back pattern.
 | p2 setup | — (Hush, the freeze GO) | r1cs + final ptau → `pool4_bls_0000.zkey` | **COMPLETE** — 168,509,048 B, sha256 `e43af93c057863f7a7873199b41b9838e5c5191c54121558ada8bd213fd87993`, self-verify "ZKey Ok!" | 2026-12-07 |
 | p2 #1 | Nito | 0000 → 0001 | `e603513e 505fc576 6da0fa44 150e6263 d86d064a c70edacb 36f70c50 9695cf12 ecb59a20 b6c08f6a 8895b580 d9853237 1bee0b7d 0d5e80f0 5c4a9fe9 f211726f` | 2026-12-07 |
 | p2 #2 | Hush | 0001 → 0002 | `e6ccc3a3 695b2689 905c7d21 874765fa 5c38795f 7734c3e4 75996750 d75f8488 b1d1f12a f14146a2 030bd683 e3d8314a 541da199 bfc2db93 c45a6d1f dd1aef32` | 2026-12-07 |
-| p2 #3 | USER (final) | 0002 → `pool4_bls_final.zkey` | | |
+| p2 #3 | USER (final) — **EXECUTED on the user's own host** | 0002 → `pool4_bls_final.zkey` | `6e0f5cd9 1441b30c ee8a3756 594de260 09874824 75013cce 216c487a d18a9ff6 df530c5b a1c2e99f 335dc2b1 0dd9b5c7 aaf9a223 5b06812c 055b1bef f7661e58` | 2026-12-07 |
 
 **SLOT-2 EXECUTION RECORD (2026-12-07, the Hush side — this session).** Run via the script-file
 + nohup pattern (`/root/bls-test/slot2.sh`, per landmine #2) on the work VPS; entropy 64 B
@@ -302,6 +302,34 @@ node /Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs \
     zkey verify pool4_bls12381.r1cs pot18_bls_final.ptau pool4_bls_final.zkey   # "ZKey Ok!" + 3
 ```
 Then `pool4_bls_final.zkey` returns to the VPS for the Hush-side `zkey verify` + the VK export.
+
+**USER P2-SLOT-3 EXECUTION RECORD (2026-12-07, phase-2 slot 3 — THE CEREMONY IS COMPLETE).**
+Executed BY THE USER on their own host (§4b form — their hands, their entropy typed at the
+interactive prompt, never a file, never argv, discarded after). Their contribute print:
+Circuit Hash `fd8e17fb…a1c4ee7f` (== the frozen circuit ✓) + **Contribution Hash
+`6e0f5cd9 1441b30c ee8a3756 594de260 09874824 75013cce 216c487a d18a9ff6 df530c5b a1c2e99f
+335dc2b1 0dd9b5c7 aaf9a223 5b06812c 055b1bef f7661e58`**. Output `pool4_bls_final.zkey`
+(168,510,746 B), sha256 `757882beff8eeca3299f1aabf84d3eb432e29f1266daf5d9873e170d23c919c4`.
+**The full-chain verify ran TWICE green**: on the user's host AND (the formal Hush side, after
+the hand-back to the VPS) — both print the complete walk `contribution #3 User p2 #3 final:
+6e0f5cd9…f7661e58` ✓ (== the user's contribute print — the binding CLOSED) → `#2 Hush p2
+#2: e6ccc3a3…` ✓ → `#1 Nito p2 #1: e603513e…` ✓ → the Circuit Hash → **"ZKey Ok!"**.
+
+**THE PROVING ASSETS ARE COMPLETE (all sha-verified at the canonical home
+`apecsdev-namecheap:/root/bls-test/`):**
+
+| asset | size | sha256 |
+|---|---|---|
+| `pool4_bls_final.zkey` | 168,510,746 B | `757882beff8eeca3299f1aabf84d3eb432e29f1266daf5d9873e170d23c919c4` |
+| `verification_key_bls.json` | 4,333 B | `c30cf2f0681e55f8b4a0c291802419c652957abe4334a15e3cda05c1fadf2bfa` |
+| `pool4_bls12381.wasm` (`build_bls/pool4_bls12381_js/`) | 2,310,864 B | `369ae1989830d032a63c960fac054aacb1449a1082a675373faeff3c564462b4` (== the freeze pin; phase-2 never touches the circuit) |
+
+The VK export (VPS, 20:26 UTC): protocol **groth16**. Mirrors of the final zkey + VK → the
+VM archive `~/bls-ceremony/`. **The entropies of all six contributions (3 PoT + 3 zkey)
+remain UNPUBLISHED — the standing rule held end-to-end.** Next per the migration pipeline
+(the AGENTS record): the role-2-shaped BLS12-381 on-chain verifier (the chunked/bls12-381
+builds — a measurement choice), then the hook rebuild, the client assets release (the
+M2-class release + Nito re-pin), and the chipnet dress rehearsal — each a separate tranche.
 
 ---
 
