@@ -771,12 +771,30 @@ chipnet deploy ran the full DEPOSIT→TRANSFER→UNSHIELD; the first BLS test = 
 the 29-class suite) READ and the mapping to the BLS shape worked out — the 5-input shape
 [fuel0, fuel1, state@2, walkA@3, walkB@4] → the BLS **6-input** [fuel0, fuel1, plain-step@2,
 state@3, walkA@4, walkB@5] with the BLS's FOURTH program input funded tokenless at the
-program locking (the smoke's burn-by-omission source); `evalInput 2` (the hook) → `evalInput
-3`; the walk evals 3/4 → 4/5; the GRAPH pin NIN+2 = 6 (dropWalkB → 5-input reject); the 4w
-pins hash the P2SH32 wraps; the fixture map (mkfixtures-bls): **committed=transfer,
-proof1=shield, dense=unshield, zero=transfer2, max=DEPOSIT** — the suite's 4 controls run
-fixtures 0/1/2/4 (transfer/shield/unshield/deposit) with their REAL ceremony-key proofs +
-each fixture's metadata nullSet walk data. The `scenarioOf` actionHash self-consistency
+program locking (the smoke's burn-by-omission source); the hook evals run at INPUT 0
+(**the structural fact the suite's first run measured: the BLS hook's injection sits in the
+HEAD = input 0 — the BN254 v3.1 rode role 2's body; the BLS enforces the same
+global-introspection checks at input 0's evaluation, cryptographically equivalent — the first
+run with evalInput=3 gave 12/29, every hook class ACCEPTING at the honest op count because
+role 3's script is hookless; at input 0 every class fires**); the walk evals at 4/5; the
+GRAPH pin NIN+2 = 6 (dropWalkB → 5-input reject); the 4w pins hash the P2SH32 wraps; the
+fixture map (mkfixtures-bls): **committed=transfer, proof1=shield, dense=unshield,
+zero=transfer2, max=DEPOSIT** — the suite's 4 controls run fixtures 0/1/2/4
+(transfer/shield/unshield/deposit) with their REAL ceremony-key proofs + each fixture's
+metadata nullSet walk data.
+
+**THE ACCEPTANCE SUITE — 29/29 GREEN (the same session; the v3.1-class bar CLEARED —
+pusd-shielded-pool `4520856`+)**: `pool-test-bls.mjs` — the 4 controls ACCEPT at input 0
+(5.35–5.40M op, the head + hook + full pairing on real ceremony-key proofs), the 2
+walk-script honest evals ACCEPT (4.33M/4.35M), and **all 21 rejection classes REJECT at the
+RIGHT layer**: the carrier tampers ×5 at ~536k (the hook's SHA256-vs-n1), the state/out1
+classes ×5 at 512–543k, the payout rules ×2, the deposit-tag classes ×5 incl. THE THEFT
+replay, the v3 nullifier classes ×3 (the REPLAY + nullSetRoot half at walkA; finalNullRoot
+at walkB — role 2 accepts by design, the two-script pin), the GRAPH pin (5-input tx at
+10.6k op) + the 4w hash pins ×2 (16.0k/16.8k). The layering measured end-to-end: R pins →
+hook checks → head pairing → the walks' own scripts. **The chipnet-readiness gates now:
+the funded-scenario sweep + the extended red team under the hooked program, then the
+deploy/op tooling port → the chipnet deployment → THE MOMENT.** The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
