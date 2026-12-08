@@ -1046,7 +1046,34 @@ category; the walks `aa20c57db498…` / `aa20ea5cfd21…`. State:
 `/root/bls-test/bls-pool-state.mainnet.json`. **REMAINING: the confirmations → the K=16
 guard batch → the first mainnet action (the deposit of the pool's OWN category FT —
 valueless by design, the v4h pattern; the real-PUSD migration is the user's later call) →
-the full deposit/transfer/unshield matrix on mainnet.** The `scenarioOf` actionHash self-consistency
+the full deposit/transfer/unshield matrix on mainnet.**
+
+**THE MAINNET MATRIX — COMPLETE, ALL CONFIRMED (2026-12-08, the migration's destination
+reached; every link Selene mainnet, each probed 200)**:
+- the guard batch `4926a4f6026529a0d2b4726ec7bdfb8f2b99b37ca2c1ee6482857ddbc7da671d`
+  (2,822 B, K=16, VM-ACCEPT 63,813/70,085 op — the exact v4h mainnet precedent class;
+  CONFIRMED);
+- **DEPOSIT `a3dfd7aa17d94a380e3ed7ee61e2ad0eaf337c8ad8795479c09c9042dfe2ffc4`**
+  (54,625 B, fee 65,000 = 1.19 sat/B, FT 1,000 → 1,000, all 6 inputs VM-ACCEPT both
+  modes; the lock `a7a94437ab4cf728…`);
+- **TRANSFER `a84c299c1e9e63ccd16cfdf842a8af0163ed2ff9b9c57f71a96640166932e727`**
+  (54,673 B, fee 65,000; the lock `08caf294580ec0d7…`; the wallet needed a mid-matrix
+  consolidation `c706583c…` — the refill's plain[0]-only landmine);
+- **UNSHIELD `3ed049e6d227a215c67a5b891d801b4fbb17b64a29da3c043a2affc252c9bf60`**
+  (54,984 B, fee 64,000 = 1.16 sat/B; **the 400-FT PUBLIC PAYOUT CONFIRMED at
+  `3ed049e6…:2` — 1,000 sats + 400 FT at the wallet**; the lock `38ddf9dea9521e8e…`);
+  CONFIRMED at block **980,798**.
+- The final mainnet pool state: balance **600** · 5 notes · the nullSet 6 keys · the state
+  NFT at `3ed049e6…:1` (commitment `0f6acd7a`-class = LE32(newRoot) ‖ finalNullRoot).
+- **THE BLS12-381 GROTH16 PAIRING VERIFICATION RAN ON MAINNET** under the
+  three-contribution ceremony VK — the EF-event-driven migration off BN254 is COMPLETE:
+  chipnet matrix ✓, mainnet matrix ✓, the old funds recovered ✓, the client handoff +
+  the deployed-build gates ✓. The wallet: 7,621 plain sats + the 99,999,000-FT supply
+  change + the 10 PUSD + the 400-FT payout (sats-thin — further ops need a top-up).
+- Next: the Nito chipnet acceptance (their side, the handoff is theirs) → the client-assets
+  release (`role2-proving-assets-bls12381-v1`, the concurrent session's lane) → the
+  real-PUSD migration into the pool (the user's call; the ~95-dead-unit honest ledger
+  stands). The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
