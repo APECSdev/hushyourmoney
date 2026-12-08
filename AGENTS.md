@@ -936,7 +936,37 @@ per the standing order — the first mainnet action deposits the pool's OWN cate
 valueless by design like the v4h pool-cat supply; the PUSD migration into the BLS pool is
 the user's later call). The deploy recipe on funding: keygen'd wallet → deploy
 `--network mainnet --k 16` → tagbatch → the witness → the refill → the op — the same
-pipeline the chipnet matrix proved, K=16 per the v4h mainnet economics. The `scenarioOf` actionHash self-consistency
+pipeline the chipnet matrix proved, K=16 per the v4h mainnet economics.
+
+**THE OLD-FUNDS RECOVERY — EXECUTED (2026-12-08, the user's order; the full inventory
+live-probed first, recover-probe.mjs committed `24eeda3`)**: the operator wallet
+(qrj0azr — the PUBLISHED solo-demo key, a race) held 35,418 sats + 10 PUSD + the
+99,999,500 valueless pool-cat FT + the probe-era NFT; the campaign wallet (wallet A's
+key on mainnet, qzzu85xn…/h160 85c3d0d3) held 58,546 sats. **BOTH SWEPT to the fresh
+BLS wallet**: the operator 27-input consolidation `0c5762caaf495d6257df4184847d1280905fe1a536760458c4109b8252ba9214`
+(3,920 B, fee 4,109 — out0 30,309 sats + out1 **10 PUSD** @ 1,000, the valueless FT +
+NFT BURNED by omission) + wallet A `6a6d7671eed65b451257d9b4b589e11cd18f49bd55cf7fa6c0aa73057fe04eb5`
+(326 B, fee 340 — 58,206 sats). **THE NEW WALLET: 88,515 sats + 10 PUSD** (3 UTXOs,
+mempool-visible at record time; the mainnet tip was a slow block — 34 min). NOT
+recovered, with the honest reasons (all live-verified):
+- **the 182 PUSD in the v4h pool**: the notes are NOT in our artifacts (the 2026-12-01
+  campaign's state file lives with the Nito side per the re-audit) — without the note
+  secrets nobody can spend it; the path = ask Nito for the note state → a v4h unshield
+  OR migrate directly into the BLS pool when live (the complete-solution upgrade).
+- the 20-PUSD standing lock `da44407d:4` + its 46,000 sats of tagged fuel
+  (`da44407d:0/:1` @ the program): STRANDED — the paired action never ran, no witness.
+- the 100 PUSD in the dead 11-20 pool: permanently locked (the vestigial v1 balance
+  arithmetic + the terminal pin).
+- pool5's 3 PUSD (`998a0474:6`): recoverable in principle (the op5 tooling + the note
+  seeds exist) but an op costs ~30k sats of fuel to recover $0.03 — net negative.
+- the v4h machine's 12 blanks (12,000 sats): buyable back by the operator (+~9,600 net
+  after fees) — immaterial; left in the machine.
+- the probe-era debris (8 × 3,000-sat NFT slots + a 23,000-sat fuel slot at the program
+  locking): unspendable by the operator (behind the program's rules).
+**Funding math post-recovery: 88.5k recovered vs the ~226k full-matrix need → still
+~0.0015 BCH short; the user's top-up ask is now ~0.0015–0.002 BCH** (deploy ~2k + the
+K=16 guard batch ~26k + 3 action locks ~66k each; one action alone needs ~94k — the
+recovered 88.5k just misses it). The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
