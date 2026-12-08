@@ -983,7 +983,42 @@ the acceptance procedure (the registry flip), the 8 landmines, and TWO ASKS BACK
 **the 182-PUSD note state** — the 2026-12-01 campaign's notes live with the Nito side
 (share them → the v4h unshield or a direct BLS migration), (2) the assets-transfer
 route (a GitHub release or direct handoff). The mainnet deploy runs the moment the
-top-up confirms. The `scenarioOf` actionHash self-consistency
+top-up confirms.
+
+**THE NITO REVIEW OF THE HANDOFF — ANSWERED IN FULL (2026-12-08, later; their review
+`docs/BLS12-381-CHIPNET-HANDOFF-NITO-REVIEW-2026-12-08.md`: APPROVED, 97 chain checks
++ the pairing verify all green; F1–F6 findings + the two asks answered)**:
+- **F1 (the one REAL finding — our error, CORRECTED same-day)**: our handoff claimed the
+  gates ran "against the same program bytes now on chain" — WRONG: the committed reports
+  pinned the HARNESS-category build (`aa20 501bc424…`). **The rerun executed: the 5-fixture
+  set + all 64 sweep proofs REGENERATED under the deployed category 56f3a4e1…, all three
+  gates re-run against the deployed bytes — acceptance 29/29 · sweep 64/64 (0 failed, min
+  std input 2: 6.35%) · red team 68/68 (0 accepted, 45 owner checks) — and the fresh red-team
+  report now pins the DEPLOYED locking `aa20 172e0095…`.** All category consts are
+  env-parametric now (`POOL_CATEGORY_DISPLAY`) — including the sweep's SECOND hardcoded
+  category literal in its self-check (the first patch pass missed it; the rerun caught it
+  live — the F1 lesson is now structural: no hardcoded categories anywhere). The fresh
+  reports + the deployed fixture set committed `baf93df` + `6958612`.
+- **F2/F3/F4 (doc/source fixes — done)**: the actionHash preimage precision (the 9-field
+  order, the root LAST, assetCategory the ninth field, pvAbs LE-8, the generator pointer),
+  the complete op-JSON field map (pv/sign/newRoot/appendIndex/balanceBefore + newLeaves =
+  the FULL leaf list), the walk-scripts.mjs stale header note. The handoff updated (commit
+  `7925749`).
+- **F5/F6**: acknowledged (the state token shape confirmed; the off-chain note counts taken
+  as cited).
+- **ASK #1 (the 182 PUSD)**: their answer — the Nov-29 v4h state located (8 notes, 92 units,
+  FULL secrets at `~/cov/role2-pool4-state.mainnet-v4h.json` on the VM) — but the honest
+  ledger: **~95 base units PERMANENTLY DEAD** (dead-session secrets, never persisted,
+  unspendable by anyone), ~5 dust in the user's nito wallets, the rest = the Nov-29
+  survivors. **No migration recovers the dead fraction.** The user's standing order =
+  PUSD PARKED — no action; the v4h→BLS migrate is an unshield+shield chain, not a note carry.
+- **ASK #2 (the release route)**: decided = the GitHub release
+  `role2-proving-assets-bls12381-v1` on APECSdev/pusd-shielded-pool + their
+  prover.nito.cash Worker CORS mirror. **A concurrent session shipped the funding-ask doc
+  (their `dccdc11`: wallet A's address for 12 blanks + 500k sats + 5,000 FT for their
+  acceptance) — the release ship is that session's lane; do not duplicate.**
+- The Nito side's next steps: the registry import (`chipnet-bls12381-role2`-class entry),
+  the client port (§4), the browser acceptance (§8). The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
