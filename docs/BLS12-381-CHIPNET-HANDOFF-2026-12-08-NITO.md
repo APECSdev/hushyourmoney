@@ -43,10 +43,21 @@ VM-accepted consensus + standard before broadcast, every tx CONFIRMED:**
 Current pool state (state NFT at `42d2d655…:1`): balance **600** shielded · 5 notes ·
 nullifier set 6 keys · commitment = LE32(noteRoot) ‖ nullSetRoot.
 
-Gates that shipped before this deployment: acceptance **29/29** (the 29-class suite
-ported to the six-input shape), funded-scenario sweep **64/64**, extended red team
-**68/68** — all against the same program bytes now on chain (repo:
-`pusd-shielded-pool/bls12-381/verifier-build/`).
+Gates: acceptance **29/29**, funded-scenario sweep **64/64 (0 failed)**, extended
+red team **68/68 (0 accepted, 45 owner checks)**. **Corrected + RE-RUN per the Nito
+review F1 (2026-12-08, same day): the originally committed reports pinned the
+HARNESS-category build (`aa20 501bc424…`); the deployed-build rerun regenerated the
+5-fixture set + all 64 sweep proofs under the deployed category `56f3a4e1…` and re-ran
+all three gates against the deployed bytes — acceptance **29/29**, sweep **64/64**,
+red team **68/68**, and the fresh red-team report now pins the DEPLOYED locking
+(`aa20 172e0095…`). The scripts are env-category-parametric now
+(`POOL_CATEGORY_DISPLAY`); the fresh reports + the deployed fixture set are committed
+in `pusd-shielded-pool/bls12-381/verifier-build/` (`pool-{sweep,redteam}-bls-deployed-report.json`,
+`our-bls-deployed.fixtures.json`, `fixtures-bls12381-deployed-metadata.json`).** The
+deployed guard's immortality claim is LIVE-PROVEN by its own on-chain execution (the
+64-blank batch + the passthrough re-lock at the guard — your review verified the
+continuity) plus its committed test suite; the deployed bytes are hash-verified (§1)
+and live-proven by the three confirmed actions.
 
 ---
 
@@ -69,9 +80,14 @@ inputs:
   5     walkB data — the walkB script P2SH32-wrapped, dust sats
 outputs:
   0     the 201-B OP_RETURN carrier:
-        nf0 | nf1 | cm0 | cm1 | cm2 | newMerkleRoot | publicValueAbs(8B) | sign(1B)
-        (9-field actionHash = SHA256 over the carrier limbs REVERSEBYTES'd to BE —
-        the 3-out v3 shape, unchanged; 253-bit truncation holds a fortiori on BLS)
+        nf0 | nf1 | cm0 | cm1 | cm2 | newMerkleRoot | publicValueAbs(8B, LE) | sign(1B)
+        The actionHash preimage is NOT in carrier order — it is the 9-field
+        `[nf0, nf1, cm0, cm1, cm2, pvAbs, pvSign, assetCategory, newMerkleRoot]`
+        (the root LAST; assetCategory is the ninth field, not present in the carrier;
+        pvAbs read from the carrier's LE-8) — every limb REVERSEBYTES'd to BE for the
+        SHA256, then the 253-bit truncation (holds a fortiori on BLS). The exact
+        recipe: `bls12-381/op-tooling/role2-op-witness-bls.mjs:44-46` (verified
+        byte-for-byte against the chain carrier by the Nito review).
   1     the new STATE NFT — new balance, commitment = LE32(newRoot) ‖ newNullSetRoot
   2     UNSHIELD ONLY: the public payout — a token-bearing P2PKH output with
         value ≥ 1,000 sats (the measured token dust floor) carrying pv FT
@@ -163,13 +179,16 @@ browser WASM will be the same size class as the BN254 zkey ~120 MB).
 ## 6. The reference op JSON (your builder's oracle)
 
 One proved op, complete with the walk data, is at the VPS `/root/bls-test/bls-op.json`
-(the last unshield). Field map (our generator, `bls12-381/op-tooling/role2-op-witness-bls.mjs`):
+(the last unshield). COMPLETE field map (our generator, `bls12-381/op-tooling/role2-op-witness-bls.mjs`):
 `covenant` (nf0, nf1, cm0, cm1, cm2, newMerkleRoot, publicValueAbs, isUnshield —
 32-B LE hex limbs), `publicSignals` [n0, n1], `proof` (snarkjs), `nullSet`
 (`nullSetRootBefore`, `midRoot`, `sibsA[254]`, `finalNullRoot`, `sibsB[254]`,
 `keysAdded`), `inIdx`, `outNotes` (value, ownerPub, rho, r, nk, index), `newLeaves`,
-`isDeposit`, `action`. **Mirror-check every walk before broadcast (4/4)** — our
-generator self-verifies each SMT walk in JS before proving.
+`isDeposit`, `action` — **plus `pv`, `sign`, `newRoot`, `appendIndex`,
+`balanceBefore` (all needed by the client port). `newLeaves` is the FULL leaf list
+(e.g. 9 entries for the 3-action tree), not only the appended ones —
+`appendIndex` marks where the new leaves begin.** **Mirror-check every walk before
+broadcast (4/4)** — our generator self-verifies each SMT walk in JS before proving.
 
 ## 7. Blank acquisition + funding for your chipnet tests
 
