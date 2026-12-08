@@ -966,7 +966,24 @@ recovered, with the honest reasons (all live-verified):
 **Funding math post-recovery: 88.5k recovered vs the ~226k full-matrix need → still
 ~0.0015 BCH short; the user's top-up ask is now ~0.0015–0.002 BCH** (deploy ~2k + the
 K=16 guard batch ~26k + 3 action locks ~66k each; one action alone needs ~94k — the
-recovered 88.5k just misses it). The `scenarioOf` actionHash self-consistency
+recovered 88.5k just misses it).
+
+**THE TOP-UP LANDED + THE CHIPNET HANDOFF SHIPPED (2026-12-08, later)**: the user sent
+**150,000 sats** (`c0845a83…`, mempool at record time — a slow mainnet block stretch;
+the deploy waits its 1-conf per the standing discipline) → **the wallet holds 238,515
+sats + 10 PUSD** once confirmed. **THE FULL NITO CHIPNET HANDOFF is committed
+`4761fe2`: `docs/BLS12-381-CHIPNET-HANDOFF-2026-12-08-NITO.md`** — the live pool facts
+(the category/lockings/guard + the 3 confirmed lifecycle txs), the SIX-input wire
+shape, the lock recipe (prove-first, the deposit tag), the crypto deltas from v4h
+(BLS Poseidon t=3/R_P=57 + t=5/R_P=60, the scalar field, the zh ladder, the on-chain
+nullifier SMT walks, the deposit path, the 9-field actionHash), the proving assets
++ their VPS locations + the release-on-ask, the reference op JSON map, the blank/sats/FT
+acquisition (58 blanks at our wallet, transferred on ask — NO vending on the BLS pool),
+the acceptance procedure (the registry flip), the 8 landmines, and TWO ASKS BACK: (1)
+**the 182-PUSD note state** — the 2026-12-01 campaign's notes live with the Nito side
+(share them → the v4h unshield or a direct BLS migration), (2) the assets-transfer
+route (a GitHub release or direct handoff). The mainnet deploy runs the moment the
+top-up confirms. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
