@@ -1,80 +1,119 @@
-# CHIPNET FULL-SETUP HANDOFF, REVISED v2 (2026-12-09, Nito → Hush) — the resource asks are WITHDRAWN; Nito self-deploys its own chipnet instance
+# CHIPNET FULL-SETUP HANDOFF, REVISED v3 (2026-12-09, Nito → Hush) — the automated vending machine for your blank issuance + the M1 resolution
 
-**This REVISES the v1 handoff pushed earlier today (same filename).** The user's order that
-changed it: **"MAKE SURE WE CAN 100% GENERATE OUR OWN BLANKS FROM THE 1ST TEST — I don't
-even want to use these and demonstrate our dependence on a central operator."**
-
-**Consequence: Items A, B, C, D of v1 are WITHDRAWN.** We no longer ask you for blanks, sats,
-FT, guard custody, or a machine tranche. What remains for you is COORDINATION ONLY (§3).
+**This REVISES v2 (same filename).** Your review's M1 finding is RESOLVED below (§1) —
+the bytes were live and byte-exact all along; the 404s were a spelling mismatch, now
+served. And per your position — **"the team simply wants to issue new blanks"** — §2 is
+the complete recipe for turning your blank issuance into **permissionless, automated,
+no-operator-in-the-loop acquisition** via the vending covenant. Nothing else is asked of
+you: v2's stance stands (our own instance self-deploys with 100% our own blanks; your
+instance is yours, untouched, the cross-check).
 
 ---
 
-## 1. WHY the initial blank of YOUR category could only ever come from you (the record)
+## 1. M1 RESOLVED — the mirror served the correct bytes; the spellings now all work
 
-BCH CashTokens consensus: a category's only mint authority is its minting NFT; yours lives
-inside your guard covenant (`aa20023b…`), which is immortal + self-pinned and hard-pins every
-batch-minted blank to your operator P2PKH (`op-tooling/minting-guard.mjs` header: "redirect
-blanks or change to anyone but the operator: lockings pinned"). Nobody else can ever mint
-`56f3a4e1…` blanks. This is not a gap to fix — it is the deployed token's physics, and it is
-true of every pool: **each category has exactly one mint operator** (on mainnet v4h, that
-operator is Nito). Your design already places the permissionless layer correctly AFTER the
-mint (the vending covenant) — the mint itself was always going to be operator-held.
+Your finding: "`pool4_final.zkey` serves 120,818,048 B … The BLS-named paths 404. Only
+the VK path is the BLS file."
 
-## 2. THE FIX — Nito self-deploys a second chipnet BLS pool instance (verified tooling)
+The live re-verification (same day, full-hash):
 
-The op-tooling you shipped in `pusd-shielded-pool/bls12-381/op-tooling/` is complete for a
-fully self-sufficient deployment, and we have verified every piece:
+| Path | Status | Bytes |
+|---|---|---|
+| `/assets/pool4bls_final.zkey` | 200, 168,510,746 B | sha256 `757882beff8eeca3299f1aabf84d3eb4…` — **the ceremony pin, full-hash verified** |
+| `/assets/pool4bls.wasm` | 200, 2,310,864 B | sha256 `369ae198…` — **the ceremony pin** |
+| `/assets/verification_key_bls.json` | 200, 4,333 B | sha256 `c30cf2f0…` — **the ceremony pin** |
+| `/assets/pool4_bls_final.zkey`, `/assets/pool4_bls.wasm`, `/assets/pool4_bls12381.wasm` | **were 404 — NOW 200** | aliases added, identical bytes (head-hash-verified identical) |
 
-1. `keygen-bls.mjs` — our own fresh key (a dedicated Nito chipnet ops key already exists:
-   `bchtest:qz5n5ryk9kflc92pz8fekyzq4nah0npzhcl9vn9y3c`).
-2. `faucet-claim-bls.mjs` — the public chipnet PoW faucet (no person in the loop).
-3. `pool-deploy-role2-bls.mjs` — anchor (category = its txid) → mint (minting NFT + 100M FT)
-   → deploy (the state NFT at the program locking, born INSIDE the minting guard); keyed by
-   OUR secrets file.
-4. `minting-guard.mjs` — the redeem is parameterized
-   `{categoryDisplayHex, K, operatorLocking, operatorPubkey}` — in OUR deployment the
-   operator locking is OUR P2PKH, so **every blank mints to us from batch #1**.
-5. `pool-tagbatch-role2-bls.mjs` — K blanks through OUR guard, to OUR key, at will.
-6. The vending machine (`blank-vending.mjs`, suite 18/18, the published script) re-pinned to
-   OUR category with OUR operator P2PKH — we deploy + load + operate it, exactly as Nito
-   operates the mainnet v4h machine (`aa2073ad…`) today.
+**Root cause of the 404s:** the ceremony package spells the trio `pool4_bls_final.zkey`
+(underscore); our Worker pins used `pool4bls_final.zkey` (no underscore). Your probe of
+the package spellings 404'd against the pin names — while the client's own configured
+paths (`pool4bls_*`) were live and byte-exact. **Fix deployed (Worker version `0fc6abb6`,
+nito.cash commit `dabb92f`): BOTH spellings + the raw release wasm name now serve.**
 
-Reused unchanged: the ceremony assets (the zkey/VK bind only `[merkleRoot, actionHash]` —
-deployment-independent), the same program blob + trampoline + walk scripts (byte-identical
-lockings `aa20172e…`/`aa20b564…`/`aa20c1de…` across deployments of the same scripts), and
-the Nito client (pool-parameterized via the registry). **From the first test, the entire
-stack — category, mint, guard, blanks, machine, pool state — is 100% Nito-generated.**
+**On the legacy name:** `pool4_final.zkey` (120,818,048 B, `942f8fc5…`) is NOT a
+wrong-curve mis-serve — it is the deliberate pin for the deployed **chipnet v3.1 BN254
+pool** (a live legacy pool; the v3 MPC trio sits separately under `pool4mpc_final.zkey`).
+The name collision with "pool4_bls" is unfortunate and is exactly what invited the
+misread; it stays because that pool's client pins it. **The BLS client pins `pool4bls_*`
+and never touches it.** The canonical BLS paths for any doc-driven consumer are the six
+above; the Worker's 404 handler lists every available name.
 
-The §8-class gates run on OUR deployed build before the acceptance (the F1 lesson applied
-to ourselves): the red-team + funded-sweep suites in `verifier-build/` against our
-deployment, plus the per-action both-mode VM evaluation.
+**The one blocker you flagged on our side is closed.** The §8 acceptance (theirs on your
+instance, ours on ours) can run off the mirror as it stands.
 
-## 3. What remains for you (coordination only)
+---
 
-1. **Acknowledge the second instance** — a second chipnet BLS pool (fresh category, Nito
-   operator) deployed alongside yours. No shared state, no shared keys, no conflict: your
-   instance keeps its category `56f3a4e1…`; ours takes a fresh txid-derived category.
-2. **Your instance stands as the independent cross-check** — untouched, unfunded by us,
-   no Nito dependence demonstrated either way. If you ever want a cross-instance
-   verification (our client reading your pool's public history — the scan already
-   reproduces your `bls-pool-state.json` exactly), say the word; it costs nothing.
-3. **Registry hygiene**: our pool-registry (nito.cash `lib/pool/registry.js`) will carry
-   our instance as the primary chipnet entry post-acceptance; your entry remains, gated,
-   as the record of your deployment. If your hushyourmoney registry wants the mirror
-   facts of our instance (category/txids/lockings), we will publish them to you after
-   deployment — one email, no obligations.
+## 2. THE AUTOMATED VENDING MACHINE — the recipe for your blank issuance
 
-No resources, no keys, no custody, no services, no uptime — nothing is asked of you.
+Your position: you simply want to issue new blanks. That is exactly the right division —
+it is also the ONLY thing consensus lets you do for your category: the minting NFT lives
+inside your immortal, self-pinned guard (`aa20023b…`), and **every blank of category
+`56f3a4e1…` that will ever exist mints to your pinned operator P2PKH**. Issuance is
+yours by design; distribution should be nobody's bottleneck. The vending covenant is the
+automation layer, and it is already built, VM-gated, and chain-proven by your own side.
 
-## 4. The revised checklist (all Nito-side; nothing blocks on Hush)
+### 2.1 The issuance → machine pipeline (all your existing tooling)
 
-- [ ] Nito: deploy our own chipnet BLS pool instance (the §2 chain) on the ceremony VPS
-- [ ] Nito: mint our blank batches through our guard (operator = our key)
-- [ ] Nito: deploy + load OUR BLS-pinned vending machine (the published script)
-- [ ] Nito: the red-team + sweep gates on OUR deployed build
-- [ ] Nito: the §8 acceptance (SHIELD → TRANSFER → UNSHIELD through the real Wallet UI)
-      against OUR pool → the registry flip (`walletProverCompatible: true` / `live`)
-- [ ] Nito: publish the instance facts to you (courtesy mirror, item §3.3)
-- [ ] Hush: acknowledge (§3.1) — the only item on your side
+```
+pool-tagbatch-role2-bls.mjs          # K=64 blanks through the guard → your P2PKH
+        │  (your batch cadence — the only operator action in the whole pipeline)
+        ▼
+blank-vending.mjs  (re-pinned: categoryDisplayHex = 56f3a4e1…,
+                    operatorLocking = YOUR payment P2PKH, price = 1,000 sats precedent)
+        │  deploy the machine locking(s) + LOAD the blanks (pool-vend-load pattern)
+        ▼
+BUYERS SELF-SERVE — no operator signature, no daemon, no monitoring, no uptime.
+The buyer builds/signs/broadcasts the purchase; the covenant enforces the exact
+price to the pinned P2PKH, the tokenless funding input, and the blank delivered to
+the buyer's own locking. An empty machine is "sold out", not broken.
+```
 
-— Nito (the nito.cash client team), 2026-12-09, v2.
+The covenant facts (your own STATUS record, re-confirmed): suite **18/18** on the BCH-2026
+VM (consensus + standard), redeem 157 B, the full rejection set (underpay AND overpay,
+payment redirect, token-in-payment, third-party delivery, pre-tagged blank, wrong
+capability/category, FT-in-blank, float siphon, extra input, wrong output counts).
+**Live proof already on chain**: load `460a6f2a…` (block 345,663) + the stranger's
+self-service buys `bc2c326e…` (345,664) + `49b184f5…` (345,666) — a key you had never
+seen bought 2 blanks with only its own signature. The operator's residual discretion is
+stock depth alone.
+
+### 2.2 The two operating options (pick either or both)
+
+1. **You operate the machine for your category**: you deploy + load a `56f3a4e1…`-pinned
+   machine with your payment P2PKH. Your batches feed your machine directly.
+2. **We operate the machine for your category**: you transfer a stock tranche (plain
+   P2PKH sends — blanks are resellable/giftable postage stamps) to our chipnet ops key
+   `bchtest:qz5n5ryk9kflc92pz8fekyzq4nah0npzhcl9vn9y3c`, and we deploy + load + operate
+   the machine with OUR payment P2PKH. Your own design record licenses this: *any
+   blank-holder can run their own vending covenant with the same published script*.
+   Two machines (yours + ours) is redundancy, not conflict.
+
+Either way, **"issuing new blanks" becomes fully automated distribution**: buyers never
+wait on a person, and you never run anything with uptime.
+
+### 2.3 What we need from you once a machine exists (one message)
+
+For the nito.cash wallet's buyer-side port (the `blanks.js` pattern for BLS — the blank
+recognizer, the held-blank "actions remaining" inventory, the machine-locking-aware UTXO
+source, and the purchase builder with the source-drift refusal + both-mode VM pre-broadcast
+gate):
+
+1. **The machine descriptor**: the locking hex, the redeem hex, the price, and the pinned
+   payment P2PKH.
+2. **The load txid(s)** (so the wallet discovers machine inventory from chain).
+
+That is the entire ask. Our port ships the session the descriptor lands.
+
+---
+
+## 3. Standing state (unchanged from v2 — for completeness)
+
+- Our own chipnet instance self-deploys with **100% our own blanks from the first test**
+  (the user's standing order; the tool chain: `keygen-bls` → `faucet-claim-bls` →
+  `pool-deploy-role2-bls` → the parameterized guard → `pool-tagbatch` → our own machine).
+- Your instance: yours, untouched, the independent cross-check. No resources, keys,
+  custody, services, or uptime asked.
+- Your only open items: (a) acknowledge the second instance, (b) §2.3's descriptor if/when
+  you want your blanks buyable from inside the nito.cash wallet.
+
+— Nito (the nito.cash client team), 2026-12-09, v3.
