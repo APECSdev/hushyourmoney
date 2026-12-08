@@ -1073,7 +1073,40 @@ reached; every link Selene mainnet, each probed 200)**:
 - Next: the Nito chipnet acceptance (their side, the handoff is theirs) → the client-assets
   release (`role2-proving-assets-bls12381-v1`, the concurrent session's lane) → the
   real-PUSD migration into the pool (the user's call; the ~95-dead-unit honest ledger
-  stands). The `scenarioOf` actionHash self-consistency
+  stands).
+
+**THE FULL SITE + REGISTRY BN254→BLS12-381 MIGRATION SWEEP (2026-12-08, the user's
+order; commits `9a9c374` + `1780562`; image digest `ee3f76ff…`)**: EVERY current-facing
+artifact now frames BLS12-381 as the deployed curve + BN254 as migrated-away history:
+- **shielded-pool.vue (the flagship)**: the NEW `#bls-migration` generation-3 section
+  ("The EF Said Move. We Moved.") with the four-card record (circuit / ceremony /
+  gates / deployments) + the honest-ledger paragraph; the STATS + RESULTS + POOLS
+  carry the full BLS record (both matrices, every txid, the costs, the superseded
+  labels on every BN254 pool); the #role2 section retitled generation 2.
+- **bn254.vue**: "the curve we migrated off" — the hero, the meta, and the
+  "Is BN254 still the right choice" FAQ now answers with the EF warning + the
+  executed one-week migration.
+- **bls12-381.vue**: "the curve the pool runs on" — the cost section is now the
+  EXECUTED record (all six steps DONE with the measured outcomes), §04 "Why this
+  became THE pool", the FAQ updated, the meta + hero.
+- **index.vue (the hub)**: all four topic blurbs (01/05/06/07 — the trusted-setup
+  blurb now records the ceremony as RUN).
+- **compare.vue**: the BCH protocol row = BLS12-381 + the mainnet-confirmed lifecycle.
+- **playground.vue**: EXP-04 + the real-vs-mock row.
+- **ceremony.vue**: the REAL stats replace the demo placeholders (247,128 constraints
+  · 6 contributions · the three-slot chain), the marquee + the why-text on BLS12-381.
+- **pool-registry.json**: the two BLS entries FIRST (mainnet + chipnet, every txid
+  + the gates + the final states), the new `curveAdvisory` field (the EF warning), and
+  the advisory appended to every BN254 entry — the Nito immediate-action labels done.
+- **pusd-shielded-pool README**: the current-generation banner; the BN254 records kept
+  below as build history.
+Pipeline: all 7 SFCs compile OK (the VM Docker checker — two syntax slips caught + fixed
+  by it: the orphaned old STATS items + a raw apostrophe in a single-quoted string);
+  the single unraced VM build `ee3f76ff795e` → all 7 routes 200 + every marker verified →
+  pushed `sha256:ee3f76ff…` (2026-12-08T14:28:12Z) → the local `:3100` preview serves it
+  (231,131 B, the migration section SSR-verified) → **FLUX PENDING** (live 217,158 B,
+  markers 0 — the usual ~2h queue; do NOT declare live until the live page carries
+  `The EF Said Move`). The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
