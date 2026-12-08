@@ -1106,7 +1106,38 @@ Pipeline: all 7 SFCs compile OK (the VM Docker checker — two syntax slips caug
   pushed `sha256:ee3f76ff…` (2026-12-08T14:28:12Z) → the local `:3100` preview serves it
   (231,131 B, the migration section SSR-verified) → **FLUX PENDING** (live 217,158 B,
   markers 0 — the usual ~2h queue; do NOT declare live until the live page carries
-  `The EF Said Move`). The `scenarioOf` actionHash self-consistency
+  `The EF Said Move`).
+
+**THE NITO CHIPNET FULL-SETUP HANDOFF REVIEWED + ANSWERED (2026-12-09; their handoff
+`docs/CHIPNET-FULL-SETUP-HANDOFF-2026-12-09-NITO.md` committed as received earlier;
+our response `docs/CHIPNET-FULL-SETUP-RESPONSE-2026-12-09.md`, commit `ce37121`).**
+Their asks: A = the §8 acceptance tranche (12 blanks + 500k sats + 5k FT → wallet A);
+B = 32 blanks → their ops key (the NITO-operated vending machine); C = the blank-supply
+policy (cadence vs guard custody); D = 1M FT (their tester faucet); E = the machine
+descriptor + confirmations. THE VERIFICATION (all probed live 2026-12-09): their port
+commits `37ec75b`/`7d74c46`/`fd8f0d0` exist, CI success; the release
+`role2-proving-assets-bls12381-v1` (2026-12-08T06:17:56Z) SHA256SUMS == OUR ceremony
+artifacts byte-for-byte (zkey `757882be…` 168,510,746 B / wasm `369ae198…` / VK
+`c30cf2f0…`); our state file = balance 600 / 9 leaves / 6 nullSet / notes 2:300,5:210,
+6:36,7:27,8:27 — their scan-reproduction target is the real file; the mainnet v4h
+machine `aa2073ad…` IS stocked (12 blanks — their operation claim consistent); the
+minting NFT sits inside the guard (1 UTXO at the guard locking — the mint is guarded);
+our operator wallet counted: **58 blanks + 114,734 sats (3 UTXOs) + 99,999,400 FT** —
+their 12+32=44/retain-14 math EXACT. **FINDING M1 (theirs): the prover.nito.cash
+mirror is NOT the BLS mirror** — `/assets/pool4_final.zkey` serves 120,818,048 B (the
+BN254 zkey class; first-4KB hash ≠ ours) + `/assets/pool4.wasm` 3,641,000 B (BN254
+wasm); the BLS-named paths 404; ONLY `verification_key_bls.json` (4,333 B) is the BLS
+file — the §8 browser acceptance CANNOT use the mirror as it stands (wrong-curve bytes
+on the legacy names). OUR LEDGER: the 500k-sats ask exceeds the wallet's 114,734 —
+closable via the live public faucet (200k/claim, PoW, sats as STRING — probed live;
+3 claims cover it) or their wallet A claims its own; blanks + FT fully funded.
+DELIVERED IN THE RESPONSE: the §3.3 blank byte-spec confirmation (the guard batch
+outputs probed = mutable NFT + empty commitment + 0 FT + 1,000-sat float, byte-shape
+identical to the BN254 spec) + the chipnet F1 green confirmation. PENDING THE OWNER:
+the GO on the A/B/D transfers + the Item C policy pick ((a) cadence vs (b) chipnet
+guard-key joint custody — presented honestly, non-blocking). Model 2 (the Nito-operated
+machine) — no objection: the covenant is permissionless for any blank-holder; we will
+hold their deployment to the same source-drift-pin bar they held ours to. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
