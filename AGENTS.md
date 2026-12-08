@@ -1155,7 +1155,63 @@ the S5/S6/soundness-debt productization scope). The BLS24-509 question was answe
 NO for us at the same time (measured: no circom/snarkjs path, browser-dead zkey sizes,
 the pot19 ceremony class — a future re-answer if the EF disclosure ever lands on k=12
 would be the gnark BLS24-315 class or, better, just this PQ line). The un-park WORK GO
-(Phase 0/1 start) was asked at the same time — pending the user's answer. The `scenarioOf` actionHash self-consistency
+(Phase 0/1 start) was asked at the same time — pending the user's answer.
+
+**THE BORN-PERMISSIONLESS HANDOFF (Nito → Hush, 2026-12-09, later — SUPERSEDES the
+morning chipnet full-setup handoff IN FULL):** committed as received at
+`docs/BORN-PERMISSIONLESS-HANDOFF-2026-12-09-NITO.md`. THE ORDER: build the
+born-permissionless guard (OUR OWN STATUS.md future-pool option — both premise quotes
+verified verbatim at `wip-role2-hook/STATUS.md:431` "The operator's residual discretion
+is now ONLY stock depth" and `:443-445` the born-permissionless option, "Only new
+categories can adopt it (the live guard is immortal)"), deploy a NEW chipnet category
+with it, deploy the test-PUSD faucet covenant on the same pattern, publish the protocol
+facts, NOTHING ELSE — the morning handoff's A/B/C/D/E tranche asks are VOID (no
+transfers, no custody, no services; their client drops our existing 56f3a4e1 instance
+from their product path; we keep it as a live record). Their stakes framing verified
+against our records: every action consumes 2 blanks through its lock, so an
+operator-pinned mint = a liveness kill switch (funds readable but unexitable if the
+mint ever stops).
+
+**M1 RE-PROBED AND CLOSED** (full downloads + sha256 from the VPS, mirror vs our
+ceremony artifacts): `prover.nito.cash/assets/pool4_bls_final.zkey` → 200,
+168,510,746 B, sha256 `757882be…19c4` — BYTE-EXACT vs `/root/bls-test/pool4_bls_final.zkey`;
+`pool4_bls12381.wasm` → 200, 2,310,864 B, `369ae198…462b4` byte-exact;
+`verification_key_bls.json` → 200, 4,333 B, `c30cf2f0…` byte-exact. The LEGACY names
+verified as the deliberate deployed-era pins they claimed (not mistakes): legacy
+`pool4_final.zkey` serves 120,818,048 B sha `942f8fc5…` = EXACTLY the v3.1 chipnet
+1-of-1 zkey (byte-verified vs `apecsdev:~/zkb/pusd-shielded-pool/build4/pool4_final.zkey`);
+legacy `pool4.wasm` = 3,641,000 B `a9b4b03d…` = the v3.1 wasm; legacy
+`verification_key.json` = 3,111 B `05250429…` = their wallet-committed v2-era VK.
+RESIDUAL NIT (their "all six spellings 200" reads 3/6 as probed):
+`our-bls-deployed.fixtures.json`, `fixtures-bls12381-deployed.tar.gz`, `SHA256SUMS`
+still 404 — not a client blocker (the proving path zkey+wasm+VK is complete and
+correct); ask them to serve the three or amend the claim.
+
+**THE BUILD/DEPLOY PLAN STAGED (the owner's GO pending).** Design calls made (confirm/
+veto with the GO): **K=16** per self-service mint (the covenant stays K-parametric as
+a constructor arg, 16 at this deploy — retail granularity, 16 × 1,000-sat blank floats
+≈ 16k sats per mint, blanks giftable/resellable per record; 16 also matches the
+mainnet-machine batch precedent). **Price = fee-only, NO burn at chipnet** (no operator
+output; the payer covers fees + the floats; spam cost = fee + float lock; blank
+inflation is inert per record — NFT-only, 0 FT, empty commitment, unspendable until
+tagged; a covenant-enforced burn = a mainnet-class revisit). **The faucet = fixed
+1,000-FT claim per payment**, delivered to in1's own locking ("follows the money"),
+payer covers fees + claim dust, the faucet UTXO carries the whole genesis FT supply,
+no admin signature, race contention on the single UTXO = the natural rate limiter.
+Both covenants get the merged rejection suite (the vending 18/18 + guard 14/14
+disciplines: no-admin-signature, mint/claim-to-payer binding, shape enforcement —
+category/mutable/empty-commitment/0-FT/float — passthrough self-pinning immortality,
+redirect / third-party delivery / token-in-payment / pre-tagged blanks /
+minting-NFT theft / float siphon / count tamper / FT siphon) + BOTH-MODE VM gates
+before anything touches chain. Then: new category deploy on chipnet (anchor → mint →
+deploy: state NFT, minting NFT → born-permissionless guard, FT supply → faucet, walks,
+fuel) → OUR OWN permissionless-loop matrix FIRST (mint as a stranger payer → claim FT
+from the faucet → DEPOSIT → TRANSFER → UNSHIELD, every input VM-eval'd consensus +
+standard, fee ≥ 1 sat/B) → then the one-message facts sheet (guard + faucet
+descriptors with locking/redeem hex + K, category/anchor/mint/deploy txids, genesis
+roots, state outpoint, the witness/tx/scan recipes). The two-pool directive is
+unaffected: this is still the pool-1 family (BLS Groth16); pool 2 (PQ STARK) stays
+parked on its own pending GO. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
