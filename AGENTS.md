@@ -1018,7 +1018,35 @@ top-up confirms.
   (their `dccdc11`: wallet A's address for 12 blanks + 500k sats + 5,000 FT for their
   acceptance) — the release ship is that session's lane; do not duplicate.**
 - The Nito side's next steps: the registry import (`chipnet-bls12381-role2`-class entry),
-  the client port (§4), the browser acceptance (§8). The `scenarioOf` actionHash self-consistency
+  the client port (§4), the browser acceptance (§8).
+
+**THE STATE-CLOBBER INCIDENT + THE FULL RECOVERY (2026-12-08, later; pusd-shielded-pool
+`56cf6eb`)**: the mainnet `--dry` run passed `--state` instead of the deploy tool's
+actual `--state-out` flag → the dry OVERWROTE the chipnet state file (nothing on chain
+touched — the dry broadcasts nothing). **THE FULL RECOVERY: the op-witness generator's
+note secrets are DETERMINISTIC (rng(seed='') = sha256(':N')) — the three op generations
+replayed to the identical limbs, EVERY limb verified against the ON-CHAIN carriers
+(nf/nf/cm×3/newRoot/pv/sign + the actionHash + nullSetRootBefore, all three ops), and
+BOTH the genesis + the final state commitments match the chain's state NFTs byte-exact.
+ALL FIVE notes recovered WITH their secrets (2:300, 5:210, 6:36, 7:27, 8:27) · balance
+600 · nullSet 6 · ops 3 — NOTHING LOST.** The rebuild tool committed
+(`bls12-381/op-tooling/rebuild-chipnet-state.mjs`). NEW LANDMINES recorded in it: (a)
+**libauth's Uint8Array.toString('hex') silently returns COMMA-DECIMAL** — always binToHex
+(the Buffer-vs-Uint8Array family); (b) the `.full` op record's outNotes carry NO index
+(derive from appendIndex); (c) the deploy tool's state flag is `--state-out`.
+
+**THE MAINNET BLS POOL IS DEPLOYED (2026-12-08, the user's GO + funding executed)**:
+the top-up 150,000 sats CONFIRMED at block 980,772 (the wallet: 238,515 sats + 10 PUSD);
+the dry verified; **LIVE: anchor `49d9b3ee70889bb0854ebd5f9d6616877695e4512e8840a7cf24800893bb1ce8`
+= THE MAINNET CATEGORY** → mint `146990456f73554173147969c1659d3d0c02d42eec7ed8d0cc543ffb0c357eea`
+(minting NFT + 100M FT) → deploy `1a379ddb0538148c7b52392f7c905de3f802f79aba6dc7780506f19b06ce45cf`
+(the state NFT at the program locking `aa2002f020d6…`, the BLS genesis commitment, born
+inside the K=16 guard `aa20b9a1b52b…`); program 7,089 B sha `156cbe27…` under the mainnet
+category; the walks `aa20c57db498…` / `aa20ea5cfd21…`. State:
+`/root/bls-test/bls-pool-state.mainnet.json`. **REMAINING: the confirmations → the K=16
+guard batch → the first mainnet action (the deposit of the pool's OWN category FT —
+valueless by design, the v4h pattern; the real-PUSD migration is the user's later call) →
+the full deposit/transfer/unshield matrix on mainnet.** The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
