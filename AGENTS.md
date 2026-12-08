@@ -1137,7 +1137,25 @@ identical to the BN254 spec) + the chipnet F1 green confirmation. PENDING THE OW
 the GO on the A/B/D transfers + the Item C policy pick ((a) cadence vs (b) chipnet
 guard-key joint custody — presented honestly, non-blocking). Model 2 (the Nito-operated
 machine) — no objection: the covenant is permissionless for any blank-holder; we will
-hold their deployment to the same source-drift-pin bar they held ours to. The `scenarioOf` actionHash self-consistency
+hold their deployment to the same source-drift-pin bar they held ours to.
+
+**THE TWO-POOL PRODUCT DIRECTIVE (user, 2026-12-09, later):** the end-state is BOTH
+pools — the BLS12-381 Groth16 pool AND the PQ STARK pool — as COMPLEMENTARY offerings,
+NOT a replacement/migration chain. The user's words: "i would prefer to have BOTH pools
+… i DO NOT believe one is 'better' than the other … they will each have their advantages
+and disadvantages." This supersedes the "pool 2 = the future, Nito migrates to it"
+framing recorded at the EF event: the registry + the client hold N pools side by side
+(the multi-pool machinery — poolId scan selection, walletProverCompatible flags —
+already exists from the BN254 era), and Nito ADDS the PQ pool when it ships complete
+(nothing is ripped out). Pool 1 = the flexible daily-driver (variable amounts, full
+DEPOSIT/TRANSFER/UNSHIELD matrix, CashToken assets, $0.12/action, live + gated on both
+networks); pool 2 = the trust-minimized/PQ stronghold (no trusted setup, hash-only
+assumptions, fits today's BCH rules — but fixed-δ denominations, heavier withdrawals,
+the S5/S6/soundness-debt productization scope). The BLS24-509 question was answered
+NO for us at the same time (measured: no circom/snarkjs path, browser-dead zkey sizes,
+the pot19 ceremony class — a future re-answer if the EF disclosure ever lands on k=12
+would be the gnark BLS24-315 class or, better, just this PQ line). The un-park WORK GO
+(Phase 0/1 start) was asked at the same time — pending the user's answer. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
