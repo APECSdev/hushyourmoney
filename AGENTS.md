@@ -916,7 +916,27 @@ the user's review copy) → **FLUX PENDING** (live `/compare` 126,232 B, BLS mar
 carries `BLS12-381 DEPOSIT`).
 
 **Standing**: mainnet on the user's GO; the EF-disclosure gate at the final deploy cut;
-the MPC entropies NEVER published. The `scenarioOf` actionHash self-consistency
+the MPC entropies NEVER published.
+
+**THE MAINNET GO — GIVEN (2026-12-08, the user's one-word "GO!")**: the user waived the
+EF-disclosure gate by their explicit call (the EF post still publishes NO technical
+detail — no vector, no PoC, no CVE — the user's judgment call, recorded honestly).
+Mainnet prep landed immediately: **`--network mainnet` support across all five chain
+tools** (the v4h pattern — electrum `bch.soul-dev.com`, prefix `bitcoincash:`; commit
+`4b4e518`), a **FRESH mainnet wallet on the VPS**
+`bitcoincash:qpe0y025eflhajlg6lqqqxj9ydy5p5tvluqu5npddt`
+(`/root/bls-test/bls-wallet-mainnet.json`, mode 600, OS-CSPRNG, UNPUBLISHED — unlike the
+old published demo wallet), and the mainnet electrum verified live from the VPS
+(Fulcrum 2.1.4). **THE ONE REMAINING GATE = THE USER'S FUNDING**: the mainnet chain needs
+~230k sats for the full matrix (deploy ~2k + the K=16 guard batch ~26k + 3 action locks
+~66k each) — **the user was asked to send 0.003 BCH (~$0.56)** to the fresh wallet
+address; NO mainnet funds exist in our control (the 12 PUSD + 37k sats at the published
+qrqj0azr wallet are demo leftovers, and the 182 PUSD at the campaign wallet stays PARKED
+per the standing order — the first mainnet action deposits the pool's OWN category FT,
+valueless by design like the v4h pool-cat supply; the PUSD migration into the BLS pool is
+the user's later call). The deploy recipe on funding: keygen'd wallet → deploy
+`--network mainnet --k 16` → tagbatch → the witness → the refill → the op — the same
+pipeline the chipnet matrix proved, K=16 per the v4h mainnet economics. The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
