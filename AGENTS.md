@@ -1211,7 +1211,131 @@ standard, fee ≥ 1 sat/B) → then the one-message facts sheet (guard + faucet
 descriptors with locking/redeem hex + K, category/anchor/mint/deploy txids, genesis
 roots, state outpoint, the witness/tx/scan recipes). The two-pool directive is
 unaffected: this is still the pool-1 family (BLS Groth16); pool 2 (PQ STARK) stays
-parked on its own pending GO. The `scenarioOf` actionHash self-consistency
+parked on its own pending GO.
+
+**THE SESSION RULING — THE OPERATOR-PINNED SUPPLY MODEL IS CONDEMNED; THE MULTI-ASSET
+FEE-FROM-POOL GENERATION IS THE BUILD (owner, 2026-12-09 session close — READ FIRST
+NEXT SESSION).**
+
+**1. THE OWNER'S RULING (permanent standing order, recorded near-verbatim).** The
+operator-pinned guard — every blank of a live category mints to one key, the machine
+is a hopper that key reloads — is "100% UNACCEPTABLE IN EVERY POSSIBLE WAY … BORDERLINE
+CRIMINAL/SCAM ACTIVITY … I HOLD YOU 100% RESPONSIBLE." "NOBODY WILL EVER TRUST A POOL
+THAT CAN BE CUTOFF"; if the key is lost or the operator stops batching, everyone's
+PUSD sits readable-but-unexitable. Acknowledged in full: BOTH mainnet deployments
+shipped it (the BN254 v4h pool AND the new BLS mainnet pool) — a design failure, full
+responsibility taken. **PERMANENT ORDER: no operator key in any supply or liveness
+path, ever; no pool that can be cut off; nothing consumable per action that needs
+re-supplying.** The 2026-11-24 fee-privacy LADDER (CashShuffle/CashFusion fee blending)
+is REJECTED by the owner ("it takes away from the PRIVACY PROTECTIONS AND GUARANTEES")
+— fees must be paid INSIDE the pool, structurally. And: "I DO NOT GIVE A SHIT ABOUT
+WHAT IS THE FASTEST ROUTE — I ONLY WANT THE BEST ROUTE."
+
+**2. THE NEW GENERATION (the owner's proposal, confirmed for deploy ASAP).** ONE
+multi-asset pool: PUSD + ANY fungible CashToken + BCH, one tree, one anonymity set
+(the category is HIDDEN inside the note commitment). **ALL FEES PAID BY THE POOL:**
+the actor's own in-pool BCH notes fund the action fee — the proof binds the fee F to
+the ACTOR'S OWN notes (per-category conservation), the covenant carves EXACTLY F from
+the communal BCH holdings (exact-equality check; nothing beyond the proof's declared
+F can vanish), no public BCH output — the shortfall IS the fee. **Action shapes:
+SHIELD = the user's signed deposit input only (entry is public by definition, same as
+every shielded pool ever); TRANSFER = ZERO user inputs and ZERO user outputs (the whole
+tx is covenant UTXOs + the proof — nothing to correlate); UNSHIELD = the public payout
+output only. SINGLE TRANSACTION per action — YES** (the owner's open question,
+answered). Fee-sourcing is proof-enforced: F comes out of YOUR notes; nobody can pay
+fees with someone else's balance. Onboarding: shield PUSD, shield a BCH fee float
+(~$2–5 at ~$0.10/action funds dozens); **deposits UNLIMITED — any time, any amount,
+any token** (my earlier word "once" meant minimum-onboarding only; corrected to the
+owner).
+
+**3. THE CONSEQUENCE — THE MINT DIES.** With fees internal the fuel pair has no
+purpose → blanks die → the vending machine dies → the guard dies. Nothing is consumed
+per action (state/walks/holdings all self-perpetuate) → nothing to cut off. The
+cutoff problem is solved by REMOVAL, not by permissionless-izing the mint. **The only
+mint in the pool's life = genesis (the one-time state NFT; the category never mints
+again).** THE BORN-PERMISSIONLESS GUARD BUILD (staged earlier this session per the
+Nito handoff, with K=16/fee-only/1,000-FT-faucet calls) IS **CANCELLED — SUPERSEDED,
+DO NOT BUILD IT.** Nito's born-permissionless handoff order is superseded by this
+architecture: their client re-targets (new circuit/carrier = new witness builder +
+fixture oracle for them — bounded but real client work); their §8 acceptance runs
+against the new generation. The chipnet test-faucet idea survives only as rehearsal
+tooling if wanted; mainnet issuance = the product's own backing flow, out of pool
+scope (unchanged).
+
+**4. ANY CASHTOKEN (the owner's explicit demand for the ceremony redo).** YES for
+every FUNGIBLE category: the category is free private witness data (catHi/catLo in
+the note) — **one ceremony covers all categories forever** (the recorded original
+generalization goal, preserved and extended). Chain-side binding: the covenant reads
+the deposit input's REAL category via introspection and hashes it into the actionHash
+— the proof must match; per-category conservation = the proven anti-converter. Honest
+edges: (a) ≤2 distinct categories per action (the 2-in note shape — more tokens = more
+actions); (b) native BCH rides a reserved SENTINEL category (BCH is not a CashToken);
+(c) FUNGIBLE ONLY — NFTs (identity + commitment, not amounts) do not fit a
+value-based note; a separate future extension if ever wanted.
+
+**5. THE RECEIPTS (already built/measured — the Path B record, BN254 era).** Gate 4:
+multi6 variant (b) — note = Poseidon(6)(catHi, catLo, value, ownerPub, rho, r) — **186,007
+constraints (+2,535, +1.38% over the 183,472 single-asset)**; the anti-converter
+negative test (1 unit moved across categories) REJECTED in-circuit. Gate 5: the
+multi-category covenant — all six action shapes VM-ACCEPTED (op-cost 36,835–49,549 of
+195,200). Gate 6: the multi-asset shield CONFIRMED on chipnet (block 330459, 500,000
+of asset `98690dba…` into a pool whose poolCategory differs — the multi-asset property
+live-proven). Gate 6b: the full two-asset lifecycle (SHIELD A → SHIELD B → TRANSFER
+A+B pv=0 → UNSHIELD B) built + broadcast + VM-VERIFY OK — unconfirmed (the chipnet
+miner-war RBF era). The T9/PQ design already uses fee-from-note-value (φ inside D) —
+the principle is proven in our own research.
+
+**6. THE BUILD ORDER (the next session's mission, in order):**
+1. **THE t=6 BLS POSEIDON PARAMETERS — FIRST.** The multi-asset note is Poseidon(6);
+the banked BLS params are t=3 (R_P=57) + t=5 (R_P=60) — **t=6 DOES NOT EXIST YET.**
+One grain run (`bls12-381/grain_port.py`, validated byte-for-byte vs the official
+reference) + the S/P derivation (`derive_sp.py`, dual-oracle-validated) + the JS
+client hash port (`poseidon-bls12381.mjs` pattern).
+2. **The multi-asset BLS circuit**: the pool4_bls12381 port with Poseidon(6) notes
+(catHi/catLo/value/ownerPub/rho/r), per-category conservation + the in-circuit sort,
+THE FEE LEG (per-category delta fields in the carrier/actionHash — the 9→~11-field
+step, the same class as the 8→9 cm2 step that cost +32 B/+1,056 constraints; the
+sign field gains a burn state; the BCH sentinel) → compile -p bls12381 → **measure
+vs pot18 (262,144 bound)**. Expectation ~250–251k (247,128 + the BN254-measured
+class of delta) = margin ~11–12k — UNMEASURED until compiled. **If it exceeds 262,144:
+STOP + report** (pot19 = a NEW phase-1 ceremony, the recorded never-used fallback).
+3. **Fixtures + the witness oracle** (the multi-asset matrix: PUSD shield, BCH shield,
+PUSD transfer with the BCH fee carve, unshield).
+4. **Phase-2 zkey ceremony** on the SAME pot18_bls_final transcript (3-slot: Nito →
+Hush → the owner personally; entropies destroyed; minutes-class slots — the recorded
+timing).
+5. **The new hook/program**: the Gate-5 multi-covenant port + the exact-equality fee
+carve + the deposit-category binding (introspection → actionHash) + the tokenless BCH
+holdings leg.
+6. **Full gates re-pinned** (acceptance — incl. the NEW rejection classes: fee
+over-carve theft, cross-category converter, under/over-fee — red team, sweep; the
+harnesses are VK/category-parametric).
+7. **Chipnet dress rehearsal** (the standing rule): the full matrix through the new
+pool; a stranger/their client if ready.
+8. **The Nito supersession response** (the architecture change + client re-target) +
+the M1 nit (their `our-bls-deployed.fixtures.json` + `fixtures-bls12381-deployed.tar.gz`
++ `SHA256SUMS` still 404 on the mirror — serve or amend; not a client blocker).
+9. **MAINNET on the owner's GO** (after the rehearsal): fresh internal category, PUSD
++ any fungible CashToken + BCH, real PUSD (`2469acc5…`) migrates by ordinary shields;
+**RETIRE the v4h pool + the operator-pinned BLS mainnet pool from the product path**
+(they are immortal and can never comply). The 182-PUSD v4h recovery still needs the
+Nito-side note state (the standing ask).
+10. Site/registry records follow the deploy.
+
+**7. STILL PENDING / CARRIED (unchanged):** the two-pool directive stands (pool 1 BLS
+family + pool 2 PQ STARK coexist; the PQ Phase 0/1 GO pending separately — its status
+recap was delivered this session: T8 1-tx/12-in/98,690-B live-accepted 24/24; T9b
+regtest 272 deposits/17 flushes/299-of-300, SOUNDNESS-T9 0/0/8-fixed; the gaps = S5
+relayer + S6 browser prover + extractability proof + fixed-δ; reports self-label
+"research, not a leaderboard entry"). The Flux rollout check for the BLS content
+sweep (live `The EF Said Move` on /research/shielded-pool?). The EF-disclosure gate
+stands at any future curve move. Standing rules all unchanged (MPC entropies NEVER
+published; chipnet rehearsal mandatory; mainnet on GO; every action input VM-eval'd
+consensus + standard; fee ≥ 1 sat/B; one task = one commit + push; compute on the VPS
+`apecsdev-namecheap:/root/bls-test/`, bash cwd does not persist — absolute paths;
+ESM ignores NODE_PATH — probe scripts go INSIDE the node_modules dir).
+
+The `scenarioOf` actionHash self-consistency
 check (fixture.publicSignals[1] == actionHashOf(...)) carries over 1:1 (the same 9-field
 288-B preimage, the same 3-out carrier). All suite knobs (mutate/txMutate/evalInput/
 dropWalkB/lock3-walkA/lock4-walkB/replayNf0/tamperStateNull/tamperNewNull) map directly;
