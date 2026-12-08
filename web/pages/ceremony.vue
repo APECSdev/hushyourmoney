@@ -19,14 +19,12 @@ useOg({
 /* Scroll-reveal (shared composable). */
 useReveal()
 
-/* ── DEMO DATA ─────────────────────────────────────────────────────
-   All numbers below marked "demo" are MOCK placeholders until the
-   ceremony details are finalized. The circuit facts (constraints,
-   public inputs) are real, measured values from the Hush pool build. */
+/* ── THE CEREMONY RAN (2026-12-07) — these are the REAL numbers. The monitor below
+   remains a stylized illustration; every figure in this strip is measured. */
 const STATS = [
-    { value: '183,472', label: 'circuit constraints', note: 'measured', color: 'text-lime-300' },
+    { value: '247,128', label: 'BLS12-381 circuit constraints', note: 'measured', color: 'text-lime-300' },
     { value: '2', label: 'public inputs', note: 'measured', color: 'text-cyan-300' },
-    { value: '—', label: 'contributions so far', note: 'demo', color: 'text-violet-300' },
+    { value: '6', label: 'contributions · 3 PoT + 3 zkey · all entropies destroyed', note: 'measured', color: 'text-violet-300' },
     { value: '1-of-N', label: 'honesty assumption', note: 'by design', color: 'text-white' },
 ]
 
@@ -116,8 +114,8 @@ onBeforeUnmount(() => {
             <div class="marquee">
                 <div class="marquee-track">
                     <span v-for="n in 2" :key="n" class="marquee-seq">
-                        Perpetual Powers of τ <i>✳</i> Multi-Party Computation <i>✳</i> Groth16 <i>✳</i> BN254 <i>✳</i>
-                        Toxic Waste <i>✳</i> One Honest Participant <i>✳</i> Open Participation <i>✳</i>
+                        Perpetual Powers of τ <i>✳</i> Multi-Party Computation <i>✳</i> Groth16 <i>✳</i> BLS12-381 <i>✳</i>
+                        Toxic Waste <i>✳</i> One Honest Participant <i>✳</i> Nito → Hush → You <i>✳</i>
                     </span>
                 </div>
             </div>
@@ -136,8 +134,8 @@ onBeforeUnmount(() => {
                 <div class="reveal space-y-6 text-base leading-relaxed text-slate-100 sm:text-lg" style="transition-delay: 0.12s">
                     <p>
                         Our shielded pools use <strong class="font-semibold text-white">Groth16 proofs</strong> on the
-                        <strong class="font-semibold text-white">BN254 curve</strong> — proven on public test networks
-                        today. Groth16 requires a one-time <em>structured reference string</em> built from secret
+                        <strong class="font-semibold text-white">BLS12-381 curve</strong> — the full lifecycle proven on
+                        chipnet and mainnet. Groth16 requires a one-time <em>structured reference string</em> built from secret
                         randomness (colloquially: <strong class="font-semibold text-white">toxic waste</strong>).
                     </p>
                     <p>

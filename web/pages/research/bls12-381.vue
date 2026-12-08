@@ -1,4 +1,4 @@
-<!-- web/pages/research/bls12-381.vue — topic 06 (the curve we have not shipped on) -->
+<!-- web/pages/research/bls12-381.vue — topic 06 (the curve the pool runs on) -->
 
 <script setup lang="ts">
 /* Shared shell + styles come from layouts/research.vue (user refactor 2026-11-13). */
@@ -10,11 +10,11 @@ definePageMeta({
    NOTE: reuses the hub poster — a dedicated bls12-381 poster is a follow-up. */
 useOg({
     title: `BLS12-381 — Hush Your Money`,
-    description: `BLS12-381 on Bitcoin Cash: a reviewed on-chain Groth16 verifier at 34,229 B in 4 inputs, its cost against BN254, and why the curve choice waits on Gate 7.`,
+    description: `BLS12-381 on Bitcoin Cash: the curve the shielded pool runs on TODAY — our own three-slot ceremony, the constraint-neutral circuit port, the role-2 verifier rebuilt, and the full matrix confirmed on chipnet and mainnet.`, 
     path: '/research/bls12-381',
     image: '/posters/research.jpg',
     type: 'article',
-    imageAlt: `BLS12-381 — the 381-bit pairing-friendly curve, and what it would cost on BCH`,
+    imageAlt: `BLS12-381 — the 381-bit pairing-friendly curve the shielded pool runs on`,
 })
 
 /* Scroll-reveal (shared composable). */
@@ -41,42 +41,42 @@ const PARAMS = [
    flatten it. All values are [cited] from groth16_cashscript/verifiers.md except the
    proof sizes, which are [derived] from the point encodings. */
 
-/* ── What a BLS12-381 pool would cost ── */
+/* ── What the BLS12-381 migration cost — EXECUTED 2026-12-06 → 12-08 ── */
 const COST = [
     {
         step: 'circuit source',
-        verdict: 'small change',
-        detail: 'circom is field-generic: `circom --prime bls12381` compiles the same pool.circom. The new constraint count is UNMEASURED — it must be compiled and counted before anything else is claimed.',
+        verdict: 'DONE · constraint-neutral',
+        detail: 'circom --prime bls12381 compiles the full production circuit at 247,128 constraints (+8 over BN254\'s 247,120 — the only logic change is FieldToBE256 widening Num2Bits 254→255 for the wider field elements). The official-grain Poseidon parameters (t=3 R_P=57, t=5 R_P=60) generated from the reference script; the R2/R3 fixes in-circuit. r1cs sha256 3d8bad9a… frozen.',
         tone: 'lime',
     },
     {
         step: 'R1CS + proving key',
-        verdict: 'new, unmeasured',
-        detail: 'A different field means a different R1CS and a different proving key, even if the constraint count lands close to 183,472. No number exists until the compile runs.',
+        verdict: 'DONE · 2 pub, 174 priv',
+        detail: 'The new R1CS measured at 2 public inputs / 174 private / 245,609 wires; the frozen wasm 369ae198…. The witness oracle caught the one field-induced bug live (the Num2Bits widening — every fixture failed until it was fixed).',
         tone: 'lime',
     },
     {
         step: 'trusted setup',
-        verdict: 'NEW CEREMONY',
-        detail: 'Powers-of-Tau transcripts are curve-specific. The transcript we used — ppot_0080_18.ptau, 302,083,218 B — is BN254: the PSE repository ships phase2-bn254 and every instruction targets it. A BLS12-381 pool cannot reuse a single contribution.',
-        tone: 'rose',
+        verdict: 'DONE · our own PoT + 3 zkey slots',
+        detail: 'Powers-of-Tau transcripts are curve-specific, so we ran our own at power 18 (no public BLS12-381 Groth16 ptau exists) — three PoT slots, then three phase-2 zkey slots: Nito first, Hush second, the owner PERSONALLY third and final. All six entropies piped from /dev/urandom at run time and destroyed — never files, never published. VK sha256 c30cf2f0…; the full chain verified twice green.',
+        tone: 'lime',
     },
     {
         step: 'verifier program',
-        verdict: 'exists, reviewed',
-        detail: '34,229 B in 4 inputs, one standard transaction, reviewed 2026-10-26. The engineering is done — this is the part that is NOT a research project.',
+        verdict: 'DONE · gates green',
+        detail: 'The role-2 hook rebuilt on the bls-native-sound shape: the 7,089-B program with the pool rules inside the verifier, the six-input signature-free shape (4 miller-chunk carriers), the on-chain SHA256 nullifier-SMT walk scripts. Acceptance 29/29 · sweep 64/64 · red team 68/68 — re-run against the DEPLOYED category bytes.',
         tone: 'lime',
     },
     {
         step: 'covenant',
-        verdict: 'recompile',
-        detail: 'The covenant slices the proven public inputs at fixed witness offsets, so a different verifier means different offsets and a new redeem. Same design, new bytes.',
+        verdict: 'DONE · role 2',
+        detail: 'There is no separate covenant anymore: the pool rules ride role 2 inside the sound verifier, and the R2/R3 enforcement (the nullifier set) runs in dedicated walk-script inputs on every action. The deposit tag binds the fuel to the funded action\'s own nullifiers.',
         tone: 'lime',
     },
     {
         step: 'pool',
-        verdict: 'redeploy',
-        detail: 'New category, new covenant P2SH32, new step UTXOs. One deploy transaction — the cheap part.',
+        verdict: 'DONE · chipnet + mainnet',
+        detail: 'Deployed twice — the chipnet dress rehearsal (56f3a4e1…, the full matrix confirmed 2026-12-07) and MAINNET (49d9b3ee…, the full matrix confirmed 2026-12-08, the unshield\'s 400-FT public payout at 3ed049e6…:2, block 980,798). ≈ $0.12 per action, value-independent, 1.16–1.19 sat/B.',
         tone: 'lime',
     },
 ]
@@ -102,7 +102,7 @@ const SOURCES = [
         </NuxtLink>
 
         <p class="animate-rise mt-6 font-mono text-[0.8rem] uppercase tracking-[0.5em] text-cyan-200 sm:text-xs" style="animation-delay: 0.1s">
-            06 · the other curve
+            06 · the curve the pool runs on
         </p>
 
         <h1 class="animate-rise mt-5 font-display text-[clamp(2.4rem,8vw,5.6rem)] font-extrabold leading-[0.95] tracking-tight text-white" style="animation-delay: 0.16s">
@@ -111,14 +111,16 @@ const SOURCES = [
 
         <p class="animate-rise mt-6 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg" style="animation-delay: 0.22s">
             The 381-bit curve behind Zcash's Sapling, Ethereum's consensus layer and nChain's
-            reference verifier. On Bitcoin Cash it already has a reviewed Groth16 verifier —
-            <strong class="text-white">34,229 bytes in four inputs</strong>. This page records what it
-            would cost us, and why we have not shipped it.
+            reference verifier — and, since the Ethereum Foundation's 2026-12-06 BN254 security
+            warning, <strong class="text-white">the curve our shielded pool runs on</strong>. The role-2
+            Groth16 verifier is rebuilt on it, our own three-slot ceremony signed it, and the full
+            deposit → transfer → unshield matrix is <strong class="text-white">confirmed on chipnet and
+            mainnet</strong>. This page records what it cost — measured, not projected.
         </p>
 
         <div class="animate-rise mt-9 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 0.28s">
             <a href="#compare" class="btn-primary btn-pulse">The Comparison</a>
-            <a href="#cost" class="btn-ghost">What It Would Cost</a>
+            <a href="#cost" class="btn-ghost">What the Migration Cost</a>
         </div>
 
         <p class="animate-rise mt-10 max-w-2xl font-mono text-[0.78rem] leading-relaxed text-slate-300" style="animation-delay: 0.34s">
@@ -276,15 +278,16 @@ const SOURCES = [
         </div>
     </section>
 
-    <!-- ── 03 What a pool would cost ── -->
+    <!-- ── 03 What the migration cost ── -->
     <section id="cost" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-violet-200">03 · the cost</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-violet-200">03 · the cost — executed</p>
             <h2 class="mt-3 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
-                What a BLS12-381 Pool Would Cost
+                What the Migration Cost — Measured
             </h2>
             <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                Six steps. Only one of them is expensive, and it is not the verifier.
+                Six steps, executed 2026-12-06 → 12-08 after the EF warning. The expensive one was the
+                ceremony — and it is done.
             </p>
         </div>
 
@@ -298,45 +301,46 @@ const SOURCES = [
             </div>
         </div>
 
-        <div class="reveal mt-10 rounded-2xl border border-rose-300/40 bg-rose-300/10 px-5 py-4 font-mono text-xs leading-relaxed text-rose-100">
-            the ceremony is the wall · Powers-of-Tau transcripts are curve-specific · ours is BN254-only ·
-            a BLS12-381 pool needs its own multi-party ceremony · nothing from Gate 7 is reusable
+        <div class="reveal mt-10 rounded-2xl border border-lime-300/40 bg-lime-300/10 px-5 py-4 font-mono text-xs leading-relaxed text-lime-100">
+            the ceremony ran · our own power-18 PoT + a three-slot zkey chain · Nito first, Hush second, the owner personally third ·
+            all six entropies destroyed · the chipnet + mainnet matrices confirmed under the ceremony VK
         </div>
     </section>
 
-    <!-- ── 04 Why we have not shipped it ── -->
+    <!-- ── 04 Why this became THE pool ── -->
     <section id="why-not" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-rose-200">04 · the decision</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">04 · the decision</p>
             <h2 class="mt-3 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
-                Why This Is Not<br />a Second Pool Option
+                Why This Became<br />THE Pool, Not a Second Option
             </h2>
         </div>
 
         <div class="mt-10 grid gap-6 lg:grid-cols-3">
             <div class="fact-card reveal">
-                <h3 class="font-mono text-sm text-rose-300">two pools, two anonymity sets</h3>
+                <h3 class="font-mono text-sm text-lime-300">the EF warning closed the question</h3>
                 <p class="mt-3 text-sm leading-relaxed text-slate-200">
-                    A shielded pool is only as private as the set it hides you in. Offering the same
-                    community two pools on two curves splits that set in half — permanently — in
-                    exchange for a security delta nobody has yet quantified for us.
+                    On 2026-12-06 the Ethereum Foundation declared BN254 insecure against classical
+                    attackers. What was a "two pools, two anonymity sets" trade-off became a single
+                    decision: migrate. The security delta stopped being unquantified — the warning named
+                    the whole curve, on any chain.
                 </p>
             </div>
             <div class="fact-card reveal" style="transition-delay: 0.08s">
-                <h3 class="font-mono text-sm text-rose-300">two ceremonies</h3>
+                <h3 class="font-mono text-sm text-lime-300">one ceremony, not two</h3>
                 <p class="mt-3 text-sm leading-relaxed text-slate-200">
-                    A curve change forces a new transcript. Shipping BN254 now and BLS12-381 later means
-                    paying for two independent multi-party ceremonies — the single most expensive thing
-                    in the entire project, and the reason the Path-B decision was made before mainnet
-                    in the first place.
+                    The old "deciding earlier costs a ceremony; deciding later costs a pool" arithmetic
+                    resolved itself: the migration replaced the curve, so there is exactly one
+                    production ceremony — the three-slot chain that signed this pool's zkey.
                 </p>
             </div>
             <div class="fact-card reveal" style="transition-delay: 0.16s">
-                <h3 class="font-mono text-sm text-lime-300">so the decision belongs to Gate 7</h3>
+                <h3 class="font-mono text-sm text-lime-300">the honest caveats stand</h3>
                 <p class="mt-3 text-sm leading-relaxed text-slate-200">
-                    A production ceremony is required either way. That makes the ceremony the
-                    <em>only</em> step where the curve choice is free — decide the curve, then run one
-                    ceremony for it. Deciding earlier costs a ceremony; deciding later costs a pool.
+                    BLS12-381's own honest margins are recorded: ~126-bit per the GMT19 rating, and
+                    the IETF memo's caution that an improved attack could erode it further. The EF
+                    published no vector/PoC/CVE for BN254 — the migration is defense in depth, executed.
+                    The six-input shape is the one structural premium (~54.6 KB, ≈ $0.12 per action).
                 </p>
             </div>
         </div>
@@ -390,14 +394,15 @@ const SOURCES = [
             <details class="faq-card reveal">
                 <summary>Does a BLS12-381 pool dodge the problems we found on BN254?</summary>
                 <p>
-                    No. Neither the withdrawn densless verifier nor the covenant's missing sibling pin
-                    was curve-specific: the first is a construction, the second was our own script logic.
-                    Both are now fixed in the deployed BN254 role-2 pool — the reviewed sound verifier,
-                    with the pool rules inside role 2 and the sibling gone entirely. A BLS12-381 pool
-                    would need the same role-2 treatment; the curve is a separate axis. The 3-out v3
-                    (184,528 constraints, +0.58%) is a note-management layer, not a curve: a BLS12-381
-                    pool would need the same 3-out, deposit, nullifier-set and note-delivery work, plus
-                    its own new ceremony.
+                    Neither the withdrawn densless verifier nor the covenant's missing sibling pin
+                    was curve-specific — and both are fixed in the deployed generation, which now runs
+                    on THIS curve: the reviewed sound role-2 verifier rebuilt for BLS12-381, the pool
+                    rules inside role 2, the sibling gone, and the nullifier set additionally enforced
+                    on-chain by SHA256 SMT walk scripts on every action (the R2/R3 fixes in-circuit
+                    plus the walks). The BLS12-381 pool is not a proposal: the three-slot ceremony
+                    chain (Nito → Hush → the owner personally, all entropies destroyed) signed the
+                    zkey, and the full matrix is confirmed on chipnet and mainnet — see
+                    <NuxtLink to="/research/shielded-pool#bls-migration" class="src-link">the migration record</NuxtLink>.
                 </p>
             </details>
         </div>

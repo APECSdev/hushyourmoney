@@ -71,10 +71,10 @@ const ROSTER = {
         confirm: { big: '~10 min', sub: 'Target block time — the slowest row on this table.', chip: 'cited', src: [{ label: 'Wikipedia: BCH', href: 'https://en.wikipedia.org/wiki/Bitcoin_Cash' }] },
         consensus: { big: 'PoW · SHA-256', sub: 'Proof-of-work, same family as Bitcoin.', chip: 'cited', src: [{ label: 'Wikipedia: BCH', href: 'https://en.wikipedia.org/wiki/Bitcoin_Cash' }] },
         protocol: {
-            big: 'CashFusion CoinJoin + our ZK pool',
-            sub: 'Transparent base layer; opt-in CoinJoin privacy today (CashFusion); our Groth16 zero-knowledge shielded pool is live on testnet.',
+            big: 'CashFusion CoinJoin + our BLS12-381 ZK pool',
+            sub: 'Transparent base layer; opt-in CoinJoin privacy today (CashFusion); our Groth16 zero-knowledge shielded pool runs BLS12-381 with the full lifecycle CONFIRMED on chipnet and mainnet under a three-slot ceremony.',
             chip: 'measured',
-            src: [{ label: 'CashFusion research', href: 'https://hushyourmoney.com/research/cashfusion' }, { label: 'shielded pool research', href: 'https://hushyourmoney.com/research/shielded-pool' }],
+            src: [{ label: 'CashFusion research', href: 'https://hushyourmoney.com/research/cashfusion' }, { label: 'the migration record', href: 'https://hushyourmoney.com/research/shielded-pool#bls-migration' }],
         },
         stablecoin: {
             big: '★ NATIVE — PUSD on-chain',

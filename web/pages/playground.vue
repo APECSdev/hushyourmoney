@@ -66,7 +66,7 @@ const EXPERIMENTS = [
         badge: 'badge-done',
         numClass: 'topic-lime',
         to: '/research/shielded-pool',
-        body: 'The flagship Groth16 pool — two deployed verifier generations plus the 3-out v3 (184,528 constraints; verifier/hook/witness built; a chipnet demo pool is live); the current pool runs the pool rules inside the reviewed on-chain verifier. The browser acceptance passed; the 3-out demo SHIELD, TRANSFER and UNSHIELD are confirmed.',
+        body: 'The flagship Groth16 pool — three deployed generations. The current BLS12-381 pool runs the pool rules inside a sound on-chain verifier, with the full deposit → transfer → unshield matrix CONFIRMED on chipnet and mainnet under our three-slot ceremony (the EF-warning migration, one week end to end). The browser acceptance passed on the BN254 generation; the BLS chipnet acceptance is the Nito side\'s next step.',
         meta: 'EXP-04 · flagship research · 3-out v3 measured',
     },
     {
@@ -139,7 +139,7 @@ const REAL_VS_MOCK = [
     { what: 'G2b transactions', verdict: 'real', cls: 'badge-live', detail: 'Chipnet funding and round transactions, linked to Selene. The only chain transactions in the gate record.' },
     { what: 'G3 / G3L txids', verdict: 'dry-run', cls: 'badge-wait', detail: 'Harness txids, not broadcast. The rounds used fixture UTXOs.' },
     { what: 'Mainnet fusion beta', verdict: 'not built', cls: 'badge-wait', detail: 'G4 is pending; no production fusion UI exists yet.' },
-    { what: 'Shielded pool', verdict: 'live on chipnet', cls: 'badge-done', detail: 'The role-2 pool is live on chipnet with a confirmed browser lifecycle; the 3-out v3 is measured and deployed as a chipnet demo (184,528 constraints; SHIELD e847ef56… → TRANSFER ef64f3dd… → UNSHIELD ec31a41c…); the 400 FT transfer note is undelivered; four failed locks are stuck, one is sweepable. See /research/shielded-pool#notes-management.' },
+    { what: 'Shielded pool', verdict: 'live on chipnet + mainnet', cls: 'badge-done', detail: 'The BLS12-381 generation-3 pool: the full deposit → transfer → unshield matrix CONFIRMED on chipnet (2771bfc3… → 213d5011… → 42d2d655…) and on MAINNET (a3dfd7aa… → a84c299c… → 3ed049e6…, the 400-FT public payout confirmed) under the three-slot ceremony. The BN254 generations are historical — see the migration record at /research/shielded-pool#bls-migration.' },
     { what: '3-out v3', verdict: 'measured · chipnet demo', cls: 'badge-live', detail: '184,528 constraints (+1,056, +0.58%), 201-B carrier, 9-field actionHash. The 1-of-1 demo setup, 3-out verifier (7,310/7,848 B), 201-B hook (39,082/37,930 op), 3-out witness, acceptance 21/21, red team 146/0 and a demo pool (SHIELD e847ef56… → TRANSFER ef64f3dd… → UNSHIELD ec31a41c…) are built; the new MPC (Gate 7) and the Nito client UI remain, while the 3-out blank path is live (vending aa2020bd…, first stranger buy 569a6e6d…, block 348,775); the 3-out witness path is built and byte-exact, and the proving assets are live.' },
 ]
 

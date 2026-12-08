@@ -23,21 +23,27 @@ useReveal()
    Every value below is a live measurement with a recorded source
    (session log / on-chain decode / snarkjs output). No estimates. */
 const STATS = [
-    { value: 'LIVE', label: 'the permanent pool · mainnet · REAL PUSD lifecycle complete', tag: 'measured · 2026-11-27', color: 'text-lime-300' },
-    { value: '3×', label: 'ceremony contributions · Nito → Hush → third · final VK f6b49cc0…', tag: 'measured', color: 'text-white' },
-    { value: '247,120', label: 'constraints · v3 circuit (append proven in-circuit + deposit path)', tag: 'measured', color: 'text-violet-300' },
-    { value: '183,472', label: 'constraints · 2-out circuit', tag: 'measured', color: 'text-lime-300' },
-    { value: '184,528', label: 'constraints · 3-out circuit (deployed demo)', tag: 'measured', color: 'text-lime-300' },
-    { value: '+0.58%', label: '3-out delta vs 2-out', tag: 'measured', color: 'text-cyan-300' },
-    { value: '2', label: 'public inputs', tag: 'measured', color: 'text-cyan-300' },
-    { value: '27,624 B', label: 'reviewed sound verifier · deployed', tag: 'cited + measured', color: 'text-white' },
-    { value: '7,834 B', label: 'deployed program · pool rules inside the verifier', tag: 'measured', color: 'text-violet-300' },
-    { value: '20/20', label: 'acceptance suite · theft replay rejects', tag: 'measured', color: 'text-lime-300' },
-    { value: '146/0', label: 'red-team runs rejected · deployed program', tag: 'measured', color: 'text-white' },
+    { value: 'BLS12-381', label: 'the current curve · Groth16 · mainnet live', tag: 'measured', color: 'text-lime-300' },
+    { value: '247,128', label: 'constraints · the migrated circuit (field-swap neutral)', tag: 'measured', color: 'text-lime-300' },
+    { value: '7,089 B', label: 'deployed BLS program · pool rules inside the verifier', tag: 'measured', color: 'text-violet-300' },
+    { value: '29/29 · 64/64 · 68/68', label: 'acceptance · sweep · red team — the deployed-build gates', tag: 'measured', color: 'text-white' },
+    { value: '3+3', label: 'ceremony contributions · PoT + zkey · all entropies destroyed', tag: 'measured', color: 'text-cyan-300' },
+    { value: '6/6', label: 'actions confirmed · chipnet + mainnet matrices', tag: 'measured', color: 'text-lime-300' },
+    { value: '≈ $0.12', label: 'per pool action · value-independent · 1.16–1.19 sat/B', tag: 'measured', color: 'text-white' },
+    { value: '27,624 B', label: 'the prior BN254 verifier · generation 2', tag: 'cited + measured', color: 'text-slate-400' },
+    { value: '247,120', label: 'the prior BN254 v3 circuit · now historical', tag: 'measured', color: 'text-slate-400' },
+    { value: '20/20 · 146/0', label: 'the generation-2 gates · historical', tag: 'measured', color: 'text-slate-400' },
 ]
 
 /* ── Measured results table ──────────────────────────────────────── */
 const RESULTS = [
+    { q: 'THE MIGRATION · the EF disclosure', v: 'On 2026-12-06 the Ethereum Foundation published a security warning declaring BN254 insecure against CLASSICAL (non-quantum) attackers — "Rollups, bridges and applications using BN254 proofs, on any chain, should re-examine their defence in depth" (no vector, no PoC, no CVE published with it). Every BN254 pool on this site — including our own deployed ones — fell inside that class. Our response, executed in one week: the full BLS12-381 migration below.', src: 'blog.ethereum.org/2026/12/06/bn254-security-warning (Drake & Sanso) · our migration record 2026-12-06 → 12-08', href: 'https://blog.ethereum.org/2026/12/06/bn254-security-warning' },
+    { q: 'The BLS12-381 circuit (generation 3)', v: '247,128 constraints (194,649 nonlinear + 52,479 linear — +8 over BN254\'s 247,120; the field swap is constraint-neutral, the only logic change is FieldToBE256 widening Num2Bits 254→255) · 2 public inputs · 174 private · 245,609 wires · the official-grain Poseidon (t=3 R_P=57, t=5 R_P=60) · the R2 (nullifier doubling) + R3 (free newRoot) fixes IN CIRCUIT · the nullifier set additionally enforced ON CHAIN by SHA256 SMT walk scripts', src: 'circuits/pool4_bls12381.circom · r1cs sha256 3d8bad9a… (frozen) · bls12-381/ workspace', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/bls12-381' },
+    { q: 'The BLS12-381 ceremony', v: 'Our own powers-of-tau at power 18 (no public BLS12-381 Groth16 ptau exists) — three PoT slots, then three phase-2 zkey slots: Nito first, Hush second, the owner PERSONALLY third and final. All six entropies live-piped from /dev/urandom and destroyed, never files, never published. VK sha256 c30cf2f0…; the wasm frozen at 369ae198…; the full chain verified twice green.', src: 'docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md — every contribution hash recorded', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md' },
+    { q: 'The deployed BLS verifier + gates', v: 'The bls-native-sound build: program 7,089 B with the pool rules inside role 2 (the six-input shape — 4 miller-chunk carriers) · acceptance 29/29 · funded-scenario sweep 64/64 (0 failed) · extended red team 68/68 (0 accepted, 45 owner checks) — RE-RUN against the DEPLOYED category bytes with the fresh reports pinning the deployed lockings (the deployed-build gate rerun, 2026-12-08).', src: 'bls12-381/verifier-build/pool-{sweep,redteam}-bls-deployed-report.json · the Nito review F1 correction executed', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/bls12-381/verifier-build' },
+    { q: 'THE CHIPNET MATRIX · generation 3', v: 'All three lifecycle actions CONFIRMED under the ceremony VK: DEPOSIT 2771bfc3… (54,673 B, fee 65,000 = 1.19 sat/B, 1,000 FT in) → TRANSFER 213d5011… (55,489 B, pv=0) → UNSHIELD 42d2d655… (54,600 B — the 400-FT PUBLIC PAYOUT confirmed at 42d2d655…:2). Every action: the six-input signature-free spend, every input VM-accepted consensus + standard before broadcast.', src: 'chipnet 2026-12-07 · explorer links live', href: 'https://explorer.selene.cash/tx/2771bfc3fda25d78d046c9f32a6d884f1fee9afcfa8b2bc336d4371479c95697?network=chipnet' },
+    { q: 'THE MAINNET MATRIX · generation 3', v: 'The identical pipeline on mainnet, zero code changes — only the category pins: anchor 49d9b3ee… (the category) → mint 14699045… → deploy 1a379ddb… (born inside the K=16 minting guard) → DEPOSIT a3dfd7aa… (54,625 B, fee 65,000) → TRANSFER a84c299c… (54,673 B) → UNSHIELD 3ed049e6… (54,984 B — the 400-FT payout confirmed at 3ed049e6…:2, block 980,798). Final state: 600 FT shielded, 5 notes, 6 nullifier keys. The BLS12-381 pairing verification ran ON MAINNET under the three-contribution ceremony VK.', src: 'mainnet 2026-12-08 · explorer links live', href: 'https://explorer.selene.cash/tx/3ed049e6d227a215c67a5b891d801b4fbb17b64a29da3c043a2affc252c9bf60?network=mainnet' },
+    { q: 'Cost per action · generation 3', v: '≈ $0.12 per pool action (64–65k sats at 1.16–1.19 sat/B) — VALUE-INDEPENDENT: 1 FT or 100,000 FT costs the same, because the fee pays for the ~54.6 KB of zero-knowledge witness, not the transfer. The BLS premium over the BN254 generation\'s ≈ $0.06 is the 4th carrier input + longer witnesses. A plain transparent CashToken transfer costs the same sub-cent class as plain BCH.', src: 'measured on our own chipnet + mainnet runs, 2026-12-07/08 · /compare carries the full table', href: '/compare' },
     { q: 'Circuit (single-asset)', v: '183,472 constraints · 107 private inputs · 181,959 wires', src: 'snarkjs r1cs info build256/pool.r1cs', href: 'https://github.com/APECSdev/pusd-shielded-pool' },
     { q: 'Circuit (3-out v3)', v: '184,528 constraints (+1,056, +0.58%) · 112 private inputs · 183,017 wires · 2 public inputs · 20.2 s compile', src: 'circom 2.2.3 --O2 on apecsdev, 2026-11-26 · circuits/pool3.circom', href: 'https://github.com/APECSdev/pusd-shielded-pool/blob/master/circuits/pool3.circom' },
     { q: '3-out carrier + actionHash', v: 'carrier 169 → 201 B · actionHash 8 → 9 fields (cm2) · action +32 B · r1cs 39,449,264 B · wasm 3,380,815 B', src: 'measured 2026-11-26 · v3 design', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/ROLE2-3OUT-V3-DESIGN.md' },
@@ -340,6 +346,34 @@ const NETQ = '?network=chipnet'
 const MAINNET_NETQ = '?network=mainnet'
 const POOLS = [
     {
+        name: 'mainnet-role2-pool-bls12381',
+        cat: '49d9b3ee…1ce8',
+        catFull: '49d9b3ee70889bb0854ebd5f9d6616877695e4512e8840a7cf24800893bb1ce8',
+        locking: 'aa2002f0…c6df',
+        lockingFull: 'aa2002f020d6bb913fd526f899189466af5f8ebd396c6a4f582ee82bfc80238c6fdf87',
+        root: 'the BLS genesis (LE32(zh_bls[20]) ‖ EMPTY_NULL_ROOT)',
+        firstOp: 'DEPLOYED 2026-12-08 · generation 3 · BLS12-381 · block 980,777',
+        tx: '1a379ddb…45cf',
+        txFull: '1a379ddb0538148c7b52392f7c905de3f802f79aba6dc7780506f19b06ce45cf',
+        badge: 'badge-done',
+        badgeLabel: 'deployed · current · MAINNET · BLS12-381',
+        note: 'THE CURRENT GENERATION: the BLS12-381 pool, deployed on mainnet after the Ethereum Foundation\'s 2026-12-06 BN254 security warning. Program 7,089 B with the pool rules inside role 2, the six-input signature-free shape (4 miller-chunk carriers), the R2/R3 fixes in-circuit PLUS the on-chain SHA256 nullifier-SMT walk scripts, born inside the K=16 minting guard (the batch 4926a4f6…). The FULL matrix CONFIRMED under the three-contribution ceremony VK (Nito → Hush → the owner personally; all six entropies destroyed): DEPOSIT a3dfd7aa… → TRANSFER a84c299c… → UNSHIELD 3ed049e6… (the 400-FT public payout confirmed at 3ed049e6…:2, block 980,798; final state 600 FT shielded). Fees ≈ $0.12 per action, value-independent, 1.16–1.19 sat/B.',
+    },
+    {
+        name: 'chipnet-role2-pool-bls12381',
+        cat: '56f3a4e1…b94f',
+        catFull: '56f3a4e1e6fb1ca7bf53230fb8dc7a8da432102399ffe0280891c244a9efb94f',
+        locking: 'aa20172e…3ef8',
+        lockingFull: 'aa20172e0095513d5f078d0f702e3b370bf3a4f9fa10b5ab67070d2b44d9822de3ef87',
+        root: 'the BLS genesis (LE32(zh_bls[20]) ‖ EMPTY_NULL_ROOT)',
+        firstOp: 'DEPLOYED 2026-12-07 · generation 3 · BLS12-381 · the dress rehearsal',
+        tx: '22258f58…f2a0',
+        txFull: '22258f58930476c9c957b9a165ad8f40412452ba41996c04267aadcaf215f2a0',
+        badge: 'badge-done',
+        badgeLabel: 'dress rehearsal · BLS12-381 · passed',
+        note: 'The BLS12-381 dress rehearsal, one day before mainnet: the same program (7,089 B under this category\'s pins), the K=64 guard, and the full matrix CONFIRMED — DEPOSIT 2771bfc3… → TRANSFER 213d5011… → UNSHIELD 42d2d655… (the 400-FT payout at 42d2d655…:2). This is the pool the nito.cash client integration handoff targets (docs/BLS12-381-CHIPNET-HANDOFF-2026-12-08-NITO.md).',
+    },
+    {
         name: 'mainnet-pusd-v4h-permanent',
         cat: '324b1dbf…5814',
         catFull: '324b1dbfb05c605937f7e68f62210102beacc8b0ece0537e5bde04e90a875814',
@@ -350,8 +384,8 @@ const POOLS = [
         tx: '61022b8b…f944',
         txFull: '61022b8b46087f2a5c5b49ae9782d05a316807726cc078995b2291e500efc944',
         badge: 'badge-done',
-        badgeLabel: 'deployed · current · MAINNET',
-        note: 'THE PERMANENT POOL: the C architecture — a fresh valueless pool category (state NFT + 16 guard blanks) with the ASSET (real 2469acc5… PUSD, a category we do not own) riding the H-covenant holdings/deposit pair. 96-B state commitment [noteRoot ‖ nullSetRoot ‖ balance]. The FULL lifecycle ran on mainnet with REAL PUSD under the three-contribution chain (final VK f6b49cc0…): DEPOSIT 5b54fb97… (pv=100, the previously-frozen $1 unfrozen INTO the pool) → TRANSFER 63ccd3db… (pv=0) → UNSHIELD d8a93aa2… (pv=10 paid out publicly). Every action: 7 signature-free inputs, VM-evaluated in both modes pre-broadcast, merkle-proof confirmed. The chipnet dress rehearsal ran first (deposit 5fca6027… → transfer df6e80c0… → unshield 6c930969…, all confirmed). Proving assets: role2-proving-assets-v3-v1.',
+        badgeLabel: 'BN254 · superseded by generation 3',
+        note: 'THE PERMANENT POOL (BN254, superseded by the BLS12-381 generation above after the EF warning): the C architecture — a fresh valueless pool category (state NFT + 16 guard blanks) with the ASSET (real 2469acc5… PUSD, a category we do not own) riding the H-covenant holdings/deposit pair. 96-B state commitment [noteRoot ‖ nullSetRoot ‖ balance]. The FULL lifecycle ran on mainnet with REAL PUSD under the three-contribution chain (final VK f6b49cc0…): DEPOSIT 5b54fb97… (pv=100, the previously-frozen $1 unfrozen INTO the pool) → TRANSFER 63ccd3db… (pv=0) → UNSHIELD d8a93aa2… (pv=10 paid out publicly). Every action: 7 signature-free inputs, VM-evaluated in both modes pre-broadcast, merkle-proof confirmed. The chipnet dress rehearsal ran first (deposit 5fca6027… → transfer df6e80c0… → unshield 6c930969…, all confirmed). Proving assets: role2-proving-assets-v3-v1.',
     },
     {
         name: 'chipnet-role2-pool-v4h-rehearsal',
@@ -392,7 +426,7 @@ const POOLS = [
         tx: '2eaeb97f…83b8',
         txFull: '2eaeb97fc85b2ff0fdd6c6afd1d807f8a715bd92a40258fae9f0e6ce50fe83b8',
         badge: 'badge-done',
-        badgeLabel: 'chipnet current · superseded on mainnet by v4h',
+        badgeLabel: 'BN254 · superseded',
         note: 'The current generation: the pool rules run INSIDE the independently reviewed sound verifier as a role-2 hook (program 7,834 B, locking aa203e40…). Signature-free 3-input actions — every pool UTXO spends the one program P2SH32; there is no separate covenant and no step fleet. Deposit tags (checks 4c+4g) bind the fuel to the funded action\'s own nullifiers — the theft replay REJECTS at 4g. Minting guard + permissionless blank vending live (see above). Full lifecycle confirmed: SHIELD 9d9aa97a… → TRANSFER 5262417b… → UNSHIELD 250,000 e54d19fb… (payout executed), each broadcast atomically with its tagged lock. Under OUR solo-ceremony VK (sha256 05250429…). The nito.cash browser acceptance then ran the full lifecycle through the real UI: SHIELD 1ca58773… → TRANSFER 50644d00… → UNSHIELD f52008f4… (state 760,400 FT, 44 leaves; wallet A 19,986,800 + 600 FT). The 400 FT transfer note is undelivered; four failed locks (1,200 FT + 120,000 sats) are stuck, one (3db76294…, 1,000 FT + 30,000 sats) is sweepable. The 3-out v3 is the next generation — see Notes Management.',
     },
     {
@@ -558,9 +592,10 @@ const LIFECYCLE = [
 
             <div class="animate-rise mt-8 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 0.5s">
                 <span class="status-chip status-lime">live on mainnet</span>
+                <span class="status-chip status-lime">BLS12-381 · generation 3</span>
                 <span class="status-chip status-cyan">no consensus changes</span>
                 <span class="status-chip status-violet">asset-generic — category is a private witness</span>
-                <span class="status-chip status-lime">reviewed sound verifier — deployed</span>
+                <span class="status-chip status-lime">sound verifier — deployed</span>
             </div>
 
             <div class="animate-rise mt-10 flex flex-col items-center gap-4 sm:flex-row" style="animation-delay: 0.58s">
@@ -569,6 +604,10 @@ const LIFECYCLE = [
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4">
                         <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
+                </a>
+
+                <a href="#bls-migration" class="btn-ghost">
+                    The BLS12-381 Migration
                 </a>
 
                 <a href="#architecture" class="btn-ghost">
@@ -652,17 +691,56 @@ const LIFECYCLE = [
                 </div>
                 <div class="reveal rounded-2xl border border-rose-400/20 bg-rose-400/[0.06] p-5">
                     <h3 class="font-display text-base font-bold text-rose-200">Posture — read this</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-300">The permanent pool holds REAL PUSD at demo scale (~$0.90 shielded at this writing). The setup is a three-contribution chain — stronger than every prior demo, but the MPC is small and the entropies are unpublished; treat this as Preview v0, not production. The earlier "dead pool" disclosure on this page is superseded by the measured record above: the deployed program was correct; the failure was tooling. The R2/R3/F6 disclosures below remain the governing context for every generation before v4h.</p>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-300">The permanent pool holds REAL PUSD at demo scale — as a BN254 pool it is now SUPERSEDED by the generation-3 BLS12-381 deployment above: the Ethereum Foundation's 2026-12-06 warning covers every deployed BN254 pool, including this one. The earlier "dead pool" disclosure on this page is superseded by the measured record above: the deployed program was correct; the failure was tooling. The R2/R3/F6 disclosures below remain the governing context for every generation before v3.</p>
                 </div>
             </div>
         </section>
 
         <!-- ── Featured: the CURRENT pool (role-2, deposit-tagged) ── -->
+        <section id="bls-migration" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">generation 3 · the BLS12-381 migration · live on mainnet</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                The EF Said Move.<br />We Moved.
+            </h2>
+            <p class="mt-5 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">
+                On <strong class="text-white">2026-12-06</strong> the Ethereum Foundation published a BN254 security
+                warning — the curve is insecure against <strong class="text-white">classical (non-quantum) attackers</strong>, and
+                "rollups, bridges and applications using BN254 proofs, on any chain" should re-examine their defences.
+                That class included every pool on this page. Within one week we ran the full migration the warning demanded:
+            </p>
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the circuit</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">The field swap to BLS12-381 is constraint-neutral — 247,128 constraints (+8 for the wider field-element encoding), the official-grain Poseidon, the R2/R3 fixes in-circuit, the official zero-hash ladder.</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the ceremony</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">Our own power-18 powers-of-tau (no public BLS12-381 Groth16 transcript exists), then the phase-2 zkey — three slots each: Nito first, Hush second, <strong class="text-white">the owner personally third and final</strong>. All six entropies destroyed.</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the gates</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">Acceptance 29/29 · funded-scenario sweep 64/64 · extended red team 68/68 — re-run against the DEPLOYED category bytes, the fresh reports pinning the deployed lockings (the Nito review's F1 finding, corrected and executed same-day).</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the deployments</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">The full deposit → transfer → unshield matrix CONFIRMED on chipnet (2026-12-07) and then on MAINNET (2026-12-08) — the identical pipeline, zero code changes, only the category pins. Every tx linked in the results table.</p>
+                </div>
+            </div>
+            <p class="mt-6 max-w-3xl text-sm leading-relaxed text-slate-300">
+                The six-input shape is the one structural premium: BLS12-381's pairing needs a fourth miller-chunk
+                carrier input, so each action is ~54.6 KB (vs the BN254 generation's ~28 KB) at ≈ $0.12 — the fee is
+                value-independent, and the on-chain nullifier SMT (the R2/R3 enforcement) now runs in dedicated walk
+                scripts on every action. The honest ledger on the old BN254 PUSD: the user's transparent funds were
+                recovered to the new wallet; the shielded BN254 remainder stays parked per the owner's standing order,
+                with ~95 base units permanently dead (dead-session note secrets — recorded in the Nito review exchange).
+            </p>
+        </section>
+
         <section id="role2" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
             <div class="reveal text-center">
-                <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">live · chipnet · the current generation</p>
+                <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">generation 2 · BN254 · the architecture that survives in generation 3</p>
                 <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
-                    The Current Pool:<br />Rules Inside the Verifier
+                    The Generation-2 Pool:<br />Rules Inside the Verifier
                 </h2>
                 <p class="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-100 sm:text-lg">
                     The successor to every pool below: the independently reviewed
@@ -954,7 +1032,7 @@ const LIFECYCLE = [
             <div id="architecture" class="reveal mt-24 text-center">
                 <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">03 · the machine</p>
                 <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">Architecture</h2>
-                <p class="mt-3 font-mono text-xs text-slate-200">generation 1 — verifier as sibling inputs · rendered from GENERALIZED-SHIELDING.md / COVENANT-DESIGN.md · the current generation is diagrammed in the role-2 section above</p>
+                <p class="mt-3 font-mono text-xs text-slate-200">generation 1 — verifier as sibling inputs · rendered from GENERALIZED-SHIELDING.md / COVENANT-DESIGN.md · generation 2 is diagrammed in the role-2 section above · generation 3 (BLS12-381, the current) carries the same role-2 architecture forward</p>
             </div>
 
             <div class="reveal mt-12">
@@ -1184,7 +1262,7 @@ const LIFECYCLE = [
                     Notes Management<br />The 3-Output Generation
                 </h2>
                 <p class="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-100 sm:text-lg">
-                    The current pool is <strong class="font-semibold text-white">2-in / 2-out</strong>. The v3
+                    The generation-2 pool is <strong class="font-semibold text-white">2-in / 2-out</strong>. The v3
                     <strong class="font-semibold text-white">3-out</strong> circuit adds one output note:
                     a SHIELD can create two wallet-owned notes plus the Hush change in one action, and a
                     TRANSFER can split change cleanly. It is the <strong class="font-semibold text-white">note-management
@@ -1662,7 +1740,7 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                         terminal's carried-R predicate compares a value with itself instead of checking the
                         B endpoint (finding F6). Every pool deployed before 2026-11-24 — gate3, gate6,
                         gate6b, mainnet, nito v2/v4 — still runs it, and that record stands. The
-                        <strong class="text-white">current pool does not</strong>: it runs the independently
+                        <strong class="text-white">role-2 pools do not</strong>: they run the independently
                         reviewed <span class="font-mono text-xs">bch-groth16-bn254-sound-native</span>
                         (27,624 B, reviewed 2026-10-26), which verifies the same relation under the same
                         verifying key — no new trusted setup — with the pool rules as a role-2 hook.
@@ -1891,7 +1969,7 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                 <details class="faq-card reveal">
                     <summary>Is the on-chain verifier sound?</summary>
                     <p>
-                        The current pool's verifier is the reviewed sound build
+                        The generation-2 pool's verifier is the reviewed sound build
                         (<span class="font-mono text-xs">bch-groth16-bn254-sound-native</span>, 27,624 B,
                         3 inputs, one standard tx, independently reviewed 2026-10-26): every
                         accept-relevant value is computed on-chain, a baked VK constant, hash-committed
@@ -1909,7 +1987,7 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                 <details class="faq-card reveal">
                     <summary>What is the 3-out / Notes Management?</summary>
                     <p>
-                        The current pool is 2-in/2-out. The v3 3-out circuit is measured at
+                        The generation-2 pool is 2-in/2-out. The v3 3-out circuit is measured at
                         184,528 constraints (+1,056, +0.58%) and adds a third out-note: a SHIELD can
                         create two wallet-owned notes plus the Hush change, and a TRANSFER can split
                         change cleanly. It is the note-management layer, not the whole solution: the

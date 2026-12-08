@@ -10,7 +10,7 @@ definePageMeta({
    NOTE: reuses the hub poster — a dedicated bn254 poster is a follow-up. */
 useOg({
     title: `BN254 — Hush Your Money`,
-    description: `BN254 (alt_bn128): the curve the shielded pool was built on — circuit, verifier generations, measured op-costs, the setup transcript, and the withdrawal.`,
+    description: `BN254 (alt_bn128): the curve the shielded pool was built on — and migrated off after the Ethereum Foundation's 2026-12-06 security warning. The full record: circuit, verifier generations, costs, the withdrawal, and the BLS12-381 succession.`,
     path: '/research/bn254',
     image: '/posters/research.jpg',
     type: 'article',
@@ -113,7 +113,7 @@ const SOURCES = [
         </NuxtLink>
 
         <p class="animate-rise mt-6 font-mono text-[0.8rem] uppercase tracking-[0.5em] text-violet-200 sm:text-xs" style="animation-delay: 0.1s">
-            05 · the curve we shipped on
+            05 · the curve we migrated off
         </p>
 
         <h1 class="animate-rise mt-5 font-display text-[clamp(2.6rem,9vw,6.2rem)] font-extrabold leading-[0.95] tracking-tight text-white" style="animation-delay: 0.16s">
@@ -121,11 +121,14 @@ const SOURCES = [
         </h1>
 
         <p class="animate-rise mt-6 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg" style="animation-delay: 0.22s">
-            The 254-bit pairing-friendly curve the shielded pool was built on — Ethereum's
-            <code class="text-violet-200">alt_bn128</code>, circom's default, and the curve with the
-            cheapest on-chain verifier anyone has measured on Bitcoin Cash. This page records what it
-            costs, what it gives up, the one verifier generation we had to retract, and the reviewed
-            generation that replaced it — now deployed on chipnet.
+            The 254-bit pairing-friendly curve the shielded pool was BUILT on — and, after the
+            Ethereum Foundation's <strong class="text-white">2026-12-06 security warning</strong> declared
+            it insecure against classical (non-quantum) attackers, the curve we
+            <strong class="text-white">migrated off within one week</strong>. This page records what it
+            cost, what it gave up, the one verifier generation we had to retract, the reviewed generation
+            that replaced it — and the BLS12-381 generation that superseded the whole curve. Every BN254
+            pool we deployed is historical now; the current pool runs on
+            <NuxtLink to="/research/bls12-381" class="src-link">BLS12-381</NuxtLink>.
         </p>
 
         <div class="animate-rise mt-9 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 0.28s">
@@ -533,13 +536,18 @@ const SOURCES = [
             <details class="faq-card reveal">
                 <summary>Is BN254 still the right choice after all this?</summary>
                 <p>
-                    It is the deployed choice — the chipnet role-2 pool runs the reviewed sound BN254
-                    verifier — and for a reason that is not about the curve: it is the smallest sound
-                    verifier that exists, it is reviewed, and it needed no new ceremony. The curve
-                    decision that actually matters is the one made alongside
-                    Gate 7, because that is the step which forces a new transcript either way. See
-                    <NuxtLink to="/research/bls12-381" class="src-link">/research/bls12-381</NuxtLink>
-                    for the comparison.
+                    <strong class="text-white">No — and it is no longer ours.</strong> On 2026-12-06 the Ethereum
+                    Foundation published a security warning declaring BN254 insecure against classical
+                    (non-quantum) attackers — "rollups, bridges and applications using BN254 proofs, on any
+                    chain, should re-examine their defence in depth" — with no vector, PoC or CVE published
+                    alongside it. Every pool on our record fell inside that class. The response was executed,
+                    not planned: the BLS12-381 migration ran the same week — a new ceremony (our own power-18
+                    powers-of-tau plus a three-slot phase-2 chain), the constraint-neutral circuit port, the
+                    role-2 verifier rebuilt, all gates re-run against the deployed bytes, and the full
+                    deposit → transfer → unshield matrix confirmed on chipnet and then on MAINNET under the
+                    ceremony VK. See
+                    <NuxtLink to="/research/bls12-381" class="src-link">/research/bls12-381</NuxtLink> and
+                    <NuxtLink to="/research/shielded-pool#bls-migration" class="src-link">the migration record</NuxtLink>.
                 </p>
             </details>
 
