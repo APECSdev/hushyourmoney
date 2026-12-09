@@ -183,8 +183,8 @@ to the Hush side (the hand-back pattern); we re-verify the chain (#1 → Circuit
 | slot | party | input → output | contribution hash | date |
 |---|---|---|---|---|
 | setup | Hush | r1cs + `pot18_bls_final.ptau` → `pool-multi6_bls_0000.zkey` | `d2c1f7ee…988ab566` (the slot-1 challenge) | 2026-12-10 |
-| #1 | Nito | 0000 → 0001 | **[AT RUN]** | — |
-| #2 | Hush | 0001 → 0002 | **[AT RUN]** | — |
+| #1 | Nito | 0000 → 0001 | `5739aded 681f6c64 20adad4a 260626ba / ef47c08d 1af1ca59 df0f6faf a0b3c5c2 / d782b05f 97d2f8b1 18b392d1 5d470c6e / b58755d8 f9ee296c 9054b197 cde5bc4f` | 2026-12-10 — sha256(0001) `081a88ca7dace0d54ee96c39da2afb02beb9a2d2fcafa257bf3d3d8520be8290`; Hush-side re-verify: the printed hash matches the chain walk, "ZKey Ok!"; their record nito.cash `5717d8c` |
+| #2 | Hush | 0001 → 0002 | `6b20838e 74504849 b95d4f83 5b87b26a / 545e231c 15ac7fcf 1184b518 e0f86216 / 2d4b5c15 90513baf 85c8f25c 5ca2deb9 / 26327744 bf9853f3 eab511b3 82383938` | 2026-12-10 — sha256(0002) `b8f52634180ea852db5e00bc7f8eef045079984aede373a8fe55546bcf1e958e` (149,841,936 B); the run consumed the circuit-hash block embedding the setup challenge `d2c1f7ee…988ab566`; full-chain verify `#2 → #1 → setup → ZKey Ok!`; staged for slot 3 at `/tmp/pool-multi6_bls_0002.zkey` on the owner's host (sha-verified in transit) |
 | #3 | USER (final, personally) | 0002 → `pool-multi6_bls_final.zkey` | **[AT RUN]** | — |
 | close | Hush | full-chain verify + VK export | **"ZKey Ok!"** | — |
 

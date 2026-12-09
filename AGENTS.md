@@ -1411,11 +1411,33 @@ called the 6-field note's permutation "t=6" — WRONG per circomlib's state t = 
 convention; the correct target is t=7 (R_P=63), as recorded in the bls12-381 README
 addendum + ceremony package §5.1.**
 
-**Next after slot 1:** Hush slot 2 → the owner's personal slot 3 (final) → full-chain
-verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant port
-(the packed-layout carrier slices, the deposit-category binding by introspection, the
-fee carve from pool UTXO sats) → the gates re-pinned under the new rejection classes →
+**Next after slot 1:** ~~Hush slot 2~~ DONE — see below → the owner's personal slot 3 (final) →
+full-chain verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant
+port (the packed-layout carrier slices, the deposit-category binding by introspection,
+the fee carve from pool UTXO sats) → the gates re-pinned under the new rejection classes →
 the chipnet dress rehearsal → MAINNET full-matrix PUSD on the owner's GO.
+
+**SLOTS 1 AND 2 — EXECUTED + VERIFIED (2026-12-10, later):** Nito's slot 1 ran on the
+ceremony VPS (their hands: pre-flight re-pinned all six freeze-table artifacts byte-exact,
+entropy run-time /dev/urandom inside their script, rc=0) — **Contribution Hash `5739aded
+681f6c64 20adad4a 260626ba ef47c08d 1af1ca59 df0f6faf a0b3c5c2 d782b05f 97d2f8b1 18b392d1
+5d470c6e b58755d8 f9ee296c 9054b197 cde5bc4f`**; `pool-multi6_bls_0001.zkey` sha256
+`081a88ca…`; their own verify "ZKey Ok!"; Hush-side re-verify reproduced the hash in the
+chain walk ✓ (their script/log: `/root/bls-test/nito-multi6-p2-slot1.{sh,log}`; their
+session record nito.cash `5717d8c`). Hush slot 2 ran immediately after (the same
+stdin-pipe entropy discipline, rc=0) onto 0001 → **Contribution Hash `6b20838e 74504849
+b95d4f83 5b87b26a 545e231c 15ac7fcf 1184b518 e0f86216 2d4b5c15 90513baf 85c8f25c 5ca2deb9
+26327744 bf9853f3 eab511b3 82383938`**; `pool-multi6_bls_0002.zkey` 149,841,936 B sha256
+`b8f52634…`; the run's printed circuit-hash block embedded the setup challenge
+`d2c1f7ee…988ab566` byte-exact (the frozen-chain binding); full-chain verify:
+`#2 → #1 → setup → "ZKey Ok!"`. **The chain now waits on THE OWNER's personal slot 3**
+(final) — the artifact is staged on the owner's host at `/tmp/pool-multi6_bls_0002.zkey`
+(sha-verified in transit), the command: `cd /tmp && node
+/Workspace/apecsdev/nito.cash/apps/web/node_modules/snarkjs/build/cli.cjs zkey contribute
+pool-multi6_bls_0002.zkey pool-multi6_bls_final.zkey --name="Final multi p2 #3"` —
+entropy typed PERSONALLY at the prompt, never a file, discard after (the completed chain's
+§4b form; snarkjs 0.7.6 confirmed at that path). After their slot: the hand-back → the
+formal full-chain verify on the VPS → VK export → the M2-class proving-assets release.
 
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
