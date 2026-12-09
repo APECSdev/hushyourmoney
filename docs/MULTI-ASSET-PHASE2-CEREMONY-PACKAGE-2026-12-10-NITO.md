@@ -1,6 +1,8 @@
 <!-- Committed as delivered (house pattern). Public technical record — this package carries
      technical facts only. Relay §0–§3 to the Nito team; §2 (the freeze table) is published
-     to them the moment the circuit freeze lands, and NOTHING runs before it. -->
+     to them the moment the circuit freeze lands. THE FREEZE LANDED 2026-12-10 (owner
+     GO): §2 is the filled table, the setup ran + verified ("ZKey Ok!"), and SLOT 1 IS
+     OPEN. Entropy values appear NOWHERE in this document — only public hashes. -->
 
 # THE MULTI-ASSET PHASE-2 CEREMONY PACKAGE (2026-12-10) — Nito slot 1
 
@@ -19,11 +21,13 @@ you held in the completed 2026-12-07 chain, and the same discipline applies unch
 2. **A new phase-2 zkey chain runs** for the new circuit: `groth16 setup` → **Nito #1** →
    Hush #2 → the owner, personally, #3 (final) — the binding slot order from the completed
    chain, unchanged.
-3. **Nothing runs until the circuit FREEZE** (§2): the new r1cs is compiled, measured
-   under the phase-1 bound, and passes its fixture/witness oracles. The freeze table
-   (names + sha256 pins) is published to you the moment it lands; until then every name
-   below uses the WORKING name `pool-multi6_bls12381.circom` — the freeze table is the
-   authority if the name changes.
+3. **THE FREEZE HAS LANDED** (2026-12-10, the owner's GO — §2 is the filled table).
+   The circuit compiled at **216,868 constraints** — UNDER the bound with 45,274 to
+   spare — and passed its witness oracle **9/9** (5 honest scenarios incl. the
+   fee-carved zero-user-IO transfer, plus 4 rejected attack classes: the cross-category
+   converter, the fee over-carve, the unknown-category out-note, and
+   unshield-X-without-spending-X). The setup ran on the frozen r1cs and verified
+   ("ZKey Ok!"); **your slot 1 is OPEN — §3 is your command.**
 4. **Your slot obligation is small and minutes-class**: one `zkey contribute` with your
    own entropy (never a file, never argv, never published), print the Contribution Hash,
    return the artifact (§3). Everything else — staging, verify, the chain walk — is ours.
@@ -60,16 +64,21 @@ circuit change after freeze restarts phase-2). The freeze for the new circuit re
 
 | artifact | pin |
 |---|---|
-| circuit source | `pool-multi6_bls12381.circom` — sha256 **[AT FREEZE]** |
-| r1cs | `pool-multi6_bls.r1cs` — sha256 **[AT FREEZE]**, **[N] constraints** (< 262,144 ✓/✗) |
-| wasm | `pool-multi6_bls12381.wasm` — sha256 **[AT FREEZE]** |
-| setup zkey | `pool-multi6_bls_0000.zkey` — sha256 **[AT FREEZE]** |
+| circuit source | `pool-multi6_bls12381.circom` — sha256 `e37d1f669f70fafc832da721492a0b9c9c44dfbc4ee90cfc2c00f896e2e2f570` (FREEZE PIN; its include `note-multi6_bls12381.circom` — `a618d763…`) |
+| r1cs | `pool-multi6_bls12381.r1cs` — sha256 `cdf21e18e41262debe969393603b794d1067518f330fe68da0760df58a633d5a`, **216,868 constraints** (2 public / 201 private; 216,870 < 262,144 ✓, margin 45,274) |
+| wasm | `pool-multi6_bls12381.wasm` — sha256 `8efdc1e07dc56021ae815a0f75250ac478cdc01bb0ab1038b9514e3bae3cfb02` |
+| setup zkey | `pool-multi6_bls_0000.zkey` — 149,840,796 B, sha256 `50d91a6e845851ca9b5fabc43841fbd275959419574e1f01e6347c9d63bbe3b6`; setup verified `ZKey Ok!` 2026-12-10; **your incoming challenge hash** `d2c1f7ee 11460bf2 685e3d6c 2f3172d1 / e04a8729 8e9dfb43 68a21a58 f773c9fe / 97954ca3 e5b4a39c 7a6bdba5 988ab566` |
 
-For orientation (the completed chain's numbers, all verified): the current single-asset
-BLS circuit froze at 247,128 constraints (r1cs `3d8bad9a…`, wasm `369ae198…`, circuit
-`c19b2364…`) and its setup produced a 168,509,048-B `pool4_bls_0000.zkey`. Expect the
-new r1cs/zkey in the same size class (the multi-asset machinery adds the note-arity and
-conservation/fee constraints — single-digit percent of the base).
+The measured surprise: the multi-asset circuit is **CHEAPER than the single-asset one
+it replaces** — 216,868 vs the completed chain's 247,128 constraints (setup zkey
+149.8 MB vs 168.5 MB). Packing the actionHash preimage (242 B / 4 SHA256 blocks vs the
+old 288-B / 5-block layout) more than pays for the entire note-arity + conservation +
+fee machinery. Fewer constraints also means faster client proving.
+
+The fixture set + generator are public (pusd-shielded-pool `e7bdd16`:
+`bls12-381/fixtures-multi6-bls12381/` + `bls12-381/gen-our-fixtures-multi6.mjs`) —
+the exact 242-byte actionHash layout lives in the circuit header comment, JS-side as
+`actionHashPacked()` in the generator, oracle-proven byte-for-byte.
 
 ## 3. SLOT 1 — NITO (yours)
 
@@ -103,7 +112,7 @@ printf "%s\n" "$E" | $SN zkey contribute pool-multi6_bls_0000.zkey pool-multi6_b
 RC=${PIPESTATUS[1]}; unset E; echo "rc=$RC"
 # RECORD the printed "Contribution Hash" — the only public output of your slot.
 # OPTIONAL self-verify (needs r1cs + pot):
-$SN zkey verify pool-multi6_bls.r1cs pot18_bls_final.ptau pool-multi6_bls_0001.zkey   # → "ZKey Ok!"
+$SN zkey verify pool-multi6_bls12381.r1cs pot18_bls_final.ptau pool-multi6_bls_0001.zkey   # → "ZKey Ok!"
 sha256sum pool-multi6_bls_0001.zkey
 ```
 
@@ -122,7 +131,7 @@ to the Hush side (the hand-back pattern); we re-verify the chain (#1 → Circuit
 
 | slot | party | operation |
 |---|---|---|
-| setup | Hush | `groth16 setup pool-multi6_bls.r1cs pot18_bls_final.ptau pool-multi6_bls_0000.zkey` (self-verify "ZKey Ok!") |
+| setup | Hush | `groth16 setup pool-multi6_bls12381.r1cs pot18_bls_final.ptau pool-multi6_bls_0000.zkey` — **DONE 2026-12-10, "ZKey Ok!" (71 s)** |
 | **#1** | **Nito** | **this package, §3** |
 | #2 | Hush | `zkey contribute` onto 0001 → 0002 (our entropy, same stdin-pipe discipline) |
 | #3 | THE OWNER, personally | final `zkey contribute` onto 0002 → `pool-multi6_bls_final.zkey` — their hands, their host, their entropy (the binding order: you first, Hush second, the owner third and final) |
@@ -148,11 +157,12 @@ to the Hush side (the hand-back pattern); we re-verify the chain (#1 → Circuit
      (sha256 `ce73df8ce6a417e820e6ea38f428e63f3a3b0345341785907c43fcb085e025fa`) / the
      JSON beside the .mjs. You can replicate our oracle cheaply: `build_oracles.sh`
      compiles the t=3/5/7 check circuits; `oracle_bls_poseidon.py` runs the suite.
-2. **The carrier/actionHash layout and the fixture set arrive AT FREEZE** (§2), with the
-   witness-oracle recipe — the same M2-class handover shape you received for the current
-   pool. The multi-asset actionHash grows by the per-category delta fields and the fee
-   leg's burn state; the exact field order publishes with the freeze table and does not
-   change after it.
+2. **The carrier/actionHash layout and the fixture set ARE PUBLISHED** (pusd-shielded-pool
+   `e7bdd16`, see §2): the actionHash is the PACKED 242-byte layout
+   `nf0‖nf1‖cm0‖cm1‖cm2‖depCatHi(16)‖depCatLo(16)‖pvAbs(8)‖pvSign(1)‖bchAbs(8)‖bchSign(1)‖newRoot`
+   → SHA256 → 253-bit truncate (the exact byte offsets are pinned in the circuit header +
+   `gen-our-fixtures-multi6.mjs`; the layout does not change after freeze). The oracle
+   passed 9/9 — 5 honest scenarios + 4 rejected attack classes.
 3. **One ceremony covers every category forever.** `catHi/catLo` are PRIVATE witness
    fields inside the note — no per-category circuit, no per-category ceremony, no
    per-category deployment. Your prover proves for any fungible CashToken with the one
@@ -172,7 +182,7 @@ to the Hush side (the hand-back pattern); we re-verify the chain (#1 → Circuit
 
 | slot | party | input → output | contribution hash | date |
 |---|---|---|---|---|
-| setup | Hush | r1cs + `pot18_bls_final.ptau` → `pool-multi6_bls_0000.zkey` | — | **[AT FREEZE]** |
+| setup | Hush | r1cs + `pot18_bls_final.ptau` → `pool-multi6_bls_0000.zkey` | `d2c1f7ee…988ab566` (the slot-1 challenge) | 2026-12-10 |
 | #1 | Nito | 0000 → 0001 | **[AT RUN]** | — |
 | #2 | Hush | 0001 → 0002 | **[AT RUN]** | — |
 | #3 | USER (final, personally) | 0002 → `pool-multi6_bls_final.zkey` | **[AT RUN]** | — |
@@ -180,10 +190,11 @@ to the Hush side (the hand-back pattern); we re-verify the chain (#1 → Circuit
 
 ## 8. Open non-blocking items (carried from the current exchange)
 
-- The prover mirror residual nit: the fixtures pair
-  (`our-bls-deployed.fixtures.json`, `fixtures-bls12381-deployed.tar.gz`) and
-  `SHA256SUMS` still 404 while the six-asset claim implies them — serve them or amend the
-  claim at your convenience. The proving trio itself is verified byte-exact.
+- ~~The prover mirror residual nit~~ **CLOSED 2026-12-10**: your mirror fix
+  (`dbf5a6a`, Worker `6c4a764c`) landed — all three paths
+  (`our-bls-deployed.fixtures.json` sha256 `ccc31c26…`,
+  `fixtures-bls12381-deployed.tar.gz` sha256 `40edd036…`, `SHA256SUMS`) now serve 200
+  and are byte-verified against our release pins. Nothing open on the mirror.
 - The deployed single-asset pools continue running on the completed chain's assets until
   the new generation's dress rehearsal + deploy; no action needed from you on them.
 

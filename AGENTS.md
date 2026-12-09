@@ -1354,6 +1354,69 @@ proof the RIGHT check fired.**
 - The ceremony record + all execution details: `docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md` §8
   (the table + the slot-1/slot-2 execution records) — committed alongside this AGENTS update.
 
+### THE MULTI-ASSET CIRCUIT — BUILT, ORACLE-PROVEN 9/9, FROZEN, SETUP VERIFIED (2026-12-10, owner GO ×2)
+
+The three-GO sequence landed in ONE day: **GO** (the build) → circuit compiled → **GO**
+(the freeze) → setup + verify → **slot 1 is OPEN for Nito**. All on the VPS
+(`/root/bls-test/`), one commit per tranche (pusd-shielded-pool `3953719` → `e7bdd16`; the
+package fill + this record = this hushyourmoney commit).
+
+**THE CIRCUIT** (`circuits/pool-multi6_bls12381.circom` + `circuits/note-multi6_bls12381.circom`;
+the single-asset sources UNTOUCHED): **216,868 constraints** (2 public / 201 private /
+215,638 wires) — 45,274 under the pot18 bound (216,870 < 262,144), and **30,260 CHEAPER
+than the single-asset pool it replaces** (247,128): the PACKED 242-byte actionHash
+preimage (242 B = 1,936 bits = 4 SHA256 blocks vs the old 9×32-B layout's 5) more than
+pays for the entire multi-asset + fee machinery. The layout (byte offsets pinned in the
+circuit header + `actionHashPacked()` in the generator):
+`nf0(32)‖nf1(32)‖cm0(32)‖cm1(32)‖cm2(32)‖depCatHi(16)‖depCatLo(16)‖pvAbs(8)‖pvSign(1)‖bchAbs(8)‖bchSign(1)‖newRoot(32)`
+→ SHA256 → 253-bit truncate. Design elements per the owner ruling: Poseidon(6) notes
+(catHi, catLo, value, ownerPub, rho, r — t=7 params from `2af6929`), the BCH sentinel =
+all-zero category, per-category conservation via 3 supply slots + one-hot `assignOut`
+(assignment subsumes Gate-4's in-circuit sort), the fee leg (bchAbs/bchSign public —
+carving beyond the actor's in-pool BCH supply has NO witness; no BCH note ⇒ no fee
+possible), unshield-X-requires-spending-X (the tokenSlot↔depCat binding), deposit = token
++ BCH in one action, TRANSFER = pv 0 + fee only. **nPublic = 2 preserved** — the
+on-chain 2-scalar verifier carries over. **THE ZERO-FLOW RELAXATION** (the fixture gate's
+catch, +12 constraints): slot bindings are gated on the flow being nonzero (IsZero) — a
+pure two-token action with no BCH note stays expressible; any NONZERO fee/flow still
+requires its true category slot.
+
+**THE FIXTURES + WITNESS ORACLE** (`bls12-381/gen-our-fixtures-multi6.mjs` +
+`bls12-381/fixtures-multi6-bls12381/`, committed `e7bdd16`): 5 honest scenarios — deposit
+(token 125 + BCH 1000 in ONE action), transfer-fee (the owner's zero-user-IO transfer,
+1000-sat fee carved in-circuit), unshield (250 TOKEN + fee 1000), multi2 (PUSD + OTHER,
+zero flows), bch-topup (5000-sat BCH inflow) — and 4 negative classes — bad-converter
+(value crosses categories), bad-feeovercarve (fee > in-pool BCH), bad-unknowncat,
+bad-wrongunshield (unshield X without spending X). ORACLE: **9/9** — all honest witnesses
+ACCEPTED by `snarkjs wtns calculate` against the compiled wasm; ALL FOUR attack classes
+REJECTED. The JS-side t=7 agreement is proven at full-circuit strength (every Poseidon(6)
+hash, path, append-ladder value and the packed hash satisfied the compiled circuit).
+
+**THE FREEZE (owner GO, 2026-12-10) + SETUP:** pins — circuit `e37d1f66…`, note
+`a618d763…`, r1cs `cdf21e18…`, wasm `8efdc1e0…`. `groth16 setup` on the frozen r1cs
++ `pot18_bls_final.ptau` → `build_multi/pool-multi6_bls_0000.zkey` (149,840,796 B,
+sha256 `50d91a6e…`, 71 s) — `zkey verify` → **"ZKey Ok!"**. The slot-1 challenge hash:
+`d2c1f7ee 11460bf2 685e3d6c 2f3172d1 e04a8729 8e9dfb43 68a21a58 f773c9fe 97954ca3
+e5b4a39c 7a6bdba5 988ab566`. Any circuit change from here RESTARTS phase-2 (standing rule).
+
+**THE NITO STATE (recorded per the owner's word, this session):** (1) their t=7 client-side
+port `e13170f` read-verified — transcription correct on every number (R_F=8/R_P=63,
+C=119 = 7·8+63, S=819 = 13·63, M/P 7×7, refs our `2af6929`); their "925/925 CI-green" is
+their own CI report. (2) the prover-mirror nit CLOSED live: their `dbf5a6a` + Worker
+`6c4a764c` — all three paths 200 + byte-verified against our release pins (`ccc31c26…` /
+`40edd036…` / SHA256SUMS). (3) They stand ready on the freeze table — package §2 is now
+FILLED and slot 1 is OPEN (`docs/MULTI-ASSET-PHASE2-CEREMONY-PACKAGE-2026-12-10-NITO.md`,
+this commit). **The t=6→t=7 wording correction (the pending item): earlier session records
+called the 6-field note's permutation "t=6" — WRONG per circomlib's state t = n+1
+convention; the correct target is t=7 (R_P=63), as recorded in the bls12-381 README
+addendum + ceremony package §5.1.**
+
+**Next after slot 1:** Hush slot 2 → the owner's personal slot 3 (final) → full-chain
+verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant port
+(the packed-layout carrier slices, the deposit-category binding by introspection, the
+fee carve from pool UTXO sats) → the gates re-pinned under the new rejection classes →
+the chipnet dress rehearsal → MAINNET full-matrix PUSD on the owner's GO.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
