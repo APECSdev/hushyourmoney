@@ -1456,13 +1456,30 @@ The three MPC entropies (Nito's, Hush's, the owner's) remain UNPUBLISHED — des
 the standing rule. **The proving trio for the new generation:** final zkey `f58b336d…`,
 wasm `8efdc1e0…` (frozen at the circuit), VK `2dead7ee…`.**
 
-**Next (the M2-class release tranche):** the proving-assets release
-(`role2-proving-assets-multi6-bls12381-v1` — final zkey + wasm + VK + the multi-asset
-fixtures in the `{vk, fixtures}` shape + SHA256SUMS) → Nito's mirror re-pin → the multi-asset
-hook/covenant port (the packed-layout carrier slices at the 242-B offsets, the deposit-category
-binding by introspection, the fee carve from pool UTXO sats, the BCH sentinel leg) → the gates
-re-pinned (the 4 new rejection classes) → the chipnet dress rehearsal → **MAINNET FULL-MATRIX
-PUSD on the owner's GO — the success definition.**
+**Next (the M2-class release tranche):** ~~the proving-assets release~~ **DONE — see the
+M2 release record below** → Nito's mirror re-pin → the multi-asset hook/covenant port (the
+packed-layout carrier slices at the 242-B offsets, the deposit-category binding by
+introspection, the fee carve from pool UTXO sats, the BCH sentinel leg) → the gates re-pinned
+(the 4 new rejection classes) → the chipnet dress rehearsal → **MAINNET FULL-MATRIX PUSD on
+the owner's GO — the success definition.**
+
+**THE M2-CLASS RELEASE — LIVE AND ROUND-TRIP VERIFIED (2026-12-10, the owner's GO):**
+`https://github.com/APECSdev/pusd-shielded-pool/releases/tag/role2-proving-assets-multi6-bls12381-v1`
+— the five assets: `pool-multi6_bls_final.zkey` `f58b336d…` (the three-slot chain),
+`pool-multi6_bls12381.wasm` `8efdc1e0…` (UNCHANGED — the frozen pin the client already holds),
+`verification_key_multi6.json` `2dead7ee…`, `our-multi6.fixtures.json` `0c7a9a6d…` (the
+`{vk, fixtures}` pair; the committed slot re-verified "OK!" straight from the file),
+`SHA256SUMS`. **MEASURED UNDER THE FINAL CHAIN: all five honest action classes prove in
+7.7 s** (deposit / transfer-fee / unshield / multi2 / bch-topup, each `groth16 verify` OK;
+the tampered-actionHash control "Invalid proof") — the multi-asset circuit is CHEAPER to
+prove than the 247k single-asset it replaces. The release was RE-DOWNLOADED and sha256-verified
+BYTE-EXACT against the minted artifacts (the M2 discipline). The pair builder:
+`mkfixtures-multi6.mjs` (the bench slot mapping `committed ← transfer-fee, proof1 ← deposit,
+dense ← unshield, zero ← multi2, max ← bch-topup`; nPublic 2 / ic 3 confirmed). **The Nito
+handoff for the re-pin + §5.2 re-target is committed:**
+`docs/MULTI-ASSET-PROVING-ASSETS-HANDOFF-2026-12-10-NITO.md` (their wasm pin never moves;
+only zkey + VK + fixtures re-host; their t=7 + packed-layout spec suite makes the re-target
+a running start).
 
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
