@@ -1439,6 +1439,31 @@ entropy typed PERSONALLY at the prompt, never a file, discard after (the complet
 §4b form; snarkjs 0.7.6 confirmed at that path). After their slot: the hand-back → the
 formal full-chain verify on the VPS → VK export → the M2-class proving-assets release.
 
+**SLOT 3 — EXECUTED BY THE OWNER; THE MULTI-ASSET CHAIN IS COMPLETE (2026-12-10, final):**
+the owner's run printed the circuit-hash block embedding the setup challenge `d2c1f7ee…
+988ab566` ✓ and **Contribution Hash `408978bb 219254b6 69fdc7c5 6d17d1e2 f7567250 c7e5c83c
+ce2e5534 7f581844 ebd32fd6 91f5f58a 9b355427 f0e39d5c aa3363c8 43f6a761 9cd13c1a 75111546`**.
+`pool-multi6_bls_final.zkey` — 149,842,507 B, sha256
+`f58b336d361bcf6fcf0c015bb9b7acfbce0704ce88590aa174ea72c56b59b59e` (byte-identical
+owner-host ↔ VPS). **THE FORMAL WALK: #3 `408978bb…` → #2 `6b20838e…` → #1 `5739aded…` →
+setup → "ZKey Ok!"** — all three slots + the setup verified in one chain. **VK exported:**
+`build_multi/verification_key_multi6.json`, sha256 `2dead7eea8c35724dc8cbaf4e2fc155b5103c862b00846820ca396a1676fa590`
+(groth16 / bls12381 / **nPublic 2** — the on-chain verifier contract carries over).
+**END-TO-END PROVEN:** `groth16 fullprove` on the transfer-fee fixture (the zero-user-IO
+action with the fee carved in-circuit) under the FINAL zkey → `groth16 verify` under the
+new VK → **"OK!"**; the tampered-actionHash negative control → **"Invalid proof"**.
+The three MPC entropies (Nito's, Hush's, the owner's) remain UNPUBLISHED — destroyed, per
+the standing rule. **The proving trio for the new generation:** final zkey `f58b336d…`,
+wasm `8efdc1e0…` (frozen at the circuit), VK `2dead7ee…`.**
+
+**Next (the M2-class release tranche):** the proving-assets release
+(`role2-proving-assets-multi6-bls12381-v1` — final zkey + wasm + VK + the multi-asset
+fixtures in the `{vk, fixtures}` shape + SHA256SUMS) → Nito's mirror re-pin → the multi-asset
+hook/covenant port (the packed-layout carrier slices at the 242-B offsets, the deposit-category
+binding by introspection, the fee carve from pool UTXO sats, the BCH sentinel leg) → the gates
+re-pinned (the 4 new rejection classes) → the chipnet dress rehearsal → **MAINNET FULL-MATRIX
+PUSD on the owner's GO — the success definition.**
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
