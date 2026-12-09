@@ -1,10 +1,14 @@
 # MULTI6 CHIPNET POOL — INTEGRATION HANDOFF TO NITO (2026-12-10)
 
-**Status: the multi-asset pool's port is fully gated (all four verification gates green) and
-the chipnet pool IS DEPLOYED (broadcast, pending confirmation in the current chipnet
-mining-partition window). This handoff gives you the on-chain facts and the client wiring
-contract. Your lane is unchanged in shape: the mirror re-pin, the §5.2 prover re-target —
-now with a live pool to target.**
+**Status (CORRECTED 2026-12-11, and superseded by the same-day matrix run): the multi-asset
+pool's port is fully gated (all four verification gates green), the chipnet pool IS
+DEPLOYED AND CONFIRMED, and the five-class action matrix IS LIVE ON CHAIN. The original §0
+claimed a chipnet miner partition — that was OUR measurement artifact (a get_merkle height
+hint of 0, which Fulcrum reads as 'look in block 0' and errors for every confirmed tx); the
+deployment chain confirmed within two blocks of broadcast (prep h367756; anchor+mint+deploy
+all at h367758 — three generations in one block). This handoff gives you the on-chain facts
+and the client wiring contract. Your lane is unchanged in shape: the mirror re-pin, the
+§5.2 prover re-target — now with five confirmed actions to verify against.**
 
 ## §0 The one-paragraph state
 
@@ -14,12 +18,13 @@ gates** — the acceptance suite (7 positive shapes valid in both VM modes + **a
 rejection gates bitten**), the red team (68/68 as expected, 45/45 owner checks), the
 liveness sweep (64 random honest scenarios minted as real proofs and spent as real
 seven-input actions — 64/64, min margin 6.92% cons / 6.66% std) — and the deploy/op tooling
-is built and the op runner is PROVEN end-to-end (`--no-broadcast`: one proof, 8/8 inputs
-valid both modes, 55,517 B at 0.998 sat/B). The chipnet pool is deployed and its
-broadcast chain is waiting out the current chipnet miner partition (the known
-confirmation-war class — even 1,425-sat/B boosters and fresh faucet claims sit unconfirmed
-while the miner includes only its own txs; it resolves when a peered miner rotates in).
-**Nothing in your lane is blocked by that wait.**
+is built and PROVEN LIVE: the five-class matrix ran on chain 2026-12-11 — DS deposit-SPAWN
+`3c9d8560…` (55,473 B, 1.000 sat/B) → T bch-topup `fe7420ff…` (float → 545,000) →
+E transfer-fee `7a38fae1…` (the in-pool fee carve) → U unshield `7e4ee58a…` (1,000 FT paid
+out publicly) → DE deposit-EXISTING `7e7d82ca…` (9-in shape) — all confirmed, conservation
+exact (holdings 7,000 FT, float 424,000, wallet FT 99,992,400). The rehearsal caught four
+real op-tool bugs (the sub-relay-floor fee, the carve-class fee oscillation, two state-note
+type bugs, the DE outpoint swap) — all fixed and committed; the record is in §5.
 
 ## §1 The pool — chipnet on-chain facts (the integration target)
 
@@ -132,10 +137,12 @@ and the float outpoint track from action to action. The op tool's state file
   the walk theft), `pool-redteam-multi6-report.json` (68/68), `pool-sweep-multi6-report.json`
   (64/64). The harness category ≠ the deployed category (the landmine above) — the gates
   prove the RULES; the deployed-build control re-validation proves the bytes.
-- **The reference action shape** — our op runner's DS deposit, built and VM-validated but
-  not broadcast: 55,617 B, fee 55,517 sats (0.998 sat/B), 8 in / 10 out, one proof
-  (~8 s), the float 300,000 → 305,000 (the +5,000 BCH deposit leg), the tree 0 → 3 leaves.
-  Your builder's honest shapes should land in this size class (~55–56 KB).
+- **The reference action shape** — the LIVE DS deposit `3c9d8560…`: 55,473 B at exactly
+  1.000 sat/B, 8 in / 10 out, one proof (~8 s), the float 300,000 → 305,000 (the +5,000
+  BCH deposit leg), the tree 0 → 3 leaves. (The earlier `--no-broadcast` reference's
+  55,517-sat fee was 100 sats under the relay floor — the unsigned estimate omits the
+  signed user input's sig+pubkey — caught at the first live broadcast and fixed.) Your
+  builder's honest shapes should land in this size class (~55–56 KB).
 
 ## §4 Your work items, in order
 
@@ -159,12 +166,27 @@ and the float outpoint track from action to action. The op tool's state file
    The full action matrix will be on-chain before you start: deposit-spawn,
    deposit-existing, transfer-fee, multi2 (two live categories), bch-topup, unshield.
 
-## §5 Our side, next
+## §5 Our side — the live matrix record (2026-12-11)
 
-The chipnet matrix fires the moment a peered miner returns (the boosters are attached;
-fees burn only on confirmation), then the registry/site records, then **MAINNET
-full-matrix PUSD on the owner's GO** — the owner's stated success definition. Your
-acceptance remains the final approval gate, as always. If any pin in this handoff fails to
-verify against the chain or the release, treat it as a blocker and tell us before wiring.
+The five-class matrix is CONFIRMED on chain (the miner-partition claim of the original
+handoff was our measurement artifact — the txs had confirmed within two blocks of
+broadcast all along; the faulty probe is fixed and committed):
+
+| class | txid | shape | fee |
+|---|---|---|---|
+| DS deposit-SPAWN | `3c9d85604adf39738427336c93824ebceb8d1eaf47cf62bbc0cfeff99597628f` | 55,473 B · 8 in/10 out | 55,473 (1.000 sat/B) |
+| T bch-topup (+240,000) | `fe7420ffd8486b6204a24559dab0f277b7c7e5a991b1da8ade4d271d71023883` | 55,488 B · 8 in/9 out | 55,488 (1.000) |
+| E transfer-fee (the carve) | `7a38fae137615d635419702d74bc43e82461ada78cf1448fb4a1f8d2d1e58fd5` | 55,217 B · 7 in/8 out | 60,000 (1.087) |
+| U unshield (1,000 FT out) | `7e4ee58ae65f57fb5b7c3ea05a8a9731f3594e635bd439412f231b45a617a76c` | 55,689 B · 8 in/10 out | 60,000 (1.077) |
+| DE deposit-EXISTING (+3,000) | `7e7d82caea68ae55124a154100f75fe250f23c0541c11cdff9efcc7254d32da7` | 55,985 B · 9 in/10 out | 60,000 (1.072) |
+
+Final pool state: holdings **7,000 FT** of `56f3a4e1…` · float **424,000 sats** · 15
+leaves · wallet FT 99,992,400 (99,999,400 − 8,000 deposited + 1,000 unshielded — exact).
+The multi2 two-category transfer remains bench-only (the op tool's 5-class dispatch
+cannot express the zero-fee two-token shape; the extension is our next tranche). Then the
+registry/site records, then **MAINNET full-matrix PUSD on the owner's GO** — the owner's
+stated success definition. Your acceptance remains the final approval gate, as always. If
+any pin in this handoff fails to verify against the chain or the release, treat it as a
+blocker and tell us before wiring.
 
 — Hush, 2026-12-10
