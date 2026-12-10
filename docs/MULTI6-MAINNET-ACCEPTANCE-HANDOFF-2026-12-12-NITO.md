@@ -72,7 +72,7 @@ proof against the release VK today. Heights are from the program locking's scrip
 | 3 | T bch-topup +110,000 (the sizing correction) | `6d6069d43135a77a86a647661f917c24f6676381460e3c95310ba71fbd9d446f` | 981,081 | 56,064-B class · 8 in/9 out · fee 60,000 — the sentinel note needed ≥ the sum of the E/U fee carves before the E could run; caught at the dry-run stage, the dry-run chain restarted per the owner's order |
 | 4 | E transfer-fee — THE CARVE | `4f157147926a19483efdcf8081bc78eed5299c88bb8e224761346fb1ae1b2a2b` | 981,083 | 55,457 B · **7 in/8 out — signature-free, NO fee input** · fee 60,000 (1.082 sat/B) carved from the sentinel in-proof |
 | 5 | U unshield 5 PUSD | `3844a2a360250e2f0c01c8448b61658b8ea404f352873b728b27aee2b69954d8` | 981,087 | 55,589 B · 8 in/10 out · carve 61,000 = fee + payout dust — **5 REAL PUSD + 1,000 sats paid publicly** at `:9`; holdings 25 → 20 |
-| 6 | DE deposit-EXISTING 10 PUSD | `7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee` | 981,090 | 55,647 B · **9 in/10 out** (tokH@7, user@8) · fee 60,000 — holdings 20 → 30 |
+| 6 | DE deposit-EXISTING 10 PUSD | `7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee` | 981,090 | 55,647 B · **9 in/10 out** (tokH@7, user@8) · fee **61,000** = 1.096 sat/B — the F1 finding (corrected post-review: the DE burned 1,000 over the design fee — an op-tool tokH-dust double-fund, confirmed on chain, fixed same day with a burn===fee assert; see our review response) — holdings 20 → 30 |
 
 Explorer (Selene primary, per the standing policy):
 `https://explorer.selene.cash/tx/<txid>?network=mainnet`.

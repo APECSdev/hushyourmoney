@@ -580,7 +580,7 @@ const MULTI6_MATRIX = [
     {
         cls: 'DE · deposit-EXISTING',
         kicker: '10 PUSD into live holdings · 9 in / 10 out',
-        bullets: ['the deposit class on a NON-empty holdings slot: the 10-FT user UTXO (pre-formed by the prep tx) joins the existing 20 FT — the 9-input shape, the tokH@7/user@8 wiring exercised on mainnet', 'holdings 20 → 30 FT at 7d4ae7e2…:8 — the pool ends at 30 PUSD shielded, the live notes summing to exactly 30 (13 + 7 + 5 + 5)', '55,647 B · fee 60,000 = 1.078 sat/B · change byte-predicted 4,000'],
+        bullets: ['the deposit class on a NON-empty holdings slot: the 10-FT user UTXO (pre-formed by the prep tx) joins the existing 20 FT — the 9-input shape, the tokH@7/user@8 wiring exercised on mainnet', 'holdings 20 → 30 FT at 7d4ae7e2…:8 — the pool ends at 30 PUSD shielded, the live notes summing to exactly 30 (13 + 7 + 5 + 5)', '55,647 B · fee 61,000 = 1.096 sat/B — the F1 finding: our partner review caught the DE burning 1,000 over the design fee (an op-tool tokH-dust double-fund, confirmed on chain, fixed same day + a burn===fee assert); the design fee 60,000 held exactly on the other five actions · change byte-predicted 4,000'],
         tx: '7d4ae7e2…95ee',
         txFull: '7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee',
     },
