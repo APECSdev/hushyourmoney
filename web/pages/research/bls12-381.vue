@@ -113,9 +113,11 @@ const SOURCES = [
             The 381-bit curve behind Zcash's Sapling, Ethereum's consensus layer and nChain's
             reference verifier — and, since the Ethereum Foundation's 2026-12-06 BN254 security
             warning, <strong class="text-white">the curve our shielded pool runs on</strong>. The role-2
-            Groth16 verifier is rebuilt on it, our own three-slot ceremony signed it, and the full
+            Groth16 verifier is rebuilt on it, our own three-slot ceremony signed it, the full
             deposit → transfer → unshield matrix is <strong class="text-white">confirmed on chipnet and
-            mainnet</strong>. This page records what it cost — measured, not projected.
+            mainnet</strong>, and the multi-asset generation-4 pool now runs on it <strong class="text-white">with
+            the miner fee inside the proof and the owner's real PUSD in the tree</strong>.
+            This page records what it cost — measured, not projected.
         </p>
 
         <div class="animate-rise mt-9 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 0.28s">
@@ -401,8 +403,11 @@ const SOURCES = [
                     on-chain by SHA256 SMT walk scripts on every action (the R2/R3 fixes in-circuit
                     plus the walks). The BLS12-381 pool is not a proposal: the three-slot ceremony
                     chain (Nito → Hush → the owner personally, all entropies destroyed) signed the
-                    zkey, and the full matrix is confirmed on chipnet and mainnet — see
-                    <NuxtLink to="/research/shielded-pool#bls-migration" class="src-link">the migration record</NuxtLink>.
+                    zkey, and the full matrix is confirmed on chipnet and mainnet — and the
+                    multi-asset generation-4 pool took it further: the 216,868-constraint multi6
+                    circuit, the fee carved from inside the proof, and the five-class matrix run on
+                    mainnet with the owner's real PUSD, conservation exact. See
+                    <NuxtLink to="/research/shielded-pool#multi-asset" class="src-link">the generation-4 record</NuxtLink>.
                 </p>
             </details>
         </div>

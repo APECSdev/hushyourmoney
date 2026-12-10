@@ -40,7 +40,7 @@ const STATS = [
     { value: '183,472', label: 'constraints · 2-out', tag: 'measured', color: 'text-lime-300' },
     { value: '184,528', label: 'constraints · 3-out (deployed demo)', tag: 'measured', color: 'text-lime-300' },
     { value: '+0.58%', label: '3-out delta', tag: 'measured', color: 'text-cyan-300' },
-    { value: '186,007', label: 'constraints · multi-asset', tag: 'measured', color: 'text-lime-300' },
+    { value: '186,007', label: 'constraints · multi-asset draft (became the 216,868 multi6 on BLS12-381)', tag: 'measured', color: 'text-lime-300' },
     { value: '2', label: 'public inputs', tag: 'measured', color: 'text-cyan-300' },
     { value: '128 B', label: 'Groth16 proof', tag: 'derived', color: 'text-violet-300' },
     { value: '27,624 B', label: 'reviewed sound verifier · deployed', tag: 'cited', color: 'text-white' },
@@ -87,7 +87,9 @@ const LIMITS = [
     { k: 'consequence', v: 'the verifier MUST be split across inputs and/or transactions' },
     { k: 'generation 1', v: 'verifier as sibling inputs in the SAME transaction, beside the covenant' },
     { k: 'generation 2 · deployed', v: 'pool rules INSIDE the verifier (role 2) — one program, no siblings' },
-    { k: 'generation 3 · 3-out (chipnet demo)', v: 'same reviewed verifier, NEW VK — 184,528-constraint 3-out circuit; verifier/hook/witness built; demo pool deployed; Gate 7 pending' },
+    { k: 'generation 2 · 3-out (chipnet demo)', v: 'same reviewed verifier, NEW VK — 184,528-constraint 3-out circuit; verifier/hook/witness built; demo pool deployed; superseded by the curve migration' },
+    { k: 'generation 3 · BLS12-381 (deployed on mainnet)', v: 'the EF-warning migration — the reviewed sound role-2 shape rebuilt on BLS12-381 under our own three-slot ceremony; the full matrix confirmed on chipnet and mainnet' },
+    { k: 'generation 4 · multi-asset (deployed on mainnet with REAL PUSD)', v: 'the multi6 circuit — 216,868 constraints, the category inside every note, THE FEE INSIDE THE PROOF; the five-class matrix run on mainnet with the owner\'s real PUSD, conservation exact — see /research/shielded-pool#multi-asset' },
 ]
 
 /* ── Sources ── */

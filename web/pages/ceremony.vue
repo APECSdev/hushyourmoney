@@ -22,9 +22,9 @@ useReveal()
 /* ── THE CEREMONY RAN (2026-12-07) — these are the REAL numbers. The monitor below
    remains a stylized illustration; every figure in this strip is measured. */
 const STATS = [
-    { value: '247,128', label: 'BLS12-381 circuit constraints', note: 'measured', color: 'text-lime-300' },
-    { value: '2', label: 'public inputs', note: 'measured', color: 'text-cyan-300' },
-    { value: '6', label: 'contributions · 3 PoT + 3 zkey · all entropies destroyed', note: 'measured', color: 'text-violet-300' },
+    { value: '247,128 + 216,868', label: 'BLS12-381 circuit constraints · pool #1 + the multi-asset multi6', note: 'measured', color: 'text-lime-300' },
+    { value: '2', label: 'public inputs · both circuits', note: 'measured', color: 'text-cyan-300' },
+    { value: '9', label: 'contributions · 3 PoT + 3+3 zkey chains · all entropies destroyed', note: 'measured', color: 'text-violet-300' },
     { value: '1-of-N', label: 'honesty assumption', note: 'by design', color: 'text-white' },
 ]
 
@@ -309,6 +309,25 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="mt-12 space-y-4">
+                <details class="faq-card reveal">
+                    <summary>Has a ceremony already run?</summary>
+                    <p>
+                        Yes — twice, end to end, and both chains are DEPLOYED ON MAINNET. First the
+                        pool-#1 chain: our own power-18 powers-of-tau (no public BLS12-381 Groth16
+                        transcript existed), then the phase-2 zkey — three slots each, Nito first,
+                        Hush second, <strong class="text-white">the owner personally third and final</strong>;
+                        the VK c30cf2f0… signed the generation-3 pools whose full matrix is confirmed
+                        on chipnet and mainnet. Then the multi-asset generation-4 chain: the phase-1
+                        transcript was REUSED (a second powers-of-tau was never needed) and a fresh
+                        three-slot zkey chain — the same three participants — produced the VK
+                        2dead7ee… that now verifies every action of the multi6 pool, including the
+                        five-class matrix run with the owner's real PUSD. Every contribution hash is
+                        public in the ceremony packages; every entropy was piped from /dev/urandom at
+                        run time and destroyed — never a file, never published; the proving assets
+                        were re-downloaded and sha256-verified byte-exact.
+                    </p>
+                </details>
+
                 <details class="faq-card reveal">
                     <summary>Do I need to trust anyone to contribute?</summary>
                     <p>

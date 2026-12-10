@@ -23,21 +23,27 @@ useReveal()
    Every value below is a live measurement with a recorded source
    (session log / on-chain decode / snarkjs output). No estimates. */
 const STATS = [
-    { value: 'BLS12-381', label: 'the current curve · Groth16 · mainnet live', tag: 'measured', color: 'text-lime-300' },
-    { value: '247,128', label: 'constraints · the migrated circuit (field-swap neutral)', tag: 'measured', color: 'text-lime-300' },
-    { value: '7,089 B', label: 'deployed BLS program · pool rules inside the verifier', tag: 'measured', color: 'text-violet-300' },
-    { value: '29/29 · 64/64 · 68/68', label: 'acceptance · sweep · red team — the deployed-build gates', tag: 'measured', color: 'text-white' },
+    { value: 'BLS12-381', label: 'the current curve · Groth16 · mainnet live · multi-asset', tag: 'measured', color: 'text-lime-300' },
+    { value: '216,868', label: 'constraints · the multi6 generation-4 circuit', tag: 'measured', color: 'text-lime-300' },
+    { value: '7,563 B', label: 'deployed multi6 program · pool rules + fee inside the proof', tag: 'measured', color: 'text-violet-300' },
+    { value: '28/28 · 68/68 · 64/64', label: 'acceptance · red team · sweep — the generation-4 gates', tag: 'measured', color: 'text-white' },
     { value: '3+3', label: 'ceremony contributions · PoT + zkey · all entropies destroyed', tag: 'measured', color: 'text-cyan-300' },
-    { value: '6/6', label: 'actions confirmed · chipnet + mainnet matrices', tag: 'measured', color: 'text-lime-300' },
-    { value: '≈ $0.12', label: 'per pool action · value-independent · 1.16–1.19 sat/B', tag: 'measured', color: 'text-white' },
+    { value: '11/11', label: 'actions confirmed · the chipnet + mainnet generation-4 matrices', tag: 'measured', color: 'text-lime-300' },
+    { value: '30 PUSD', label: 'shielded on mainnet · the generation-4 matrix · conservation exact', tag: 'measured', color: 'text-lime-300' },
+    { value: '≈ $0.13', label: 'per pool action · value-independent · 60,000 sats flat', tag: 'measured', color: 'text-white' },
+    { value: '247,128', label: 'the generation-3 circuit · the EF-warning migration', tag: 'measured', color: 'text-slate-400' },
     { value: '27,624 B', label: 'the prior BN254 verifier · generation 2', tag: 'cited + measured', color: 'text-slate-400' },
-    { value: '247,120', label: 'the prior BN254 v3 circuit · now historical', tag: 'measured', color: 'text-slate-400' },
-    { value: '20/20 · 146/0', label: 'the generation-2 gates · historical', tag: 'measured', color: 'text-slate-400' },
 ]
 
 /* ── Measured results table ──────────────────────────────────────── */
 const RESULTS = [
     { q: 'THE MIGRATION · the EF disclosure', v: 'On 2026-12-06 the Ethereum Foundation published a security warning declaring BN254 insecure against CLASSICAL (non-quantum) attackers — "Rollups, bridges and applications using BN254 proofs, on any chain, should re-examine their defence in depth" (no vector, no PoC, no CVE published with it). Every BN254 pool on this site — including our own deployed ones — fell inside that class. Our response, executed in one week: the full BLS12-381 migration below.', src: 'blog.ethereum.org/2026/12/06/bn254-security-warning (Drake & Sanso) · our migration record 2026-12-06 → 12-08', href: 'https://blog.ethereum.org/2026/12/06/bn254-security-warning' },
+    { q: 'THE MULTI-ASSET GENERATION (4) · the circuit', v: '216,868 constraints · 2 public inputs · the multi6 circuit: Poseidon(6) t=7 note commitments carrying the full 256-bit category limbs, per-slot value conservation with the zero-flow relaxation, and THE FEE INSIDE THE PROOF — a BCH-sentinel note carves the miner fee IN-CIRCUIT, so transfer-class actions are signature-free with NO fee input UTXO at all. The 210-B wire carrier (newRoot off-wire; the packed 242-B actionHash preimage). r1cs sha256 cdf21e18… frozen.', src: 'circuits/pool-multi6_bls12381.circom · the MULTI6 build record · release role2-proving-assets-multi6-bls12381-v1', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/circuits' },
+    { q: 'The generation-4 ceremony + release', v: 'Phase-1 REUSED (pot18_bls_final.ptau — a second powers-of-tau was never needed) + a fresh three-slot phase-2 zkey chain: Nito first, Hush second, the owner PERSONALLY third and final; every entropy piped from /dev/urandom at run time and destroyed. Final zkey f58b336d…, VK 2dead7ee…; the M2 release role2-proving-assets-multi6-bls12381-v1 re-downloaded and sha256-verified byte-exact. Witness proving ≈ 7.7–8 s per proof on the build host.', src: 'docs/MULTI-ASSET-PHASE2-CEREMONY-PACKAGE-2026-12-10-NITO.md · the GitHub release', href: 'https://github.com/APECSdev/pusd-shielded-pool/releases/tag/role2-proving-assets-multi6-bls12381-v1' },
+    { q: 'The generation-4 gates', v: 'Acceptance 28/28 (7 positive shapes valid in both VM modes + all 21 rejection gates — carrier tamper, wrong category, forged commitments, replay, every class) · extended red team 68/68 (0 accepted, 45/45 owner checks) · funded liveness sweep 64/64 (min margin 6.92% consensus / 6.66% standard) — then the mandatory chipnet dress rehearsal: THE FIVE-CLASS MATRIX CONFIRMED 2026-12-11 (DS 3c9d8560… → T fe7420ff… → E 7a38fae1… → U 7e4ee58a… → DE 7e7d82ca…), conservation exact, four op-tool bugs found and fixed BEFORE mainnet.', src: 'the committed gate reports · docs/MULTI6-CHIPNET-POOL-HANDOFF-NITO-REVIEW-RESPONSE-2026-12-11.md', href: 'https://github.com/APECSdev/pusd-shielded-pool' },
+    { q: 'THE MAINNET MATRIX · generation 4 · REAL PUSD', v: 'Deployed 2026-12-12 (anchor/category 4849888b… → mint afcaae78… → deploy 9fced795…, block 981,075) and ALL FIVE ACTION CLASSES run with the owner\'s real 2469acc5… PUSD under the owner\'s binding discipline (dry-run → verify → broadcast on every step; any change → redo the dry-run): DS deposit-SPAWN 8147867c… (25 PUSD, 56,047 B, 1.070 sat/B) → T bch-topup 99265788… (20,000) → T 6d6069d4… (110,000) → E transfer-fee 4f157147… (THE 60,000-SAT FEE CARVED INSIDE THE PROOF — 7 inputs, signature-free, no fee input) → U unshield 3844a2a3… (5 PUSD + 1,000 sats paid out publicly) → DE deposit-EXISTING 7d4ae7e2… (10 PUSD, the 9-input shape). CONSERVATION EXACT: 100 = 70 wallet + 30 pool; total fee burn 365,554 sats ≈ $0.77; every user change byte-predicted.', src: 'mainnet 2026-12-12 · pool-registry.json (the first entry) · explorer links live', href: 'https://explorer.selene.cash/tx/7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee?network=mainnet' },
+    { q: 'The two-token (multi2) verdict', v: 'BENCH-ONLY, BY WIRE NECESSITY — not a tooling gap: the hook pins the BCH flow exactly (fOut === fIn + bch − 2·bch·bchSign) and the E-class output-count pin forecloses a change leg, so with bch=0 every sat is pinned and a standalone two-token action leaves ZERO sats for a miner fee — it cannot relay. The two-category property is PROVEN in-circuit (the acceptance positives + the sweep\'s 12 multi scenarios); a live two-token action needs a v0.2 wire redesign (a fee-input variant trips the class dispatch + count pins). The five-class matrix IS the complete live set.', src: 'MULTI6-COVENANT-PORT-DESIGN.md — the multi2 verdict block', href: 'https://github.com/APECSdev/pusd-shielded-pool/blob/master/MULTI6-COVENANT-PORT-DESIGN.md' },
+    { q: 'Cost per action · generation 4', v: '60,000 sats ≈ $0.13 per pool action (55.5–56.0 KB at 1.07–1.09 sat/B, mainnet-measured) — VALUE-INDEPENDENT and now FEE-SOURCE-INDEPENDENT TOO: the transfer class pays its fee from inside the proof (the sentinel note), so no separate fee UTXO, no lock tx, and no signature exists in the action at all. The multi6 premium over generation 3 is the extra witness for the in-proof fee arithmetic.', src: 'the mainnet matrix 2026-12-12 · /compare carries the full table', href: '/compare' },
     { q: 'The BLS12-381 circuit (generation 3)', v: '247,128 constraints (194,649 nonlinear + 52,479 linear — +8 over BN254\'s 247,120; the field swap is constraint-neutral, the only logic change is FieldToBE256 widening Num2Bits 254→255) · 2 public inputs · 174 private · 245,609 wires · the official-grain Poseidon (t=3 R_P=57, t=5 R_P=60) · the R2 (nullifier doubling) + R3 (free newRoot) fixes IN CIRCUIT · the nullifier set additionally enforced ON CHAIN by SHA256 SMT walk scripts', src: 'circuits/pool4_bls12381.circom · r1cs sha256 3d8bad9a… (frozen) · bls12-381/ workspace', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/bls12-381' },
     { q: 'The BLS12-381 ceremony', v: 'Our own powers-of-tau at power 18 (no public BLS12-381 Groth16 ptau exists) — three PoT slots, then three phase-2 zkey slots: Nito first, Hush second, the owner PERSONALLY third and final. All six entropies live-piped from /dev/urandom and destroyed, never files, never published. VK sha256 c30cf2f0…; the wasm frozen at 369ae198…; the full chain verified twice green.', src: 'docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md — every contribution hash recorded', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/docs/BLS12-381-CEREMONY-PACKAGE-2026-12-07.md' },
     { q: 'The deployed BLS verifier + gates', v: 'The bls-native-sound build: program 7,089 B with the pool rules inside role 2 (the six-input shape — 4 miller-chunk carriers) · acceptance 29/29 · funded-scenario sweep 64/64 (0 failed) · extended red team 68/68 (0 accepted, 45 owner checks) — RE-RUN against the DEPLOYED category bytes with the fresh reports pinning the deployed lockings (the deployed-build gate rerun, 2026-12-08).', src: 'bls12-381/verifier-build/pool-{sweep,redteam}-bls-deployed-report.json · the Nito review F1 correction executed', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/bls12-381/verifier-build' },
@@ -346,6 +352,34 @@ const NETQ = '?network=chipnet'
 const MAINNET_NETQ = '?network=mainnet'
 const POOLS = [
     {
+        name: 'mainnet-multi6-pool-bls12381',
+        cat: '4849888b…eb3a',
+        catFull: '4849888b607807b60b9d508de1867cbc4cbb92f0e88b8dba19e2faaac028eb3a',
+        locking: 'aa201540…7e70a87',
+        lockingFull: 'aa20154008aab5c4865d28ce5b89c13ce731716db055e440c50d7fa94ee51fb7e70a87',
+        root: 'the multi6 genesis (LE32(zh_bls[20]) ‖ EMPTY_NULL_ROOT)',
+        firstOp: 'DEPLOYED 2026-12-12 · generation 4 · multi-asset · REAL PUSD · block 981,075',
+        tx: '9fced795…0777',
+        txFull: '9fced795f1b32c9286e6d9f9c5f75d44666414dda9f3c5e25541564da8201077',
+        badge: 'badge-done',
+        badgeLabel: 'deployed · current · MAINNET · multi-asset · REAL PUSD',
+        note: 'THE CURRENT GENERATION: the multi6 pool — multi-asset (Poseidon(6) t=7 notes carry the full category limbs) with THE FEE INSIDE THE PROOF (a BCH-sentinel note carves the miner fee in-circuit). Program 7,563 B sha256 9cecfa3b…, walkA aa20eca9…, walkB aa2068d78…, H-locking aa2086d02…; NFT-only mint (acquisition is structural — no blanks, no guard, no vending). THE FULL FIVE-CLASS ACTION MATRIX ran with the owner\'s REAL 2469acc5… PUSD on 2026-12-12 under the three-slot ceremony VK (Nito → Hush → the owner personally; phase-1 reused; all zkey entropies destroyed): DS 8147867c… (25 PUSD) → T 99265788… → T 6d6069d4… → E 4f157147… (the in-proof fee carve — signature-free, no fee input) → U 3844a2a3… (5 PUSD paid out publicly) → DE 7d4ae7e2… (10 PUSD, the 9-input shape). Final state: 30 PUSD shielded (holdings 30 FT = live notes 13+7+5+5, conservation exact), float 164,000 sats, 18 leaves. Fees 60,000 sats ≈ $0.13 per action, value-independent.',
+    },
+    {
+        name: 'chipnet-multi6-pool-bls12381',
+        cat: '7593befd…021b',
+        catFull: '7593befdbbd0afa5b8711d4169e1d41a00986ab59ee881d4590a79e56d9c021b',
+        locking: 'aa20509f…e8187',
+        lockingFull: 'aa20509f4d66b33a17334d70f6dab0c082d18ae39762c68c1be06ef04636f0704e8187',
+        root: 'the multi6 genesis (LE32(zh_bls[20]) ‖ EMPTY_NULL_ROOT)',
+        firstOp: 'DEPLOYED 2026-12-11 · generation 4 · the five-class dress rehearsal · block 367,758',
+        tx: 'd5e33ce2…b779',
+        txFull: 'd5e33ce23871e2fd10e4587e45c2a2d240f881454797a5bda2f094cf651fb779',
+        badge: 'badge-done',
+        badgeLabel: 'dress rehearsal · five classes · passed',
+        note: 'The mandatory chipnet dress rehearsal, one day before mainnet: the identical program (7,563 B sha256 e855d7ec… under this category\'s pins) and THE FIVE-CLASS MATRIX CONFIRMED with conservation exact — DS 3c9d8560… (55,473 B, exactly 1.000 sat/B) → T fe7420ff… → E 7a38fae1… → U 7e4ee58a… → DE 7e7d82ca… (the 9-in shape). Four op-tool bugs were found here and fixed BEFORE mainnet (the fee-pad, the coverage convergence, the state-note normalization, the DE outpoint order — all in the rehearsal record). This is the pool the nito.cash multi6 integration handoff targets (docs/MULTI6-CHIPNET-POOL-INTEGRATION-HANDOFF-2026-12-10-NITO.md).',
+    },
+    {
         name: 'mainnet-role2-pool-bls12381',
         cat: '49d9b3ee…1ce8',
         catFull: '49d9b3ee70889bb0854ebd5f9d6616877695e4512e8840a7cf24800893bb1ce8',
@@ -356,8 +390,8 @@ const POOLS = [
         tx: '1a379ddb…45cf',
         txFull: '1a379ddb0538148c7b52392f7c905de3f802f79aba6dc7780506f19b06ce45cf',
         badge: 'badge-done',
-        badgeLabel: 'deployed · current · MAINNET · BLS12-381',
-        note: 'THE CURRENT GENERATION: the BLS12-381 pool, deployed on mainnet after the Ethereum Foundation\'s 2026-12-06 BN254 security warning. Program 7,089 B with the pool rules inside role 2, the six-input signature-free shape (4 miller-chunk carriers), the R2/R3 fixes in-circuit PLUS the on-chain SHA256 nullifier-SMT walk scripts, born inside the K=16 minting guard (the batch 4926a4f6…). The FULL matrix CONFIRMED under the three-contribution ceremony VK (Nito → Hush → the owner personally; all six entropies destroyed): DEPOSIT a3dfd7aa… → TRANSFER a84c299c… → UNSHIELD 3ed049e6… (the 400-FT public payout confirmed at 3ed049e6…:2, block 980,798; final state 600 FT shielded). Fees ≈ $0.12 per action, value-independent, 1.16–1.19 sat/B.',
+        badgeLabel: 'generation 3 · superseded by generation 4',
+        note: 'The generation-3 BLS12-381 pool, deployed on mainnet after the Ethereum Foundation\'s 2026-12-06 BN254 security warning. Program 7,089 B with the pool rules inside role 2, the six-input signature-free shape (4 miller-chunk carriers), the R2/R3 fixes in-circuit PLUS the on-chain SHA256 nullifier-SMT walk scripts, born inside the K=16 minting guard (the batch 4926a4f6…). The FULL matrix CONFIRMED under the three-contribution ceremony VK (Nito → Hush → the owner personally; all six entropies destroyed): DEPOSIT a3dfd7aa… → TRANSFER a84c299c… → UNSHIELD 3ed049e6… (the 400-FT public payout confirmed at 3ed049e6…:2, block 980,798; final state 600 FT shielded). Fees ≈ $0.12 per action, value-independent, 1.16–1.19 sat/B.',
     },
     {
         name: 'chipnet-role2-pool-bls12381',
@@ -384,8 +418,8 @@ const POOLS = [
         tx: '61022b8b…f944',
         txFull: '61022b8b46087f2a5c5b49ae9782d05a316807726cc078995b2291e500efc944',
         badge: 'badge-done',
-        badgeLabel: 'BN254 · superseded by generation 3',
-        note: 'THE PERMANENT POOL (BN254, superseded by the BLS12-381 generation above after the EF warning): the C architecture — a fresh valueless pool category (state NFT + 16 guard blanks) with the ASSET (real 2469acc5… PUSD, a category we do not own) riding the H-covenant holdings/deposit pair. 96-B state commitment [noteRoot ‖ nullSetRoot ‖ balance]. The FULL lifecycle ran on mainnet with REAL PUSD under the three-contribution chain (final VK f6b49cc0…): DEPOSIT 5b54fb97… (pv=100, the previously-frozen $1 unfrozen INTO the pool) → TRANSFER 63ccd3db… (pv=0) → UNSHIELD d8a93aa2… (pv=10 paid out publicly). Every action: 7 signature-free inputs, VM-evaluated in both modes pre-broadcast, merkle-proof confirmed. The chipnet dress rehearsal ran first (deposit 5fca6027… → transfer df6e80c0… → unshield 6c930969…, all confirmed). Proving assets: role2-proving-assets-v3-v1.',
+        badgeLabel: 'BN254 · superseded by generations 3–4',
+        note: 'THE PERMANENT POOL (BN254, superseded by the BLS12-381 generations above after the EF warning): the C architecture — a fresh valueless pool category (state NFT + 16 guard blanks) with the ASSET (real 2469acc5… PUSD, a category we do not own) riding the H-covenant holdings/deposit pair. 96-B state commitment [noteRoot ‖ nullSetRoot ‖ balance]. The FULL lifecycle ran on mainnet with REAL PUSD under the three-contribution chain (final VK f6b49cc0…): DEPOSIT 5b54fb97… (pv=100, the previously-frozen $1 unfrozen INTO the pool) → TRANSFER 63ccd3db… (pv=0) → UNSHIELD d8a93aa2… (pv=10 paid out publicly). Every action: 7 signature-free inputs, VM-evaluated in both modes pre-broadcast, merkle-proof confirmed. The chipnet dress rehearsal ran first (deposit 5fca6027… → transfer df6e80c0… → unshield 6c930969…, all confirmed). Proving assets: role2-proving-assets-v3-v1.',
     },
     {
         name: 'chipnet-role2-pool-v4h-rehearsal',
@@ -501,6 +535,57 @@ const POOLS = [
     },
 ]
 
+/* ── The generation-4 action classes (the five-class matrix, mainnet, REAL PUSD,
+   2026-12-12 — every tx CONFIRMED, every input VM-eval'd consensus + standard
+   pre-broadcast, dry-run-then-broadcast per the owner's standing order).
+   The second T is included for honesty: the sentinel note needed sizing for the
+   E/U fee carves BEFORE the E could run — the correction was caught at the
+   dry-run stage and restarted the dry-run chain, per the owner's order. */
+const MULTI6_MATRIX = [
+    {
+        cls: 'DS · deposit-SPAWN',
+        kicker: '25 PUSD · phantom in-notes · 8 in / 10 out',
+        bullets: ['the onboarding class: no prior notes required — the in-notes are phantom, the deposit value enters as 3 fresh out-notes (12 + 13 PUSD + the 5,000-sat BCH sentinel)', 'holdings spawned at the H-locking: 25 FT of REAL PUSD, category-agnostic by construction', '56,047 B · fee 60,000 = 1.070 sat/B · the 25-PUSD user UTXO was formed by the prep tx 1894cab8…, byte-exact change 4,000'],
+        tx: '8147867c…f88a',
+        txFull: '8147867c0e72e0e2f799ae73f4c811fe7843f94fc5529f940f384f4f3ac6f88a',
+    },
+    {
+        cls: 'T · bch-topup',
+        kicker: '+20,000 sats into the sentinel · 8 in / 9 out',
+        bullets: ['the pool accepts BCH directly: a signed user input adds sats to the in-proof sentinel note and the on-chain float in the same action', 'float 155,000 → 175,000 · sentinel note 5,000 → 25,000 · change byte-predicted 224,446', '55,776-B class · fee 60,000 = 1.076 sat/B'],
+        tx: '99265788…424e',
+        txFull: '992657883b5e65481f0d0ba989c017b3b605f09601fcdff5239d3e8eb6f1424e',
+    },
+    {
+        cls: 'T · bch-topup (the sizing correction)',
+        kicker: '+110,000 sats · the E/U carves need a bigger sentinel',
+        bullets: ['the dry-run discipline caught it: the E/U fee carves flow through the in-proof SENTINEL NOTE, which at 25,000 was 35k short of the ~60k carve — the correction restarted the dry-run chain before any broadcast', 'sentinel 25,000 → 135,000 · float → 285,000 · change byte-predicted 54,446', '56,064-B class · fee 60,000 = 1.070 sat/B'],
+        tx: '6d6069d4…446f',
+        txFull: '6d6069d43135a77a86a647661f917c24f6676381460e3c95310ba71fbd9d446f',
+    },
+    {
+        cls: 'E · transfer-fee — THE CARVE',
+        kicker: '7 in / 8 out · signature-free · NO fee input',
+        bullets: ['THE FLAGSHIP PROPERTY: the miner fee is carved from inside the proof — the sentinel note supplies 60,000 sats in-circuit; there is no fee UTXO, no lock tx, and no signature in the action at all', 'the 12-PUSD note splits 7 + 5 · sentinel 135,000 → 75,000 · float −60,000', '55,457 B · fee 60,000 = 1.082 sat/B — the fee paid by the pool\'s own proof'],
+        tx: '4f157147…2a2b',
+        txFull: '4f157147926a19483efdcf8081bc78eed5299c88bb8e224761346fb1ae1b2a2b',
+    },
+    {
+        cls: 'U · unshield',
+        kicker: '5 PUSD out publicly · 8 in / 10 out',
+        bullets: ['the public payout: 5 FT of REAL PUSD + 1,000 sats to a plain P2PKH output on mainnet — visible on chain, provable from the pool', 'the carve: 61,000 sats from the sentinel (fee 60,000 + payout dust 1,000) · sentinel → 14,000 · holdings 25 → 20', '55,589 B · fee 60,000 = 1.079 sat/B · the payout confirmed at 3844a2a3…:9'],
+        tx: '3844a2a3…54d8',
+        txFull: '3844a2a360250e2f0c01c8448b61658b8ea404f352873b728b27aee2b69954d8',
+    },
+    {
+        cls: 'DE · deposit-EXISTING',
+        kicker: '10 PUSD into live holdings · 9 in / 10 out',
+        bullets: ['the deposit class on a NON-empty holdings slot: the 10-FT user UTXO (pre-formed by the prep tx) joins the existing 20 FT — the 9-input shape, the tokH@7/user@8 wiring exercised on mainnet', 'holdings 20 → 30 FT at 7d4ae7e2…:8 — the pool ends at 30 PUSD shielded, the live notes summing to exactly 30 (13 + 7 + 5 + 5)', '55,647 B · fee 60,000 = 1.078 sat/B · change byte-predicted 4,000'],
+        tx: '7d4ae7e2…95ee',
+        txFull: '7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee',
+    },
+]
+
 /* ── Featured lifecycle (user directive 2026-11-13) ──────────────────
    One full pass through the pool: SHIELD → TRANSFER → UNSHIELD.
    All three txs are CONFIRMED chipnet transactions (our pool has ZERO
@@ -592,7 +677,7 @@ const LIFECYCLE = [
 
             <div class="animate-rise mt-8 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 0.5s">
                 <span class="status-chip status-lime">live on mainnet</span>
-                <span class="status-chip status-lime">BLS12-381 · generation 3</span>
+                <span class="status-chip status-lime">BLS12-381 · generation 4 · multi-asset</span>
                 <span class="status-chip status-cyan">no consensus changes</span>
                 <span class="status-chip status-violet">asset-generic — category is a private witness</span>
                 <span class="status-chip status-lime">sound verifier — deployed</span>
@@ -733,6 +818,75 @@ const LIFECYCLE = [
                 scripts on every action. The honest ledger on the old BN254 PUSD: the user's transparent funds were
                 recovered to the new wallet; the shielded BN254 remainder stays parked per the owner's standing order,
                 with ~95 base units permanently dead (dead-session note secrets — recorded in the Nito review exchange).
+            </p>
+        </section>
+
+        <!-- ── Featured: THE MULTI-ASSET GENERATION (generation 4, mainnet, REAL PUSD) ── -->
+        <section id="multi-asset" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+            <div class="reveal text-center">
+                <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">generation 4 · the multi-asset pool · live on mainnet with real PUSD</p>
+                <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                    One Pool. Every Asset.<br />The Fee Inside the Proof.
+                </h2>
+                <p class="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-100 sm:text-lg">
+                    The multi6 generation: <strong class="font-semibold text-white">Poseidon(6) t=7 note commitments</strong> carry the
+                    full 256-bit CashToken category inside every note — per-slot value conservation with the zero-flow
+                    relaxation, the 210-B wire carrier — and <strong class="font-semibold text-white">the miner fee is
+                    carved from inside the proof</strong> by a BCH-sentinel note. The result: transfer-class actions are
+                    <strong class="font-semibold text-white">signature-free spends with no fee input UTXO at all</strong> —
+                    the action pays for itself, in zero knowledge.
+                </p>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the circuit</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">216,868 constraints · 2 public inputs · per-slot conservation with the zero-flow relaxation · the packed 242-B actionHash preimage · r1cs frozen at cdf21e18…</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the ceremony</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">Phase-1 REUSED (pot18_bls_final.ptau) + a fresh three-slot zkey chain — Nito first, Hush second, <strong class="text-white">the owner personally third and final</strong>. VK 2dead7ee…; the M2 release sha256-verified byte-exact on round-trip.</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the gates</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">Acceptance 28/28 (7 positives + all 21 rejection gates) · red team 68/68 (45/45 owner checks) · funded sweep 64/64 (min margin 6.66% standard) — then the chipnet dress rehearsal passed with conservation exact.</p>
+                </div>
+                <div class="stat-card reveal">
+                    <div class="font-display text-lg font-extrabold text-lime-300">the matrices</div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">The five-class matrix CONFIRMED on chipnet (2026-12-11) and then on MAINNET with the owner's real PUSD (2026-12-12): 11/11 actions, conservation exact, total fee burn 365,554 sats ≈ $0.77 for the whole program.</p>
+                </div>
+            </div>
+
+            <div class="reveal mt-14">
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <template v-for="a in MULTI6_MATRIX" :key="a.tx">
+                        <div class="fact-card">
+                            <p class="font-mono text-[0.72rem] uppercase tracking-[0.3em] text-lime-200">{{ a.cls }}</p>
+                            <p class="mt-2 font-mono text-[0.78rem] uppercase tracking-[0.22em] text-slate-200">{{ a.kicker }}</p>
+                            <ul class="life-points mt-3" style="--dot: #bef264">
+                                <li v-for="b in a.bullets" :key="b">{{ b }}</li>
+                            </ul>
+                            <div class="mt-5 flex justify-center">
+                                <a :href="EXPLORER + a.txFull + MAINNET_NETQ" target="_blank" rel="noopener" class="tx-btn tx-btn-lg">
+                                    <span class="tx-chip">mainnet</span>
+                                    <span class="tx-id">{{ a.tx }}</span>
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3 w-3">
+                                        <path d="M7 17L17 7M9 7h8v8" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <p class="reveal mt-8 text-center font-mono text-[0.8rem] leading-relaxed text-slate-200">
+                conservation ledger [measured]: 100 PUSD = 70 at the owner's wallet (the 65-FT reserve + the 5-FT public
+                payout) + 30 shielded in the pool (holdings 30 FT = the live notes 13 + 7 + 5 + 5) · every user change
+                byte-predicted (4,000 / 224,446 / 54,446 / 4,000 sats) · the two-token (multi2) class is
+                <strong class="text-slate-200">bench-only by wire necessity</strong> — the hook pins every sat, so a standalone
+                two-token action leaves zero for a miner fee; a live two-token action is a v0.2 wire redesign, recorded in
+                MULTI6-COVENANT-PORT-DESIGN.md · the five classes above are the complete live set
             </p>
         </section>
 
@@ -1949,10 +2103,15 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                 <details class="faq-card reveal">
                     <summary>What do you trust today?</summary>
                     <p>
-                        Every chipnet deployment used a disclosed, single-party (1-of-1) trusted
-                        setup — deliberately fine for a testnet and explicitly not for mainnet.
-                        Mainnet is gated on a multi-party Powers-of-Tau ceremony. That machine is
-                        being designed in public: see <NuxtLink to="/ceremony" class="src-link">/ceremony</NuxtLink>.
+                        The deployed mainnet pools run under a real multi-party ceremony: our own
+                        power-18 powers-of-tau plus the three-slot phase-2 zkey chain — Nito first,
+                        Hush second, <strong class="text-white">the owner personally third and final</strong> —
+                        so the toxic waste is destroyed unless all three participants collude (and
+                        the owner's own slot was typed by the owner's own hands). Every contribution
+                        hash is public in the ceremony record; the proving assets are re-downloaded
+                        and sha256-verified byte-exact. The historical 1-of-1 disclosed setups remain
+                        labeled per pool where they were used. See
+                        <NuxtLink to="/ceremony" class="src-link">/ceremony</NuxtLink>.
                     </p>
                 </details>
 
@@ -1978,8 +2137,13 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                         author withdrew the full-verifier soundness claims on 2026-10-26 (finding F6) —
                         every pool deployed before 2026-11-24 still runs it, and that record stands. The
                         swap needed <strong>no new trusted setup</strong>: both builds verify the same
-                        relation under the same verifying key. Still not established: the role-2 hook is
-                        our own code with no independent review, and every setup so far is 1-of-1. See
+                        relation under the same verifying key. The deployed current generation runs
+                        the BLS12-381 role-2 rebuild of that same reviewed sound shape (the 7,563-B
+                        multi6 program with the pool rules + the fee inside the proof). Still not
+                        established: the role-2 hook is our own code with no independent review — the
+                        bar remains the nito.cash client's own acceptance against the live pool. The
+                        setups: the old chipnet demos were disclosed 1-of-1; every mainnet deployment
+                        runs under the three-slot ceremony. See
                         <a href="#limits" class="src-link">09 · posture</a>.
                     </p>
                 </details>

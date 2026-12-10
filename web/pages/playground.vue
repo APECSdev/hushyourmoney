@@ -66,8 +66,8 @@ const EXPERIMENTS = [
         badge: 'badge-done',
         numClass: 'topic-lime',
         to: '/research/shielded-pool',
-        body: 'The flagship Groth16 pool — three deployed generations. The current BLS12-381 pool runs the pool rules inside a sound on-chain verifier, with the full deposit → transfer → unshield matrix CONFIRMED on chipnet and mainnet under our three-slot ceremony (the EF-warning migration, one week end to end). The browser acceptance passed on the BN254 generation; the BLS chipnet acceptance is the Nito side\'s next step.',
-        meta: 'EXP-04 · flagship research · 3-out v3 measured',
+        body: 'The flagship Groth16 pool — four deployed generations. The multi-asset generation-4 pool runs with the miner fee INSIDE the proof (the BCH-sentinel note carves it in-circuit), and its five-class action matrix is CONFIRMED on mainnet with the owner\'s real PUSD — conservation exact, every input VM-evaluated, dry-run-then-broadcast on every step. The browser acceptance passed on the BN254 generation; the BLS chipnet acceptance is the Nito side\'s next step.',
+        meta: 'EXP-04 · flagship research · gen-4 live on mainnet',
     },
     {
         id: '05',
@@ -76,8 +76,8 @@ const EXPERIMENTS = [
         badge: 'badge-mid',
         numClass: 'topic-cyan',
         to: '/ceremony',
-        body: 'The ceremony monitor and contribution-chain visualizer for the Powers-of-Tau setup that gates mainnet.',
-        meta: 'EXP-05 · gate 7 · in design',
+        body: 'The ceremony monitor and contribution-chain visualizer — and the real record: the power-18 powers-of-tau plus the three-slot phase-2 zkey chains ran TWICE (Nito first, Hush second, the owner personally third and final), every entropy destroyed, both chains now deployed on mainnet.',
+        meta: 'EXP-05 · gate 7 · executed ×2 · deployed',
     },
     {
         id: '06',
