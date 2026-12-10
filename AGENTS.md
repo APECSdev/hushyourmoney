@@ -1799,6 +1799,43 @@ dashboard at cloud.runonflux.io is the nudge if it stalls; verify live `/researc
 "What Not To Do" before calling it live). THE FINAL LADDER (restated for the record): **10M ·
 50M · 100M · 500M · 1B · 5B · 10B sats** (0.1–100 BCH, ≈ $25–$25,000, SEVEN tiers, Shape B).
 
+**TRANCHE 2 — THE SOUNDNESS/EXTRACTABILITY/QUANTUM WRITE-UP DELIVERED (pusd `6919479`; the
+owner's "let's continue where we left off"):** `pqai-chipnet/PQAI-SOUNDNESS-AND-EXTRACTABILITY.md`
+— the generation-2 deliverable, externally reviewable, the classical ledger verified fresh via
+`params8.py --asbuilt` on the VM. **THE VERDICTS:** (1) **THE 64-VS-85 AMBIGUITY RESOLVED — the
+deployed pool's honest quantum level is ~64-BIT** (the Grover-halved fold1 binding round: raw
+126.06/2 + PoW 2/2 = 64.03); the circulating ~85-bit figure was the BHT *ceiling* on the 256-bit
+digests (8h/3 = 85.33 at h=32 — an upper bound on what the hashes support), never the achieved
+level. The halved ledger: ali 87.5 · deep 77.6 · batch 68.2 · fold1 64.03 (binding) · query 64.35.
+(2) **ROUTE 1 CLOSED TWICE OVER → Q100 = ROUTE 2 CONFIRMED**: the sweep already closed the
+parameter route (no shape reaches classical ≥ 200 — fold1 is at its structural ceiling); the h=32
+BHT ceiling independently caps any single-proof quantum below 100. **Q100 = parallel repetition
+(×2, domain-separated) + EVERY binding digest widened to h=40 (320-bit)** → **λ^Q ≈ 106.7**
+(BHT-bound, 6.67 bits of margin), **classical ≈ 256** (strict-reading deficit gone at h=40).
+**THE HARD BUILD RULE the write-up adds:** the BHT ceiling binds at the NARROWEST binding digest
+in the path — the AIR lanes (trunc 4→5), the wire digests (32→40 B), the FRI commitment digests
+AND the FS transcript digest must ALL go to 320 bits, or the ceiling stays 85.33 and Q100 fails.
+Mandatory `params8 --asbuilt` re-measure gate on the rebuilt vectors before any published Q100
+figure. Costs at the owner's $250/BCH: the Q100 withdrawal ≈ 250,000–290,000 sats over 2–3 txs
+(~$0.63–0.73; the earlier $0.47–0.55 was at $186/BCH). The extraction statement: knowledge
+content inherited from [ADK] Thm 2 (AIR⇒relation proved row-type by row-type for M1); same-bytes
+replay excluded directly (CTX/transcript-bound); **simulation extractability ASSUMED NOT PROVED —
+the #1 external-review item** (unchanged from T8). External-review priority order: (1) simulation
+extractability; (2) the parallel-repetition independence condition; (3) BATCHING-PROOF.md + the
+[ADK]/[Sta21] interface; (4) the re-measured Q100 ledger. **THE SITE HONESTY CORRECTION SHIPPED
+(hush `ee9b4c3`):** the deployed pool's quantum figure corrected ~85 → **~64-bit** on BOTH
+surfaces (the two-pools quantum row + the honest-gaps card) with the gen-2 answer stated
+(~106.7 quantum / ~256 classical via route 2); SFC OK → the single unraced VM build → smoke
+(pqai 200 108,755 B, "~64-bit" ×1, "What Not To Do" ×1 retained, the stale "never overstated"
+line ×0) → **pushed digest `sha256:ae61646f415c…` (Hub 2026-12-10T21:11:25Z)** → `:3100`
+refreshed (marker ×1). **FLUX PENDING** for BOTH queued builds (the TC-lessons `aa7390336edd` +
+this `ae61646f415c` — one `:latest` tag; the queue drains in order; verify live `/research/pqai`
+carries "What Not To Do" AND "~64-bit" before calling either live). NEXT per the mission order:
+the Q100 implementation (route 2: the 5-element digest through AIR + wire + FRI/FS commitment
+surfaces, the R engine re-measure vs the (41+unlocking)×800 budgets, cfg.rs Q100 set, gates
+re-run, chipnet re-rehearsal) → M1-N on the Q100 base → the k=2 rebuild → the 7-tier fleet
+rehearsal → mainnet on the owner's GO.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
