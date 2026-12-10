@@ -41,7 +41,7 @@ const COMPARE = [
     { k: 'shielded→shielded', bls: 'yes — full DEPOSIT / TRANSFER / UNSHIELD matrix', pqai: 'no — deposit → flush → withdraw' },
     { k: 'cost per action', bls: '≈ $0.13 flat (mainnet-measured)', pqai: 'deposit ≈ $0.004 · flush ≈ $0.09 (amortized over 16) · withdrawal ≈ $0.28 (133 KB)' },
     { k: 'anonymity set', bls: 'one shared tree, grows with every action', pqai: 'grows in 16-deposit flush chunks' },
-    { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~85-bit vs a quantum adversary (hash-only); 128-bit classical soundness' },
+    { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~64-bit vs a quantum adversary today (hash-only); 128-bit classical; the gen-2 Q100 target (≥ 100 quantum) ships as parallel repetition + the 5-element digest' },
     { k: 'status', bls: 'LIVE on mainnet with real PUSD — the full matrix confirmed', pqai: 'chipnet dress rehearsal COMPLETE; productization pending' },
 ]
 
@@ -52,7 +52,7 @@ const GAPS = [
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
     { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
-    { item: 'the honest quantum level', detail: '~85-bit against a quantum adversary (128-bit classical) — the standing measured figure from the Track 8 reports, never overstated.' },
+    { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical.' },
 ]
 
 /* ── The Tornado Cash lessons (the owner's public-record directive, 2026-12-10) ── */
