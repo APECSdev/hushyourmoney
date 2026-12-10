@@ -1774,6 +1774,31 @@ edges of its own; recognition concentrates on whoever builds the visible client,
 replaceability is the defense. Pinned in the design contract + README + registry (this
 commit).
 
+**THE PUBLIC-RECORD SHIPMENT (the owner's order — "PLEASE BE SURE TO NOTE THIS IN OUR PUBLIC
+DOCS… ESPECIALLY IN OUR UPDATE TO BITCOINCASHRESEARCH POST. WE MUST RECOGNIZE TORNADO CASH AS
+WHAT NOT TO DO AND COMMUNICATE OUR UNDERSTANDING AND HOW WE'VE TAKEN THE PROPER STEPS TO
+MITIGATE THE THREAT"):** (1) the publication draft (`hush-drafts/pqai-two-pools-post-draft.md`,
+outside the repo per the standing rule) gained the full section "The Tornado Cash lessons —
+what we built differently" — the verifiable TC record (OFAC Aug 2022; Pertsev NL 2024; Storm's
+2025 money-transmitting-business conviction with the laundering counts hung; the sites/relayers
+seized while the immutable contracts kept running) + the three lessons with our structural
+answers (PROFIT MAKES AN OWNER — no fee flows from either pool to anyone: the Groth16 fees
+carved in-proof from the actor's own notes, the PQAI φ permissionless and sized to the
+flusher's own costs, no token/DAO/relayer list anywhere; EDGES DIE, CORES SURVIVE — no server
+in the action path, no operator key, the client is replaceable; THE REALISTIC HARM IS EXCHANGE
+FLAGGING — fresh payout addresses + the technical-record posture) + the closing credit: TC
+proved the demand, we built around the lesson its prosecution wrote. (2) THE SITE:
+`/research/pqai` gained section **06 · the Tornado Cash lessons — "What Not To Do — and What
+We Built Differently"** (the three lesson cards, each with the TC fact + "our answer"); the
+stale S5-relayer gap line FIXED (cut by design, not owed); FAQ → 07, sources → 08. SFC-checked
+OK; committed `55294db`; the single unraced VM build → image `aa7390336edd` → VM smoke (pqai
+200, all 4 markers ×1, 4 regression routes 200) → **pushed digest `sha256:aa7390336edd…`
+(Hub last_updated 2026-12-10T20:52:18Z)** → local `hush-local` on :3100 refreshed (marker ×1).
+**FLUX PENDING** at session point (live served the prior build — the normal queue; the owner
+dashboard at cloud.runonflux.io is the nudge if it stalls; verify live `/research/pqai` carries
+"What Not To Do" before calling it live). THE FINAL LADDER (restated for the record): **10M ·
+50M · 100M · 500M · 1B · 5B · 10B sats** (0.1–100 BCH, ≈ $25–$25,000, SEVEN tiers, Shape B).
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
