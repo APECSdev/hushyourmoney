@@ -1836,6 +1836,57 @@ surfaces, the R engine re-measure vs the (41+unlocking)×800 budgets, cfg.rs Q10
 re-run, chipnet re-rehearsal) → M1-N on the Q100 base → the k=2 rebuild → the 7-tier fleet
 rehearsal → mainnet on the owner's GO.
 
+**THE Q100 IMPLEMENTATION — STARTED UNDER THE OWNER'S GO (this session; pusd `812bb68` +
+`1fae57d`): the build spec written + the first prover tranche GREEN.** Read
+`pusd-shielded-pool/pqai-chipnet/PQAI-Q100-BUILD-SPEC.md` (the blueprint) +
+`pqai-chipnet/q100-prover/` (the mirrored working state + its README).
+
+**THE SOURCE-READING FINDINGS (the live proof path, all read this session):** the
+prover's crypto stack (cfg.rs) = `SerializingHasher<Sha256>` leaf rows +
+`CompressionFunctionFromHasher<Sha256, 2, 32>` Merkle nodes + `TapSha256` (32-B digests)
+for the FS transcript — ALL THREE SHA-256 SURFACES AT 256 BITS (BHT 85.33) — plus the
+in-circuit Poseidon2-Gl-8 4-element digest (stmt.rs `trunc`). **THE SESSION'S SECURITY
+FINDING — THE LEAF-COLLISION DOUBLE-SPEND:** the in-circuit tree hash's collision
+resistance is a DIRECT THEFT BINDER, not a commitment nicety — a BHT collision (≈ 2^85.3
+quantum) gives one deposit TWO witnesses; the nullifier set burns NF and NF′ (distinct —
+nk differs), NOT the leaf, so the pool pays 2D for one D. (The deployed pool's published
+~64-bit level is unaffected — fold1 at 64.03 still binds — but route 2 without the
+in-circuit widening would cap at 85.33 < 100: the widening is forced, exactly as the
+write-up's hard rule said.)
+
+**THE DESIGN LOCKED (no new crypto invented):** the 5-element digest = ONE width-12
+Poseidon2-Goldilocks permutation per hash — the OFFICIAL `GOLDILOCKS_POSEIDON2_RC_12_*`
+constants + the M4 three-block M_E + diag12+J M_I all ALREADY IN THE PINNED p3-goldilocks
+(rev 0d803737; `default_goldilocks_poseidon2_12()` is the oracle) — the naive two-perm
+sponge was rejected (capacity subtleties + the AIR doubles); the Merkle-node + transcript
+surfaces go to 320 bits via the domain-separated composite
+`SHA256(0x00‖x)[0..20] ‖ SHA256(0x01‖x)[0..20]` (BHT ≈ 106.67, the same random-function
+assumption BHT on SHA-256 makes; the 2×-per-node SHA-256 op cost is the known QRY-budget
+risk — the re-measure gate decides the tx split); the ×2 repetition carries a DS field
+element observed by the challenger BEFORE the 14 public values (the AIR statement is
+identical for both proofs of a pair). The AIR consequences: M1_WIDTH 17→25 (s12‖u12‖flag),
+periodic 11→15, public values 12→14 (ROOT[5]‖NF[5]‖CTX[4]), rows UNCHANGED at 1,024
+(one perm per slot, 31 slots + pad).
+
+**THE FIRST TRANCHE DELIVERED AND GREEN (build-spec steps 1–2):** stmt.rs gains `perm12`
+(RC_12 + me12/mi12 hand-lifted from the crate), `trunc5`, the Q100 hash family
+(`compress5`/`nf_of`/`leaf_of` — the exact padded input layouts per the spec), the
+Witness5 layer (`witness5`/`native5`/`public_values5`), and `poseidon2_12_selftest` —
+**PINNED 10,002/10,002 against `default_goldilocks_poseidon2_12()`** (the all-zero +
+all-(p−1) states + 10k seeded randoms), wired into `s2 selftest` and passing with the
+FULL existing t-8 suite still green (M1/M2 traces, the bus checks, the negative control);
+cargo release build green on the VM (2m10s incremental; only "never used" warnings on
+the new functions — consumed by the next tranche). The bench tree:
+`apecsdev:~/zkb/groth16_cashscript/research/pq-pool/prover/`.
+
+**NEXT (the build-spec §4 order): step 3 = the M1 AIR rewrite at width 25 / periodic 15 /
+14 public values** (the heart — the m1 trace + the 12-lane round constraints + the 5-lane
+swap logic; its own dedicated session; the witness-vs-trace oracle = the native-equality +
+full_check pattern the t-8 selftest uses) → step 4 cfg (the Q100 set + the H40 composites +
+TapH40 + DS) → step 5 the ×2 emission + the widened wire → step 6 vectors + **the
+params8 --asbuilt re-measure gate** → steps 7–10 the engine, the covenant lanes, the
+gates, the chipnet re-rehearsal.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
