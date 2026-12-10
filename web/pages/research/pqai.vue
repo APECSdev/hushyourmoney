@@ -47,12 +47,31 @@ const COMPARE = [
 
 /* ── The honest not-built record (unchanged from the research reports) ── */
 const GAPS = [
-    { item: 'S5 relayer', detail: 'the reference CLI that builds the 2-tx withdrawal, pays φ and rebuilds after a race — not built; the rehearsal drove the flow directly.' },
+    { item: 'the relayer — cut by design', detail: 'the pooled relayer service was deliberately cut in favor of a future wallet integration: the wallet broadcasts its own withdrawal through public electrum servers. There is no pooled service to seize and no relayer that ever learns user IPs — the Tornado Cash lesson applied.' },
     { item: 'S6 multi-note withdrawals (M1-N)', detail: 'withdrawing N·D in one proof needs a taller AIR, new vectors and a λ re-check — multi-day, not built.' },
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
     { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
     { item: 'the honest quantum level', detail: '~85-bit against a quantum adversary (128-bit classical) — the standing measured figure from the Track 8 reports, never overstated.' },
+]
+
+/* ── The Tornado Cash lessons (the owner's public-record directive, 2026-12-10) ── */
+const TC_LESSONS = [
+    {
+        lesson: 'lesson 1 · profit makes an owner',
+        tc: 'The count that landed on Storm was the unlicensed money-transmitting-business count — a statute that requires a business and revenue. The relayer fee cut and the TORN token were the predicate: whoever profits from operating a privacy tool becomes its owner in the eyes of a prosecutor.',
+        answer: 'No fee flows from either pool to anyone. The Groth16 pool\u2019s action fees are carved in-proof from the actor\u2019s own in-pool notes; the PQAI flush incentive is permissionless (anyone may flush any round, sized to the flusher\u2019s own transaction costs — a miner-fee analog, not a revenue stream). No token, no DAO, no fee percentage, no relayer list exists anywhere in either design. An integrator builds a client; nothing flows from the pools to them.',
+    },
+    {
+        lesson: 'lesson 2 · edges die, cores survive',
+        tc: 'Tornado Cash died at its edges — the frontend and the relayer network were seized — while the immutable contracts kept running. The core was unstoppable; everything around it was not.',
+        answer: 'There is no server in either action path (pure covenants; the wallet broadcasts its own transactions through public electrum servers), no operator or admin key in any supply or liveness path — nothing consumable per action, nothing to cut off — and no implementation is load-bearing: the protocols, tooling, witness recipes and pool registry are published, so any wallet can implement either pool. If any one client disappears, the pools run on.',
+    },
+    {
+        lesson: 'lesson 3 · the realistic harm is exchange flagging',
+        tc: 'After the sanctions, the operative consequence was exchanges flagging TC-adjacent outputs — not code seizure. No design can prevent a regulator from listing addresses.',
+        answer: 'What a design can do is ensure there is nothing to seize, no one to subpoena for keys, and no entity whose profit motive creates the case. Withdrawals pay a fresh payout address by construction, and the publication posture is a technical record: measured costs, stated gaps, reproducible recipes.',
+    },
 ]
 
 /* ── Sources ── */
@@ -345,10 +364,44 @@ const SOURCES = [
         </p>
     </section>
 
-    <!-- ── 06 · questions ── -->
+    <!-- ── 06 · the tornado cash lessons ── -->
+    <section id="tc-lessons" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">06 · the tornado cash lessons</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                What Not To Do — and What We Built Differently
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                Tornado Cash is both the pioneer and the case study. The record: OFAC sanctioned its
+                contract addresses in August 2022; Pertsev was convicted in the Netherlands in 2024;
+                Storm's US trial ended in 2025 with a conviction on the unlicensed
+                money-transmitting-business count (the laundering counts hung); and through all of it
+                the immutable contracts kept running while the websites and relayers were seized.
+                We credit TC for proving the demand and the mechanics — and we read the prosecution
+                as a design document.
+            </p>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+            <div v-for="l in TC_LESSONS" :key="l.lesson" class="gate-card reveal">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200">{{ l.lesson }}</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">{{ l.tc }}</p>
+                <p class="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-lime-100/90">
+                    <span class="font-mono text-[0.7rem] uppercase tracking-widest text-lime-300">our answer · </span>{{ l.answer }}
+                </p>
+            </div>
+        </div>
+
+        <p class="reveal mt-8 max-w-3xl text-base leading-relaxed text-slate-200">
+            The one-sentence version: <em class="text-lime-300">whoever profits from operating a privacy
+            tool becomes its owner in the eyes of a prosecutor — our design leaves no such entity to exist.</em>
+        </p>
+    </section>
+
+    <!-- ── 07 · questions ── -->
     <section id="faq" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">06 · questions</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">07 · questions</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
                 The Hard Questions
             </h2>
@@ -411,10 +464,10 @@ const SOURCES = [
         </div>
     </section>
 
-    <!-- ── 07 · sources ── -->
+    <!-- ── 08 · sources ── -->
     <section id="sources" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">07 · sources</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">08 · sources</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">Sources</h2>
         </div>
         <div class="mt-10 grid gap-4 sm:grid-cols-2">
