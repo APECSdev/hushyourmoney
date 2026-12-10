@@ -1744,6 +1744,36 @@ to ~$12.50. The literal dollar-average alternative (5.5M · 55M · 550M sats = $
 $1,375) offered and on record. Pinned in the design contract + README + registry (this
 commit).
 
+**THE PRODUCT REFRAME + THE TC COMPARISON + SHAPE B (the owner's sequence of directives):**
+(1) the product is **"convenient value storage & transfer", NOT payments** — "if we were using
+this pool for actual payments, your model would be better suited; i do not believe this can be
+used for payments"; (2) **"follow Tornado Cash as closely as possible"** — the TC ladder =
+FOUR pure-10x decades (0.1/1/10/100 ETH, ~$250–$250k, floor set by the fixed withdrawal gas,
+NO mids — strictly a storage product); (3) **WE also support wallet TRANSFER, so the mids
+stay** ("TC was strictly for storage and we ALSO want to support wallet transfer, so i
+believe the mid-tiers are important"); (4) **the top extension GO — "i agree! YES! let's
+proceed with Shape B"** after the repeat-deposit-fingerprint argument (without big rungs a
+$20k user hammers the max rung 8x — a timing/size linkability pattern of its own; the top
+rung is a PRIVACY feature). **THE FINAL LADDER (Shape B, SEVEN tiers): 10M · 50M · 100M ·
+500M · 1B · 5B · 10B sats** (= 0.1 · 0.5 · 1 · 5 · 10 · 50 · 100 BCH ≈ $25 · $125 · $250 ·
+$1,250 · $2,500 · $12,500 · $25,000; steps x5/x2) — **TC's four decades + the owner's dollar
+mids between them**; the floor raised 1M → 10M on the TC floor rule (the retired 1M/5M rungs
+carried 14.5%/4.9% round trips = payments-tier economics; below the floor, CashFusion-class
+tools); the top raised 10 → 100 BCH (TC verbatim's 4th rung; larger = multiple txs, the cap
+rule applied above the new top). **THE CENSORSHIP-RESISTANCE LENS PINNED AS DESIGN PRINCIPLE
+§4b in the contract** (pusd `7da1953`) — the owner's standing order ("LET'S BE SURE TO STAY
+AWARE OF THIS DURING THE REMAINDER OF THE DESIGN PROCESS"): the TC lesson (died at its edges —
+UI/relayers seized, devs prosecuted, the immutable contracts kept running) mapped to six
+standing checks (no relayer ever; no operator key; no integrator fee flow; no single
+serveable point for the proving assets; the client must be replaceable, never load-bearing;
+the realistic harm = exchange flagging of pool-adjacent outputs, answered by fresh payout
+addresses + the published-protocol posture). THE NITO RECOGNITION MAP delivered: a Nito
+implementation is ALL EDGE, NO CORE — the UI feature, the public client code, the
+prover-asset mirror, the registry entries, the chain pattern — while the pool itself has no
+edges of its own; recognition concentrates on whoever builds the visible client, so
+replaceability is the defense. Pinned in the design contract + README + registry (this
+commit).
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
