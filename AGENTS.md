@@ -1721,6 +1721,17 @@ contract: at k=2 the per-deposit overhead (~13,200 sats ≈ $0.033) is ~13% of a
 fee-healthy bottom — CashShuffle's own floor), 1.3% at 1M, negligible above; a 10k floor was
 considered and EXCLUDED (~132% overhead). The owner's $2,500/10-BCH pricing implies ~$250/BCH.
 
+THE FLOOR CALL + THE ACTUAL MID-TIERS (the owner, next message): **floor = 1M sats** and
+**"actual mid-tiers (halfway between)"** — TRUE GEOMETRIC MIDPOINTS, x-sqrt(10) ≈ 3.1623
+(log-uniform), NOT the 3x roundings. **THE FINAL LADDER (SEVEN tiers): 1,000,000 · 3,162,278 ·
+10,000,000 · 31,622,777 · 100,000,000 · 316,227,766 · 1,000,000,000 sats** (= 0.01 · 0.0316 ·
+0.1 · 0.3162 · 1 · 3.1623 · 10 BCH; the mids are sqrt(10)-multiples rounded to integer sats).
+The floor evidence that decided it (measured): the withdrawal ~133,000 sats ≈ $0.33 is
+value-independent (the STARK proof rides it) — 145% round trip at the 100k rung (the
+withdrawal EXCEEDS the note), 48% at 300k — cut. The 1M floor: ~14.5% at Z128, ~4.5% with
+M1-N N=4 batched withdrawals (one proof, four notes), ≤ ~7% at the Q100 withdrawal size.
+Pinned in the design contract + README + registry.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
