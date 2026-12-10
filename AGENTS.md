@@ -1887,6 +1887,40 @@ TapH40 + DS) → step 5 the ×2 emission + the widened wire → step 6 vectors +
 params8 --asbuilt re-measure gate** → steps 7–10 the engine, the covenant lanes, the
 gates, the chipnet re-rehearsal.
 
+**STEP 3 — THE M1 AIR REWRITE — DONE AND PROVEN AT EVERY LEVEL THE BENCH OFFERS
+(the same session's continuation, under the owner's “proceed when ready”; pusd
+`ed05178`):** `M1Q100Air` at width 25 (s[12] ‖ u[12] ‖ z; **15 periodic columns**
+rc0..rc11+F+Pt+C; **14 public values** ROOT[5]‖NF[5]‖CTX[4]; rows unchanged at 1,024) with
+`m1_trace5`/`slot_rows5`/`periodic_columns5`/`swap5` — the 5-element-digest tree walk
+in-circuit, **76 constraints/row**. The two width-12 structural discoveries, both verified by
+the oracles: (1) **the b-lane trick carries over exactly** — the swap bit sits at u[5],
+read ONLY by E (boolean) and F2 (slot-0's b=0), never by D; D reads u[0..5) = the five
+sibling lanes exactly, right-half lanes j∈5..10 read u[j−5], and the two pad lanes
+j∈{10,11} are forced to 0 (the t-8 form needed no pad forcing because cat was exactly 8
+words); (2) **G2 is NEW and security-critical**: the 12-word NF preimage carries 4 zero lanes
+(cat12_4_4), and the first-row padding must be FORCED (first·s[8..12] = 0) — it is
+part of the canonical nullifier preimage (a free padding would fork one nk into many NFs; the
+nullifier-set membership would catch a forged NF, but the canonical layout is enforced in the
+AIR as defense in depth). **THE ORACLES**: selftest — trace NF/ROOT == native5 on all
+three leaves, check_all_constraints **0 violations at 76 constraints/row**; `mutate` — the
+exhaustive single-cell scan **25,600/25,600 caught**; `forced` — **the honest statement
+proof produced + verify_batch ACCEPTED end-to-end through the real Plonky3 pipeline**, all 9
+targeted mutations REJECTED (sbox cell, state cell, sibling, bit=2, z off, IV lane, claimed
+NF+1, foreign ROOT, other-nk consistent trace); `pvs` — **19/19 wrong-public-value cases
+REJECTED** (every ROOT/NF/CTX cell +1, foreign ROOT/NF/CTX splices, lane reversals, the
+ROOT[0]↔NF[1] swap). The t-8 suite is fully intact alongside (M1 mutate 17,408/17,408, the
+M2 bus + negative control, forced + pvs green). The s2.rs harness gained the four Q100 blocks
+(selftest/mutate/forced/pvs); the forced block sits BEFORE the `run` closure (two closures
+cannot both capture all/rows — the E0499 lesson). **One incident recorded honestly**: a
+cut-and-paste file edit corrupted s2.rs (an `index()` boundary crossed an identical line in an
+earlier function, duplicating a 13,678-byte region); the corruption was mechanical and was
+RECOVERED by locating the byte-identical duplicated segment and collapsing one copy — with
+hard asserts (copies-identical + boundary checks) BEFORE writing, and the recovered file
+verified by the full suite re-run (selftest/mutate/forced/pvs ALL GREEN after recovery).
+**NEXT: step 4 = cfg.rs** — the Q100 FRI set (digest 40), the H40 composite hashers for the
+commitment Merkle nodes + TapH40 for the FS transcript, and the DS field observed by the
+challenger before the 14 public values.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
