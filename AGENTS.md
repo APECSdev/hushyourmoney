@@ -1732,6 +1732,18 @@ withdrawal EXCEEDS the note), 48% at 300k — cut. The 1M floor: ~14.5% at Z128,
 M1-N N=4 batched withdrawals (one proof, four notes), ≤ ~7% at the Q100 withdrawal size.
 Pinned in the design contract + README + registry.
 
+**THE MID-TIER CORRECTION (the owner, immediately after):** the sqrt(10) geometric mids are
+**REJECTED — "TOO LOW"** ("$2.50 => $7.91 => $25 makes no sense to me; I want the DOLLAR values
+to be in between the two tiers"). The geometric mean is the halfway in RATIO space; the owner
+wants the halfway in DOLLAR space. **THE FINAL LADDER (the 1–5–10 banknote pattern — mids at
+half the top rung): 1M · 5M · 10M · 50M · 100M · 500M · 1B sats** (0.01 · 0.05 · 0.1 · 0.5 ·
+1 · 5 · 10 BCH ≈ $2.50 · $12.50 · $25 · $125 · $250 · $1,250 · $2,500; steps alternate ×5/×2).
+The lesson recorded: the sqrt(10) mid leaves a $17 dollar hole above it in each gap — the
+round-down pain concentrates there; the banknote mid drops the worst-case unshielded remainder
+to ~$12.50. The literal dollar-average alternative (5.5M · 55M · 550M sats = $13.75/$137.50/
+$1,375) offered and on record. Pinned in the design contract + README + registry (this
+commit).
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
