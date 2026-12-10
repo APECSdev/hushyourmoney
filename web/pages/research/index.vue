@@ -27,6 +27,7 @@ const TOPICS = [
     { n: '04', title: 'CoinJoin', blurb: 'Collaborative transactions that break the input-to-output link. The base technique — live on BCH through CashFusion.', chip: 'technique', chipClass: 'topic-violet', badgeClass: 'badge-mid', to: '/research/coinjoin' },
     { n: '05', title: 'BN254', blurb: 'The 254-bit curve the pool was built on — and migrated off within one week of the Ethereum Foundation\'s 2026-12-06 security warning. The full record: two verifier generations (one withdrawn, one reviewed), the measured costs, and the BLS12-381 succession.', chip: 'the curve we migrated off', chipClass: 'topic-violet', badgeClass: 'badge-done', to: '/research/bn254' },
     { n: '06', title: 'BLS12-381', blurb: 'The curve the pool runs on TODAY: our own three-slot ceremony, the constraint-neutral circuit port, the role-2 verifier rebuilt, the full matrix confirmed on chipnet and mainnet — and the multi-asset generation-4 pool with the fee inside the proof, live on mainnet with real PUSD.', chip: 'the curve the pool runs on', chipClass: 'topic-cyan', badgeClass: 'badge-done', to: '/research/bls12-381' },
+    { n: '07', title: 'PQAI STARK Pool', blurb: 'The post-quantum sibling: a Plonky3 STARK proof — hash-only assumptions, NO trusted setup, NO ceremony — verified on chain by 118 bytes of script. Two equally valuable pools, chosen by your threat model: the Groth16 pool for the flexible daily driver, the PQAI pool when the adversary is quantum. The full chipnet dress rehearsal is confirmed.', chip: 'post-quantum · no trusted setup', chipClass: 'topic-cyan', badgeClass: 'badge-live', to: '/research/pqai' },
     { n: '07', title: 'Trusted Setup', blurb: 'The ceremony — RUN TWICE, both chains deployed: our own power-18 powers-of-tau plus the three-slot phase-2 zkey chain (Nito first, Hush second, the owner personally third) signed generation 3; the same three slots on the REUSED phase-1 signed the multi-asset generation-4 pool. Every contribution hash is in the record; every entropy destroyed.', chip: 'gate 7 · executed ×2', chipClass: 'topic-white', badgeClass: 'badge-done', to: '/ceremony' },
 ]
 
@@ -64,7 +65,7 @@ const THREADS = [
         </p>
 
         <p class="animate-rise mt-8 max-w-2xl text-base leading-relaxed text-slate-100 sm:text-lg" style="animation-delay: 0.44s">
-            Seven layers of the privacy stack, each with its own dedicated page — from
+            Eight layers of the privacy stack, each with its own dedicated page — from
             zero-knowledge pools to address-level unlinkability, collaborative mixing, our
             coordinator-free P2P fusion research over Nostr, the two pairing curves a pool can be
             built on, and the trusted setup that gates mainnet. Our own work — <strong class="font-semibold text-white">the shielded pool</strong>
@@ -125,7 +126,7 @@ const THREADS = [
     <!-- ── Related discussions ── -->
     <section id="threads" class="relative z-10 mx-auto w-full max-w-5xl px-6 pb-28 sm:pb-36">
         <div class="reveal text-center">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">07 · conversations</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">08 · conversations</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">Related Discussions</h2>
             <p class="mt-2 font-mono text-xs text-slate-300">bitcoincashresearch.org threads this research sits inside</p>
         </div>

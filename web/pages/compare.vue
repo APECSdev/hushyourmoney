@@ -72,7 +72,7 @@ const ROSTER = {
         consensus: { big: 'PoW · SHA-256', sub: 'Proof-of-work, same family as Bitcoin.', chip: 'cited', src: [{ label: 'Wikipedia: BCH', href: 'https://en.wikipedia.org/wiki/Bitcoin_Cash' }] },
         protocol: {
             big: 'CashFusion CoinJoin + our BLS12-381 ZK pool',
-            sub: 'Transparent base layer; opt-in CoinJoin privacy today (CashFusion); our Groth16 zero-knowledge shielded pool runs BLS12-381 — multi-asset, the fee inside the proof, and the five-class matrix CONFIRMED on mainnet with real PUSD under a three-slot ceremony.',
+            sub: 'Transparent base layer; opt-in CoinJoin privacy today (CashFusion); our Groth16 zero-knowledge shielded pool runs BLS12-381 — multi-asset, the fee inside the proof, and the five-class matrix CONFIRMED on mainnet with real PUSD under a three-slot ceremony — plus the PQAI STARK Pool, the post-quantum sibling with NO trusted setup, its chipnet rehearsal confirmed.',
             chip: 'measured',
             src: [{ label: 'CashFusion research', href: 'https://hushyourmoney.com/research/cashfusion' }, { label: 'the generation-4 record', href: 'https://hushyourmoney.com/research/shielded-pool#multi-asset' }],
         },

@@ -329,6 +329,20 @@ onBeforeUnmount(() => {
                 </details>
 
                 <details class="faq-card reveal">
+                    <summary>Does every pool need a ceremony?</summary>
+                    <p>
+                        No — and that is exactly why we run two. The pools above are Groth16, whose
+                        soundness is bound to a trusted setup. Our sibling
+                        <NuxtLink to="/research/pqai" class="src-link">PQAI STARK Pool</NuxtLink>
+                        is a STARK: hash-only assumptions, <strong class="text-white">no trusted
+                        setup, no ceremony, nothing to destroy</strong> — its on-chain verifier is
+                        118 bytes of script and its full chipnet rehearsal is confirmed. Groth16 buys
+                        flexibility (any CashToken, variable amounts, ≈ $0.13 actions); the STARK
+                        buys the absence of this entire page. Choose by your threat model.
+                    </p>
+                </details>
+
+                <details class="faq-card reveal">
                     <summary>Do I need to trust anyone to contribute?</summary>
                     <p>
                         No. You verify the previous accumulator yourself, mix in your own secret,

@@ -15,7 +15,8 @@ const RESEARCH = [
     { n: '04', label: 'CoinJoin', to: '/research/coinjoin' },
     { n: '05', label: 'BN254', to: '/research/bn254' },
     { n: '06', label: 'BLS12-381', to: '/research/bls12-381' },
-    { n: '07', label: 'Trusted Setup', to: '/ceremony' },
+    { n: '07', label: 'PQAI STARK Pool', to: '/research/pqai' },
+    { n: '08', label: 'Trusted Setup', to: '/ceremony' },
 ]
 
 /* Compare leads the row and Sponsors is NOT a header link (user directive

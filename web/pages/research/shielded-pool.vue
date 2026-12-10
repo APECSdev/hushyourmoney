@@ -2101,6 +2101,21 @@ in1 ─┴─▶ out0, out1                  in1 ─┴─▶ out0, out1, out2
                 </details>
 
                 <details class="faq-card reveal">
+                    <summary>Is this the only pool you run?</summary>
+                    <p>
+                        No — we run <strong class="text-white">two equally valuable pools, side by side</strong>.
+                        The multi-asset BLS12-381 Groth16 pool this page describes is the flexible daily driver:
+                        any fungible CashToken + BCH, variable amounts, shielded-to-shielded transfers, ≈ $0.13 per
+                        action, live on mainnet with real PUSD. Its sibling is the
+                        <NuxtLink to="/research/pqai" class="src-link">PQAI STARK Pool</NuxtLink> —
+                        post-quantum, hash-only assumptions, <strong class="text-white">no trusted setup of any
+                        kind</strong> — for the threat model that includes a quantum adversary or refuses ceremony
+                        trust outright. Neither replaces the other; they share no cryptography, so they share no
+                        failure. Choose by your needs.
+                    </p>
+                </details>
+
+                <details class="faq-card reveal">
                     <summary>What do you trust today?</summary>
                     <p>
                         The deployed mainnet pools run under a real multi-party ceremony: our own

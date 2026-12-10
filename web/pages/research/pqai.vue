@@ -1,0 +1,442 @@
+<!-- web/pages/research/pqai.vue — topic 07 (the PQAI STARK Pool — the post-quantum sibling) -->
+
+<script setup lang="ts">
+/* Shared shell + styles come from layouts/research.vue (user refactor 2026-11-13). */
+definePageMeta({
+    layout: 'research',
+})
+
+/* OpenGraph + Twitter + canonical (shared composable; per-page poster). */
+useOg({
+    title: `PQAI STARK Pool — Hush Your Money`,
+    description: `The PQAI STARK Pool: post-quantum privacy with NO trusted setup. Hash-only assumptions, a Plonky3 STARK verifier in 118 bytes of script, and a full chipnet dress rehearsal confirmed on-chain — deposits, the permissionless flush, and two STARK-verified withdrawals.`,
+    path: '/research/pqai',
+    image: '/posters/research.jpg',
+    type: 'article',
+    imageAlt: `The PQAI STARK Pool — post-quantum shielding with no trusted setup`,
+})
+
+/* Scroll-reveal (shared composable). */
+useReveal()
+
+/* ── The chipnet rehearsal (all measured 2026-12-10; every tx merkle-verified) ── */
+const REHEARSAL = [
+    { step: 'genesis', txids: ['f382f41d9cfde05e7efb9b72e66aeb1cfa685f43ea667a04aa1f8cf519c8c9e5'], block: 368908, size: '477 B', note: 'D + W born — two mutable NFTs, NO minting NFT: the category can never mint again' },
+    { step: 'deposits ×16', txids: ['101f975708e788a0a49d13f991927448c08f4314441511537ecfb3e40e485840', '3869e5692399fd6fbe3d0ce11fa85eca4432e3ec820a55ac7e3bfdbd08ff8ae7'], block: 368911, size: '733 B each', note: 'chained unconfirmed, one block; D-covenant at 5.8% op (head + tail shown)' },
+    { step: 'flush 1', txids: ['aada77dd4c029c725b2a238d9e956be6321456209b415c55a75e42536aed0492'], block: 368913, size: '42,113 B', note: '41 Poseidon2 compressions IN SCRIPT, 4 workers (max 90.5% op); root 57fc4121… = the offline tree' },
+    { step: 'deposits ×16', txids: ['2603614842835d265bccc32c94d6dd85291f6f34e3bc37574285e60d780197d'], block: 368914, size: '733 B each', note: 'round two (the chain tail shown)' },
+    { step: 'flush 2', txids: ['d18c40d2c2d7acaa9f69e761122fbe903262341d124b0938ae8732602f759e01'], block: 368916, size: '42,113 B', note: 'root 7a99ffde… → ring slot 1' },
+    { step: 'withdrawal 1', txids: ['3e4ffb7fa92b27aa46d432fc53b64a7bec89f1ede9afebe4b933cd197ce140a3', 'e4677590498bf622bfb9a881c41b3f2950e069d69ee2aee35acec9f5fc205d6b'], block: 368921, size: '91,229 + 41,673 B', note: 'a real 74,800-B STARK proof verified ON CHAIN — note 3 against ring root 0; payout 65,000 sats public (tx0 + tx1)' },
+    { step: 'withdrawal 2', txids: ['d37f2ac6e3626276081c58802c342f88bb2e264efe83e17f4d69fec7c2205ee4', '8ab37e5b0aadca45a68d905c1aa458595da747c7e291c468cc492cd573848e98'], block: 368925, size: '91,229 + 41,705 B', note: 'note 20 against ring root 1; the nullifier set now carries BOTH keys; payout 65,000 sats public (tx0 + tx1)' },
+]
+
+/* ── The two-pool comparison (the owner's standing directive: two equally
+      valuable pools, chosen by individual needs — never a migration chain) ── */
+const COMPARE = [
+    { k: 'proof system', bls: 'Groth16 (pairings, KZG-style ceremony artifacts)', pqai: 'Plonky3 STARK — FRI, hash-only' },
+    { k: 'trusted setup', bls: 'REQUIRED — our own 3-slot PoT + 3-slot zkey ceremony, run twice', pqai: 'NONE. This is the defining property.' },
+    { k: 'assumptions', bls: 'pairing soundness + ceremony honesty (entropies destroyed)', pqai: 'hash collision resistance only' },
+    { k: 'assets', bls: 'ANY fungible CashToken + BCH in ONE tree (PUSD, any token, native BCH)', pqai: 'BCH only' },
+    { k: 'amounts', bls: 'variable — any value, any mix, fees carved from the actor\u2019s own notes', pqai: 'fixed denomination D per pool' },
+    { k: 'shielded→shielded', bls: 'yes — full DEPOSIT / TRANSFER / UNSHIELD matrix', pqai: 'no — deposit → flush → withdraw' },
+    { k: 'cost per action', bls: '≈ $0.13 flat (mainnet-measured)', pqai: 'deposit ≈ $0.004 · flush ≈ $0.09 (amortized over 16) · withdrawal ≈ $0.28 (133 KB)' },
+    { k: 'anonymity set', bls: 'one shared tree, grows with every action', pqai: 'grows in 16-deposit flush chunks' },
+    { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~85-bit vs a quantum adversary (hash-only); 128-bit classical soundness' },
+    { k: 'status', bls: 'LIVE on mainnet with real PUSD — the full matrix confirmed', pqai: 'chipnet dress rehearsal COMPLETE; productization pending' },
+]
+
+/* ── The honest not-built record (unchanged from the research reports) ── */
+const GAPS = [
+    { item: 'S5 relayer', detail: 'the reference CLI that builds the 2-tx withdrawal, pays φ and rebuilds after a race — not built; the rehearsal drove the flow directly.' },
+    { item: 'S6 multi-note withdrawals (M1-N)', detail: 'withdrawing N·D in one proof needs a taller AIR, new vectors and a λ re-check — multi-day, not built.' },
+    { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
+    { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
+    { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
+    { item: 'the honest quantum level', detail: '~85-bit against a quantum adversary (128-bit classical) — the standing measured figure from the Track 8 reports, never overstated.' },
+]
+
+/* ── Sources ── */
+const SOURCES = [
+    { label: 'DESIGN-T9 — the PQAI pool design of record', href: 'https://github.com/mr-zwets/zk-verifier-bench/blob/main/research/pq-pool/DESIGN-T9.md' },
+    { label: 'Track 8 report — the STARK verifier on CashVM', href: 'https://github.com/mr-zwets/zk-verifier-bench/blob/main/research/pq-stark/REPORT.md' },
+    { label: 'Track 9b report — deposits, flush, soundness', href: 'https://github.com/mr-zwets/zk-verifier-bench/blob/main/research/pq-pool/REPORT.md' },
+    { label: 'SOUNDNESS-T9 — lemmas L1–L7, 0 blockers / 0 majors', href: 'https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/SOUNDNESS-T9.md' },
+    { label: 'the chipnet rehearsal record + the two on-chain proofs', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/pqai-chipnet' },
+    { label: 'the pool registry entry (generation 5)', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/pool-registry.json' },
+]
+</script>
+
+<template>
+
+    <!-- ── Topic hero ── -->
+    <section class="relative z-10 mx-auto flex min-h-[72vh] w-full max-w-7xl flex-col items-center justify-center px-6 pb-20 pt-14 text-center">
+
+        <NuxtLink to="/research" class="crumb animate-rise" style="animation-delay: 0.04s">
+            ← research
+        </NuxtLink>
+
+        <p class="mt-8 font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200 animate-rise" style="animation-delay: 0.1s">
+            topic 07 · post-quantum · no trusted setup
+        </p>
+
+        <h1 class="mt-5 font-display text-[clamp(2.6rem,7vw,5.2rem)] font-bold leading-[0.98] text-white animate-rise" style="animation-delay: 0.16s">
+            PQAI STARK Pool
+        </h1>
+
+        <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-200 animate-rise sm:text-xl" style="animation-delay: 0.22s">
+            The post-quantum sibling of our BLS12-381 pool. A Plonky3 STARK proof — hashes only,
+            <strong class="text-white">no trusted setup, no ceremony, nothing to destroy</strong> —
+            verified on-chain by <strong class="text-white">118 bytes of Bitcoin Cash script</strong>.
+            The full dress rehearsal is confirmed on public chipnet: deposits, the permissionless
+            flush, and two STARK-verified withdrawals against two ring roots.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3 animate-rise" style="animation-delay: 0.28s">
+            <span class="badge-done badge">chipnet rehearsal · complete</span>
+            <span class="badge-live badge">research track</span>
+            <span class="badge badge-mid">no Nito wallet plans at this time</span>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4 animate-rise" style="animation-delay: 0.34s">
+            <a href="#two-pools" class="btn-primary">Two pools, one stack</a>
+            <a href="#rehearsal" class="btn-ghost">The on-chain record</a>
+            <NuxtLink to="/research/bls12-381" class="btn-ghost">The BLS12-381 pool →</NuxtLink>
+        </div>
+
+        <div class="mt-14 grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="stat-card animate-rise" style="animation-delay: 0.4s">
+                <p class="stat-num">118 B</p>
+                <p class="stat-label">the on-chain verifier engine (R)</p>
+            </div>
+            <div class="stat-card animate-rise" style="animation-delay: 0.44s">
+                <p class="stat-num">0</p>
+                <p class="stat-label">trusted setups required — ever</p>
+            </div>
+            <div class="stat-card animate-rise" style="animation-delay: 0.48s">
+                <p class="stat-num">128-bit</p>
+                <p class="stat-label">classical soundness (≈85-bit vs quantum)</p>
+            </div>
+            <div class="stat-card animate-rise" style="animation-delay: 0.52s">
+                <p class="stat-num">299/300</p>
+                <p class="stat-label">regtest gates passed (1 refusal = the attack test)</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ── 01 · the name, stated honestly ── -->
+    <section id="name" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">01 · the name</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                "PQAI" Is the Brand. Post-Quantum Is the Substance.
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                We ship under the industry's post-quantum banner — but every technical sentence on
+                this site stays exactly what the engineering is. The PQAI STARK Pool is a
+                <strong class="text-white">post-quantum</strong> shielded pool: its security rests on
+                hash functions, the assumption a quantum computer attacks slowest. No component of
+                the pool is an AI system, and we will never write a sentence that says otherwise —
+                false technical claims are the fastest way to lose the credibility this research
+                is built on.
+            </p>
+            <p class="mt-4 max-w-3xl text-base leading-relaxed text-slate-400">
+                Why the pool earns the post-quantum name where others can't: Groth16 pools — ours
+                included — rest on elliptic-curve pairings, which a sufficiently large quantum
+                computer breaks outright (Shor's algorithm). This pool's proof system is a STARK:
+                collision-resistant hashes are its only assumption, and its honest quantum security
+                level — ~85-bit — is measured and published, not marketing.
+            </p>
+        </div>
+    </section>
+
+    <!-- ── 02 · the architecture ── -->
+    <section id="architecture" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">02 · the architecture</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                Hashes All the Way Down
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                One pool category, two state UTXOs (D and W), a 118-byte verifier engine, and
+                worker inputs that compute the tree itself in script. Everything fits TODAY's
+                standard Bitcoin Cash relay rules — no raised limits, no non-standard scripts.
+            </p>
+        </div>
+
+        <div class="reveal mt-10 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur">
+<pre class="font-mono text-[0.72rem] leading-relaxed text-slate-300 sm:text-[0.8rem]">
+        ┌──────────────────────────────────────────────────────────────────────┐
+        │  the PQAI STARK pool — one category, two state UTXOs, no ceremony   │
+        └──────────────────────────────────────────────────────────────────────┘
+
+   deposit (645 B class, permissionless)          flush (42.1 KB, permissionless keeper)
+   ┌────────────┐   leaf + D + f   ┌────────────┐  16 leaves  ┌──────────────────┐
+   │ any user   │ ───────────────▶ │  D-state   │ ──────────▶ │  4 worker inputs │
+   └────────────┘                 │ SHA-256    │             │  41 Poseidon2    │
+                                  │ queue      │             │  compressions    │
+                                  │ (16 max)   │             │  computed IN     │
+                                  └────────────┘             │  SCRIPT          │
+                                                                  └────────┬─────────┘
+                                        new root (equals the offline tree)  │
+                                                                           ▼
+   withdrawal (2 txs, ≈133 KB)      ┌────────────────────────────────────────────┐
+   ┌────────────┐  spend note       │  W-state                                      │
+   │ note owner │ ────────────────▶ │  · nullifier set: SHA-256 SMT, depth 64      │
+   └────────────┘  + STARK proof    │  · root ring: 16 slots (a 256-deposit        │
+        Plonky3 M1                    │    validity window per root)                  │
+        nk · r · 30 siblings          │  · holds the pool's backing                 │
+        CTX = SHA-256(tx1 outputs)  └────────────────────────────────────────────┘
+           │                    ▲
+           ▼                    │ R: the 118-B engine checks the proof
+        ┌────────────────────────────────┐        (12-input-class layout,
+        │  R verifies the STARK on chain  │         the code riding the witnesses)
+        └────────────────────────────────┘
+</pre>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+            <div class="gate-card reveal">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200">the nullifier set</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    A SHA-256 sparse Merkle tree, depth 64, keyed by a truncated hash of the
+                    nullifier. Every withdrawal proves its nullifier ABSENT and inserts it —
+                    double-spends are consensus-impossible, not policy.
+                </p>
+            </div>
+            <div class="gate-card reveal">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200">the deposit tree</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    Poseidon2-Goldilocks, depth 30 — the same hash the STARK proves, so the tree
+                    and the proof speak one language. Deposits queue in a SHA-256 chain; the
+                    flush appends 16 at once.
+                </p>
+            </div>
+            <div class="gate-card reveal">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200">the root ring</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    16 slots committing the flush history. A proof stays valid for ≥256 deposits
+                    after its root; old roots expire as the ring wraps — all enforced in script.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── 03 · two pools, one stack ── -->
+    <section id="two-pools" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">03 · the choice</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                Two Pools. Pick by Your Threat Model.
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                We do not believe one pool is "better" than the other — that's why both live in
+                our registry side by side, and why neither replaces the other. They are
+                <strong class="text-white">equally valuable for different needs</strong>: the
+                BLS12-381 Groth16 pool is the flexible daily driver; the PQAI STARK pool is the
+                trust-minimized, post-quantum stronghold.
+            </p>
+        </div>
+
+        <div class="reveal mt-10 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur">
+            <table class="data-table min-w-[760px]">
+                <thead>
+                    <tr>
+                        <th scope="col">choose by</th>
+                        <th scope="col">BLS12-381 Groth16 pool</th>
+                        <th scope="col">PQAI STARK pool</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="row in COMPARE" :key="row.k">
+                        <td class="whitespace-nowrap font-mono text-[0.82rem] uppercase tracking-wider text-slate-200">{{ row.k }}</td>
+                        <td class="text-slate-100">{{ row.bls }}</td>
+                        <td class="text-slate-100">{{ row.pqai }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="reveal mt-6 max-w-3xl text-sm leading-relaxed text-slate-400">
+            The short version: if you want any CashToken asset, variable amounts, shielded-to-shielded
+            transfers and the cheapest full lifecycle today, use the Groth16 pool. If your threat model
+            includes a quantum adversary — or you refuse to trust that any ceremony was run honestly —
+            the PQAI pool is the only pool on this chain for you.
+        </p>
+    </section>
+
+    <!-- ── 04 · the on-chain rehearsal ── -->
+    <section id="rehearsal" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">04 · the evidence</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                The Chipnet Dress Rehearsal — Every Tx Confirmed
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                On 2026-12-10 the full lifecycle ran on public chipnet. Every input of every
+                broadcast transaction was VM-evaluated consensus + standard BEFORE broadcast, every
+                confirmation was merkle-verified against its block header, and every fee cleared
+                ≥ 1 sat/B. Explorer links below are live.
+            </p>
+        </div>
+
+        <div class="mt-10 space-y-3">
+            <div v-for="r in REHEARSAL" :key="r.step + r.block" class="gate-card reveal flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <span class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200 sm:w-32 shrink-0">{{ r.step }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm text-slate-200">{{ r.note }}</p>
+                    <p class="mt-1 font-mono text-[0.72rem] text-slate-400">block {{ r.block }} · {{ r.size }}</p>
+                </div>
+                <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+                    <a v-for="t in r.txids" :key="t" :href="`https://explorer.selene.cash/tx/${t}?network=chipnet`" target="_blank" rel="noopener noreferrer" class="tx-btn">
+                        <span class="tx-chip">tx</span>
+                        <span class="tx-id">{{ t.slice(0, 16) }}…</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal mt-10 grid gap-4 sm:grid-cols-2">
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">conservation — exact</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    W holds 3,100,000 sats = 30 unspent notes × D (100,000) + the 100,000 float.
+                    The nullifier set holds exactly the 2 withdrawn keys. The ring holds exactly
+                    the 2 flushed roots. Nothing created, nothing destroyed.
+                </p>
+            </div>
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">the regtest reference behind it</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    The same stack previously ran on stock BCHN 29.1.0 regtest under default relay
+                    policy: 272 deposits, 17 flushes, 4 withdrawals, stale-root rejections in
+                    mempool AND block — 299/300 allowed, the one refusal being the deliberate
+                    attack test. SOUNDNESS-T9: 0 blockers, 0 majors, 8 minors (all fixed).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── 05 · the honest gaps ── -->
+    <section id="gaps" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">05 · the honest record</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                What Is NOT Built — Stated Plainly
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                The research reports self-label <em>"research, not a leaderboard entry."</em> The
+                chipnet rehearsal changes the deployment status, not the review status. Everything
+                still owed:
+            </p>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+            <div v-for="g in GAPS" :key="g.item" class="gate-card reveal">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-rose-200">{{ g.item }}</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">{{ g.detail }}</p>
+            </div>
+        </div>
+
+        <p class="reveal mt-8 max-w-3xl text-sm leading-relaxed text-slate-400">
+            Mainnet is a future owner decision gated on this productization scope — there is no
+            ceremony to wait for, because there is no ceremony. That is the entire point.
+        </p>
+    </section>
+
+    <!-- ── 06 · questions ── -->
+    <section id="faq" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">06 · questions</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                The Hard Questions
+            </h2>
+        </div>
+
+        <div class="mt-10 space-y-4">
+            <details class="gate-card reveal">
+                <summary>Does it really need no trusted setup?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    Really, none. STARK proofs have no structured reference string — no powers-of-tau,
+                    no zkey, no "toxic waste" to worry about. The prover is open (Plonky3, pinned),
+                    the verifier is 118 bytes of public script, and anyone can re-run the pipeline.
+                    Compare the Groth16 side of our stack, where we ran two three-slot MPC ceremonies
+                    and destroyed every entropy. Both models work; only one of them needs trust in
+                    the people who ran it.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>Is it actually quantum-safe?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    Against the attacks we can model: yes, as far as honest numbers go. Its only
+                    assumptions are hash functions, the thing quantum computers attack slowest. We
+                    publish ~85-bit against a quantum adversary and 128-bit classical — measured in
+                    the Track 8 reports, not claimed from a whitepaper. What "quantum-safe" never
+                    means: a guarantee about undiscovered attacks. Pairing-based pools (BN254,
+                    BLS12-381) fall to Shor's algorithm outright; this pool's risk model degrades
+                    gracefully, not catastrophically.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>Why fixed denominations?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    The deposit tree and the proof share one hash, and the statement proves a
+                    membership path — the fixed amount D rides the note. Variable amounts need the
+                    M1-N batching path (S6) or a different AIR, and those are honest engineering
+                    costs we have scoped, measured, and not yet built. The Groth16 pool covers
+                    variable-amount needs today.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>Which pool should I use?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    Both exist on purpose. Daily use, any CashToken, variable amounts, cheapest
+                    lifecycle: the BLS12-381 pool (live on mainnet with real PUSD). A long-horizon
+                    threat model that includes quantum adversaries, or principled refusal of
+                    trusted-setup assumptions: the PQAI STARK pool. The two share nothing
+                    cryptographically — by design, they also share no failure.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>Will it ship in the Nito Cash wallet?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    No Nito Cash integration is planned at this time. The pool is published as
+                    research with a complete on-chain reference deployment — the chipnet pool,
+                    its state, and the two chipnet-bound proofs are all public — so any wallet
+                    team can evaluate it on its merits. The Groth16 pool remains the wallet-
+                    integration track.
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- ── 07 · sources ── -->
+    <section id="sources" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">07 · sources</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">Sources</h2>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+            <a v-for="s in SOURCES" :key="s.href" :href="s.href" target="_blank" rel="noopener" class="doc-card reveal">
+                <h3 class="font-mono text-sm text-lime-300">{{ s.label }}</h3>
+                <p class="mt-2 break-all font-mono text-[0.78rem] text-slate-300">{{ s.href }}</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- ── pager ── -->
+    <section class="relative z-10 mx-auto w-full max-w-5xl px-6 pb-24">
+        <div class="pager reveal">
+            <NuxtLink to="/research/bls12-381" class="pager-link">
+                <span class="pager-dir">← previous</span>
+                <span class="pager-title">BLS12-381</span>
+            </NuxtLink>
+            <NuxtLink to="/ceremony" class="pager-link right">
+                <span class="pager-dir">next topic →</span>
+                <span class="pager-title">Trusted Setup · The Hush Ceremony</span>
+            </NuxtLink>
+        </div>
+    </section>
+
+</template>
