@@ -1512,6 +1512,113 @@ a running start).
 
 **SESSION END — 2026-12-13.** The session's three tranches, all committed + pushed: (1) **NITO'S MAINNET-ACCEPTANCE REVIEW ANSWERED** (their verdict: 68/68 live chain checks PASS, APPROVED for planning, ONE finding F1 — the DE fee 61,000 not 60,000): confirmed independently on chain, the op tool FIXED + a chipnet DE dry-run PROVEN + the structural burn===fee assert, the constant-set dumps DELIVERED (both pools, lockings chain-verified), every record corrected — the response doc `docs/MULTI6-MAINNET-ACCEPTANCE-HANDOFF-REVIEW-RESPONSE-2026-12-12.md` awaits the owner's relay; their Phase A–D core reproduced all six on-chain roots from the carriers alone (the scan pre-proven against real mainnet data). (2) **THE F1-FIX SITE RELEASE SHIPPED AND NOW FLUX-LIVE** (digest `88feeddcd9a7`, cumulative with the gen-4 record — both queued releases consumed by the one digest; live == source == image, every marker green, stale figures 0). (3) **THE OWNER'S DOC-SWEEP QUESTION ANSWERED NO→FIXED**: the root README + BITCOIN-CASH-RESEARCH + POOL-DEPLOYMENT + eleven pusd design docs were still BN254-framed and now carry the migration banners; the web/registry/README were already correct. **OBSERVED MID-SESSION (the other team's lane, not touched): the chipnet browser-acceptance funding ask (`5dd5e54`) and the funding reply (`edbef80`) landed — the acceptance wallet address is in `docs/MULTI6-CHIPNET-FUNDING-REPLY-2026-12-13-NITO.md` and their harness is built + smoke-tested; that acceptance is theirs to run.** Repo HEADs: hushyourmoney master moves below (pusd-shielded-pool `b798fe1`). **NEXT SESSION, in order**: (1) Nito's reply on the review response + the chipnet browser-acceptance outcome → `walletProverCompatible` flips on a clean pass; (2) the publication — the bitcoincashresearch post (the topic-2666 successor: the multi-asset pool with the fee inside the proof, the real-PUSD mainnet matrix, conservation exact); (3) the owner decisions when convenient: the stray `script.mjs` (restored untracked — delete or keep), the untracked `poseidon_bls12381_constants.json`, the 182-PUSD v4h recovery (parked), the `/ecash-fusion` page GO, the PQ pool un-park GO, and the funded-mainnet acceptance (parked per Nito's “nothing on mainnet until next week at the earliest”). Standing rules unchanged: entropies destroyed/unpublished, the FREEZE table holds, prove-first + two-pass, Selene primary, one task = one commit + push, and NEVER `git add -A` in the shared tree.
 
+### The 2026-12-10 session — THE PQAI STARK POOL UN-PARKED: THE CHIPNET DRESS REHEARSAL COMPLETE, BOTH POOLS PUBLISHED SIDE BY SIDE
+
+**THE DATE, VERIFIED FIRST (read before anything else in this section):** this session's date is
+**2026-12-10**, checked against FOUR independent clocks mid-session (this host, the apecsdev VM,
+Google's HTTP `Date:` header, and Docker Hub's `last_updated` — all agree within a second). The
+prior records' dates (the "12-11"/"12-12"/"12-13" entries, incl. the "SESSION END — 2026-12-13"
+immediately above) are AHEAD of the verified clock — the work those entries describe is real and
+chain-verified, but their DATES do not reconcile; the first artifacts this session wrote (the
+registry entry, the README, the page) inherited the wrong convention and were CORRECTED to
+2026-12-10 before shipping (pusd `e953761`, hush `c037a4d`). NOT rewritten: the prior records
+(the established discipline); the owner should adjudicate the chronology when convenient.
+
+**THE OWNER'S BINDING ORDERS (near-verbatim):** (1) **"i want to start using 'PQAI' EVERYWHERE!!"**
+— "Post-Quantum AI" is the accepted industry nomenclature; formal name **"PQAI STARK Pool"**,
+shorthand **"PQAI Pool"**; part of every title published. (2) **"YES! let's proceed THROUGH a
+Chipnet dress rehearsal — that is our GOAL, TODAY!!"** (3) **"YES! create ANY new pages to mirror
+our work with BLS12-381."** (4) Present BOTH pools as **"TWO equally valuable pools, that users
+can choose to use, based on their individual needs"** — otherwise "the critics will rip our
+proposal apart for NOT being 'forward' thinking." (5) **EVERYTHING PUBLISHED** (site page +
+registry + publication), **but we HAVE NO PLANS to implement this in Nito Cash wallet at this
+time.**
+
+**THE NAMING DISCIPLINE APPLIED (recorded):** "PQAI" is the BRAND everywhere; the technical
+substance is and remains **post-quantum STARK** — no sentence in any published artifact claims an
+AI component (the pool has none; false technical claims would be torn apart far harder than a
+missing narrative). The name section on `/research/pqai` states this plainly — the honest
+framing is itself a credibility play.
+
+**THE CHIPNET DRESS REHEARSAL — COMPLETE (all CONFIRMED, every tx merkle-verified against its
+block header, every input VM-eval'd consensus+standard BEFORE broadcast, all fees ≥ 1 sat/B):**
+- **The funding**: a FRESH OS-CSPRNG ops wallet `bchtest:qz8fagkvqmqzhl5u4l6m4hjxhrjrmjfvsgrtrzpjz9`
+  (archived `/Workspace/apecsdev/.secrets/pqai-chipnet-ops.json`, 600, never in any repo) funded
+  by **22 chipnet.bch.ninja PoW faucet claims** (200,000 sats each; ~2.6 s/claim; no rate limit
+  observed).
+- **The pool**: thread category `00ccc7d8…` (the anchor txid), pool category `0d179635…`;
+  **R = 118 B** (sha256 `defcf408…`, a raw scriptPubKey ≤ 201 B ⇒ standard-relayable); D/W/worker
+  lockings per the design; genesis `f382f41d…` @ **368908** (D + W born, NO minting NFT — the
+  category can never mint again).
+- **The lifecycle**: 16 deposits (733 B each, chained) @ **368911** → flush `aada77dd…` (42,113 B,
+  fee 50,000 = 1.19 sat/B; 41 Poseidon2 compressions IN SCRIPT, 4 workers at 87.9/90.5/90.2/65.8%;
+  root `57fc4121…` == the offline tree) @ **368913** → 16 deposits @ **368914** → flush
+  `d18c40d2…` (root `7a99ffde…` → ring slot 1) @ **368916** → **WITHDRAWAL 1**: tx0
+  `3e4ffb7f…` (91,229 B, fee 100,000 = 1.10 sat/B) + tx1 `e4677590…` (41,673 B, fee 48,000 =
+  1.15 sat/B) @ **368921** — a fresh **74,800-B Plonky3 STARK proof** (note 3 @ ring root 0,
+  CTX bound to the payout), the R engine verifying every carrier (QRY ~90.9%), W's nullifier-SMT
+  insert at 35.2% op, **payout 65,000 sats public** → **WITHDRAWAL 2**: tx0 `d37f2ac6…` + tx1
+  `8ab37e5b…` @ **368925** (note 20 @ root 1; the SMT carrying BOTH keys; payout 65,000 sats).
+- **Conservation EXACT**: W = 3,100,000 sats = 30 unspent notes × D(100,000) + the 100,000
+  float; the nullifier set holds exactly the 2 withdrawn keys; the ring holds exactly the 2
+  flushed roots (epoch 2).
+- **The prover**: rebuilt from `research/pq-pool/prover` (the `--offline` cache was cleaned;
+  the build fetched Plonky3 @ `0d803737…` online; 9m01s, rc=0). Proof times 42–51 s on the
+  loaded VM (the 2.5–5.6 s reference is an unloaded host); verify 21 ms; public values
+  (root, NF, CTX) checked against the pool state before every broadcast.
+
+**THE CHIPNET DELTAS (all driver-side, ZERO reference-source edits — the modules imported
+verbatim):** D = 100,000 (the withdrawal fee floor forces ≥ ~67k); HEAD_CARRIER = 90,000 and
+PHI = 35,000 (empirical: tx0 91,229 B, tx1 41,673 B ⇒ fees 1.10/1.15 sat/B, payout 65,000);
+all funding/anchor/carrier UTXOs lock to the ops P2PKH (signed) instead of the anyone-spendable
+regtest P2SH32(OP_1) fixtures; TWO SEPARATE anchor txs (a shared anchor would have given the
+thread and the pool ONE category — the ever-passing thread baton would keep the pool category's
+minting alive, breaking L1); payouts to the ops wallet's own P2PKH.
+
+**SIX NEW LANDMINES (all recorded in the README):** (1) the electrum scripthash is SINGLE
+sha256 reversed — libauth's `hash256` is DOUBLE (silently 0 UTXOs); (2) sign AFTER every output
+override — the sighash covers the outputs (NULLFAIL); (3) the P2PKH unlock is
+`0x41‖sig(64)‖0x41‖0x21‖pub(33)` — the push opcode LEADS; (4) the electrum merkle fold hashes
+INTERNAL-order bytes (reverse every display-hex input, no final reversal, compare header bytes
+36..68); (5) the electrum socket idles out during ~50-s proves (reconnect + retry per call);
+(6) `signMessageHashSchnorr` is a secp instance method in libauth 3.1.0-next.8, not an export.
+
+**THE PUBLICATION SET (all shipped):** (1) **the registry**: the PQAI entry, generation 5,
+position 3 — the full rehearsal record, the honest not-built list, `walletProverCompatible:
+false`, NO-ceremony setupGrade, the two-pool framing (`96452f7` + the date fix `c037a4d`).
+(2) **the site**: the NEW `/research/pqai` page (topic 07 — the full BLS12-381-mirror treatment:
+the honest name note, the hash-only architecture diagram, **the two-pool comparison table** (the
+owner's directive: two equally valuable pools chosen by threat model), the rehearsal record with
+per-tx Selene links, the honest not-built record, the FAQ incl. "Will it ship in the Nito Cash
+wallet?" → no plans at this time) + hub topic 07 ("Eight layers") + SiteNav + sitemap + the
+bls12-381 pager re-chain + the flagship shielded-pool two-pool FAQ ("Is this the only pool you
+run?") + the ceremony page's "Does every pool need a ceremony?" (the no-ceremony contrast) +
+the compare BCH row. SFC 6/6 OK; VM builds clean ×3; every marker green on the smoke; **image
+pushed: digest `sha256:458fc2ee71706cbcabefa25f48825e5c9705d0d21a77e4a6c53b139ee7b370fb`**
+(Hub `last_updated` verified; two superseded in-flight digests — `ddf112207ef6`, `e77f40c46f48`
+— were pushed during the same session; `:latest` = the final); local `hush-local` recreated on
+:3100; **FLUX PENDING at session close** (live still served the F1-fix build; the queue drains
+in order — poll `live /research/pqai` for `PQAI STARK Pool` ×1 + the `On 2026-12-10` marker; the
+owner dashboard at cloud.runonflux.io if it stalls). (3) **the publication draft** (the
+bitcoincashresearch topic-2666 successor covering BOTH pools): `/Workspace/apecsdev/hush-drafts/
+pqai-two-pools-post-draft.md` (v0.1, OUTSIDE every repo per the standing rule) — the owner's
+review, then the owner posts (the established pattern).
+
+**COMMITS:** pusd-shielded-pool `d0e00f7` (the rehearsal artifacts: the driver
+`pqai-chipnet/chipnet-pqai.mjs` — phases setup/genesis/deposits/flush/withdraw, state-checkpointed,
+idempotent; `pqai-faucet-claim.mjs`; `keygen.mjs`; the full state `pqai-chipnet-state.json` incl.
+every note's lane secrets; the two chipnet-bound proofs `pqai-proof-note{3,20}-root{0,1}.json`;
+the README record) + `e953761` (the date fix); hushyourmoney `96452f7` (the registry entry) +
+`c037a4d` (the site release + the registry date fix). All pushed.
+
+**STANDING + UNCHANGED:** the honest record stays honest — the S5 relayer + S6 M1-N NOT built;
+simulation extractability assumed not proved; BATCHING-PROOF internally reviewed only; fixed
+denominations; 16-chunk anonymity growth; ~85-bit the honest quantum level (128-bit classical);
+both research reports self-label "research, not a leaderboard entry" — the rehearsal changes the
+deployment status, not the review status. NO Nito wallet integration planned. Mainnet = a future
+owner GO gated on the productization scope — there is no ceremony to wait for. The two-pool
+directive governs: the BLS12-381 Groth16 pool and the PQAI STARK pool sit side by side in the
+registry, never a migration chain.
 **THE MAINNET FULL-MATRIX PUSD — EXECUTED AND CONFIRMED (2026-12-12). THE OWNER'S SUCCESS DEFINITION IS MET.** The owner topped up (600,000 sats + 90 PUSD, both confirmed; the wallet then held 607,621 sats + 100 PUSD across three UTXOs) and gave the GO with binding orders: EXTREME care with the assets ("I DON'T HAVE ANY MORE TO SPARE"), ACCURATE dry-runs before every execution, any change → redo the dry-run, and NEVER change-and-execute in one step. **The discipline held on every step**: each tx class ran `--dry`/`--no-broadcast` (real proofs, every input VM-eval'd consensus+standard, fees converged by coverage), the dry's numbers were read against expectations, then the byte-equivalent broadcast pass ran; the two mid-flight corrections (below) each restarted the dry-run chain. THE LEDGER, all CONFIRMED on mainnet:
 - **Prep** `1894cab80b8cdba10964addf8f9e3fb639cd165e9a03e73c270cff648e77c5c3` (674 B, fee 1,280, 3 in / 4 out): the 90-FT + 10-FT PUSD UTXOs + the 600k UTXO → the DS user-UTXO (**exactly 25 FT + 70,000 sats**), the DE user-UTXO (**exactly 10 FT + 65,000 sats**), the 65-FT reserve back to the wallet, change 464,720. Only the PUSD category swept; every pool-#1 UTXO untouched.
 - **Deploy** (all at **h981075**): anchor/category `4849888b607807b60b9d508de1867cbc4cbb92f0e88b8dba19e2faaac028eb3a` → mint `afcaae781c8562942b0905a218c6767ee401c27c67135cf7d20168f03a5004b9` (NFT-only) → deploy `9fced795f1b32c9286e6d9f9c5f75d44666414dda9f3c5e25541564da8201077` (733 B; float 150,000 + state 1000 + dust 3×1000 + walks 2×1000; program 7,563 B sha `9cecfa3b…`, locking `aa20154008aab5c4865d28ce5b89c13ce731716db055e440c50d7fa94ee51fb7e70a87`, walkA `aa20eca9ab0c1559…`, walkB `aa2068d780057459…`, H-locking `aa2086d023ae02d8…`; deploy change 304,446).
