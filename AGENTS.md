@@ -1709,6 +1709,18 @@ ladder; the quantum target = an honest computed ≥ 100; the site's /research/pq
 is now STALE (S5 cancelled) — fold into the next content release; the site's honest-gaps section
 otherwise remains accurate until the generation-2 ships.
 
+**THE TIER-LADDER CORRECTION (the owner, immediately after — BINDING):** the proposed 1–2.5–5 banknote
+ladder is **REJECTED** — "definitely DO NOT want this tier schedule. use the CashShuffle schedule,
+which should be 10x per tier. i would go no higher than 1B sats, OR 10 BCH approx $2,500 (any larger
+values than 10 BCH can be sent in multiple txs)." APPLIED EVERYWHERE (design contract §3, README,
+registry, AGENTS): the ladder = **100,000 · 1,000,000 · 10,000,000 · 100,000,000 · 1,000,000,000
+sats** (0.001 · 0.01 · 0.1 · 1 · 10 BCH — the CashShuffle range, FIVE tiers at 10x steps, top = the
+owner's cap); larger values = multiple transactions (the cap rule replaces any higher tier); the
+fleet count moves 8 → 5 (the schedule implies the count). The fee-ratio honesty recorded in the
+contract: at k=2 the per-deposit overhead (~13,200 sats ≈ $0.033) is ~13% of a 100k note (the
+fee-healthy bottom — CashShuffle's own floor), 1.3% at 1M, negligible above; a 10k floor was
+considered and EXCLUDED (~132% overhead). The owner's $2,500/10-BCH pricing implies ~$250/BCH.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
