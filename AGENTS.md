@@ -1921,6 +1921,38 @@ verified by the full suite re-run (selftest/mutate/forced/pvs ALL GREEN after re
 commitment Merkle nodes + TapH40 for the FS transcript, and the DS field observed by the
 challenger before the 14 public values.
 
+**STEP 4 — THE Q128 CONFIGURATION — DONE AND GATED (the next session's tranche, under
+the owner's “proceed through Step 4”; pusd `67424ba`):** `H40` (the 320-bit composite
+`SHA256(0x00†x)[0..20]†SHA256(0x01†x)[0..20]`), `TapH40` (the same + the
+transcript-log tap the R engine replays), the Q128 set (the Z128 geometry, digest 40,
+`ds` overridable via `Q128+ds=1`), `make_cfg40`/`make_hcfg40`, and the `with_cfg!` digest
+dispatch. **THE STEP-4 DISCOVERY — THE LANE REPRESENTATION**: plain serde implements
+arrays only to length 32 (measured empirically on the lockfile's own serde 1.0.229 —
+`[u8;40]` has no Serialize), and the pinned p3's `Mmcs` trait requires
+`Digest: Serialize + Deserialize`, so a `[u8;40]` digest family CANNOT EVEN COMPILE against
+the pin — **the 40-B composite digest is carried as `[u64; 5]` LANES**: the same 40 bytes
+in the serde-representable form, every hashed preimage byte-identical to the spec
+(`LeafH40` = the row's `RawDataSerializable::into_byte_stream` → H40 → lanes;
+`NodeH40` = the 80-B left†right → H40 → lanes; the hiding salt stays 2 FIELD
+ELEMENTS per leaf — exactly the t-8 semantics; the challenger observes lane caps via
+p3's own `CanObserve<&MerkleCap<F, [u64; N]>>` impl). **`Challenger40` = TapH40 with the DS
+field seeding the HashChallenger's initial buffer** — 8-byte LE, observed BEFORE the
+shape bindings, the commitments, and the 14 public values (never an AIR public value; the
+statement is identical for both proofs of a pair). **`s2 qcfg` — THE GATE — ALL AS
+EXPECTED**: control ds=0 prove+verify ACCEPTED (~99.6 s), control ds=1 ACCEPTED (~84.7 s),
+the tap oracle (the first transcript absorb = 352 B beginning with the 8-LE DS bytes; 15
+buffers / 19,640 B total — the R-engine replay surface), the **DS cross-checks BOTH
+directions** (a ds=0 proof REJECTED by the ds=1 verifier and vice versa — the ×2
+repetition's transcript divergence proven at the config level), and 4 mutation spot-checks
+under Q128 REJECTED (sbox, state, claimed NF+1, foreign ROOT). The Rust type system is
+itself an oracle here: a Q128 proof cannot even be type-checked against a Z128 verifier.
+Honest cost note: the lane hashers run the trait-default single-lane path (p3_sha256's
+batching is not inherited) — Q128 proves ~85–100 s on the VM; an optimization tranche
+only if the wallet path needs it. **The full t-8 regression battery is green after the
+surgery** (selftest ALL PASS, mutate ALL CAUGHT, forced ALL REJECTED with controls
+accepted, pvs ALL AS EXPECTED). Consequence for the wire: digests serialize as 5 u64
+lanes, not 40-B byte strings — step 5's wire format and the R engine parse lanes.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
