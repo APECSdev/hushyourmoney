@@ -1630,6 +1630,84 @@ registry, never a migration chain.
 - **DE deposit-EXISTING 10 PUSD** `7d4ae7e2b3c72beadce8340ba078d97e5bca07421e4d096b605516621af695ee` (55,647 B, **fee 61,000** = 1.096 sat/B — THE F1 FINDING, corrected post-review: Nito's 2026-12-12 review caught the DE burning 1,000 over the design fee — an op-tool tokH-dust double-fund, confirmed on chain and fixed same day, see the review response; **9 in / 10 out** — the tokH@7/user@8 wiring, the outpoint-swap fix exercised on mainnet): holdings 20 → 30 at `7d4ae7e2:8`; user change 4,000 byte-exact.
 - **CONSERVATION EXACT**: PUSD 100 = 70 wallet (65 reserve + 5 public payout) + 30 pool (holdings 30 FT = live notes 13+7+5+5). Sats: total fee burn **365,554** — every fee chain-verified post-review: anchor 438 + mint 438 + deploy 2,398 + prep 1,280 + DS/T/T2/E/U at 60,000 each + the DE at 61,000 (F1) ≈ **$0.77**; the pool holds 171,000 (float 164,000 + legs 7,000) recoverable via future actions; the wallet retains 71,067 plain + 2,000 token-leg sats.
 **Three operational lessons (recorded)**: (1) the sentinel-note sizing rule — the carves flow through the in-proof sentinel note, which must hold ≥ the sum of the following carves (the float merely backs it); (2) **Groth16 proving is randomized per run — a dry-run's txid is NEVER the broadcast txid** (same witness, valid proof either way; the tool polls its own txid) — do not probe the dry's txid after a broadcast; (3) an ssh-timeout'd op process SURVIVES (the recorded landmine) — broadcasts now run under `nohup` + log files with `tail` polling, and `pgrep -f` over ssh self-matches the probe command (the false "TOOL RUNNING" readings) — poll the LOG, not the process list. The proving assets, tools, and program bytes were UNCHANGED throughout (md5-verified VPS ↔ repo parity before the run); the only mid-run changes were the topup parameter correction, which restarted the dry-run chain per the owner's order. The mainnet multi6 pool is the registry's FIRST entry (generation 4 live, `updated` 2026-12-12). Remaining: the site record for the matrix (one build) + Nito's browser acceptance against the LIVE mainnet pool. Two design-doc facts synced in `3e73324`: the wire carrier is 210 B (the 223-B standard limit is TRANSACTION-TOTAL — a 242-B push would not relay; newRoot rides out1's commitment first half) and the preimage stays 242 B.
+**THE SESSION CONTINUATION (same day, after the rehearsal) — THE LOCAL PREVIEW + THE GENERATION-2 DIRECTIVES + THE Q100 SWEEP:**
+
+**THE LOCAL PREVIEW FIX:** the owner reported `127.0.0.1:3100/research/pqai` stale — the `hush-local`
+container runs on THIS host (the owner's review copy), and it was 2 days old (the pre-PQAI build → 404).
+Recreated from the pushed image only (pull + run, NO build on this host per the standing rule): the
+running RepoDigest verified = `sha256:458fc2ee…` exactly; all markers green on `:3100`. NOTE for the
+record: the VM also runs its own `hush-local` (current) — the owner browses THIS host's.
+
+**THE OWNER'S GENERATION-2 DIRECTIVES (binding, near-verbatim):** (1) **the S5 relayer is CUT** —
+"we will EVENTUALLY have a wallet integration, so we DO NO need this"; (2) **S6 M1-N: "YES! please
+proceed"**; (3) **the simulation-extractability write-up: "YES! please proceed"**; (4) **8 denomination
+pools "similar to CashShuffle"** — "YES! let's go with 8 pools"; (5) the 16-deposit queue challenged —
+"i don't really WANT or UNDERSTAND why we need 16 txs in the queue"; (6) **the quantum level must move
+toward ~100** — "there will be A LOT of criticism about 64-bit security being TOO CHEAP TO ATTACK";
+(7) **GO on the raised-parameter generation** ("rebuilding the prover and the 118-byte engine and
+re-running the gates — YES! let's proceed"). UX note: the multi-tx withdrawal may be abstracted in the
+wallet UI (the owner's words).
+
+**THE ANSWERS DELIVERED (all sourced):** the queue semantics — deposits are PERMISSIONLESS from ANY
+wallets (the queue = an ordered SHA-256 chain of commitments; no identities); with k=2 the first flush
+lands at deposit 4 — after 7 deposits only the first 4 are withdrawable (the flush fires at exactly
+2^k; no partial flushes); the ANONYMITY SET = the whole cumulative tree under the proven root (not the
+chunk — the chunking governs growth cadence and spendability, never set size). The k table: 16 chunks
+amortize the in-script tree math to 2.6 hashes/deposit; k=2 costs ~7.75/deposit (~$0.023/deposit flush
+overhead) with 4-deposit granularity — RECOMMENDED AND TAKEN: **8 tiers × k=2** (with 8 tiers, each
+queue fills at 1/8 rate — small k is the right shape). The tier ladder PROPOSED (chipnet values;
+mainnet = the owner's final call): **10,000 · 25,000 · 50,000 · 100,000 · 250,000 · 500,000 ·
+1,000,000 · 2,500,000 sats** (the 1–2.5–5 banknote ladder, ≈ $0.19–$46.50 at BCH $186; larger amounts
+compose across tiers). THE QUANTUM PICTURE (the key correction to the published framing): the ~85-bit
+is the BHT COLLISION ceiling on 32-B digests (the level of SHA-256 itself); the SPEC §4.5's indicative
+IOP-halving puts the working level nearer ~64 (the friendlier of the two is what the reports publish) —
+the owner's criticism instinct was CORRECT and the fix is to compute the exact level and then make ~100
+true by construction. Deposits (~$0.004, no proof) and the flush (pure covenant computation) are
+UNTOUCHED by any proof-parameter change; the growth lands on WITHDRAWALS ONLY; this pool HAS NO
+shielded→shielded transfer class (the fixed-denomination trade — the Groth16 pool owns transfers).
+
+**THE GENERATION-2 DESIGN CONTRACT** (`pqai-chipnet/PQAI-GENERATION-2-DESIGN.md`, committed with the
+sweep scripts): the owner's GOs pinned; the M1-N spec against the real code (trace 2^(10+log₂N),
+period-32N one-hot selectors, public values 4+4N+4 lanes, the HEAD tail to (2+N)×32 B, the W N-insert
+branch at ~0.2M op/insert, prover memory ~1.06 GB × N, the λ re-check at 2^12); the 8×k=2 deployment
+design; the extractability/soundness write-up scope (incl. the exact quantum computation of the deployed
+Z128 set — resolving the 64-vs-85 ambiguity); the execution order (the write-up first, then the
+implementation tranches).
+
+**THE TRANCHE-1 Q100 SWEEP — EXECUTED, AND THE FINDING IS BINDING** (`q100-sweep{,2,3}.py` +
+`q100-diag.py`, committed; run against `design-t8/params8.py` verbatim): the naive re-parameterization
+route to classical-200 (the halving-heuristic route to quantum-100) is **CLOSED BY MEASUREMENT** — no
+(m ≤ 32, log_blowup ≤ 13, Q ≤ 128, max_log_arity 1–3) shape reaches it; the binding term is the FRI
+fold round and it sits AT ITS CEILING at the deployed shape (fold1 = 128.06 at m=5/lb=9/ar=3; every
+enlargement LOWERS it — 96.1 at the extreme corner; finer folds move it 126.9–128.1; the query term
+scales freely to 303+ but cannot lift the min). **The deployed Z128 set is near-optimal for this
+protocol shape — the maintainer's parameterization was well-chosen.** The two viable routes: (1) THE
+EXACT QUANTUM COMPUTATION FIRST — the ~64 is the SPEC's blanket halving heuristic ("indicative only;
+this track neither proves nor measures them"); the per-round list-decoding bounds are
+information-theoretic; the write-up must settle with citations (CMS TCC 2019 class) how much survives,
+and MAY land the honest level ≥ 100 at the current shape (no change needed if so); (2) PARALLEL
+REPETITION — the guaranteed route: two domain-separated Fiat-Shamir proofs of the same statement,
+verified back-to-back in script; soundness errors multiply ⇒ classical ~256, halved-quantum ~128 ≥
+100; cost honestly: ~2× proof bytes (~150 KB at Z128; ~170–190 KB with the 5-element digest) and ~2×
+verifier inputs — withdrawals toward ~250–290 KB over 2–3 txs (≈ $0.47–0.55); the per-input budgets
+hold. The 5-element digest (BHT 85 → 106.7) rides either way. Decision tree: the write-up computes the
+level → if < 100, ship repetition + the digest widening; either way the published number becomes
+COMPUTED, not indicative.
+
+**COMMITS THIS CONTINUATION:** pusd-shielded-pool `da0462b` (the design contract + the sweep scripts);
+this AGENTS update + the README/registry/draft updates (below) = this commit.
+
+**THE NEXT-SESSION MISSION, IN ORDER:** (1) **THE SOUNDNESS/EXTRACTABILITY/QUANTUM WRITE-UP**
+(`PQAI-SOUNDNESS-AND-EXTRACTABILITY.md`) — the extraction statement, the BCIKS20 Thm 7.2 application,
+the FRI step restated, THE EXACT QUANTUM LEVEL of the deployed Z128 set (per-round Grover view with
+citations), the repetition derivation if route 2 is needed, the 5-element digest analysis; externally
+reviewable; (2) the Q100 implementation per the write-up's verdict (digest widening ± repetition
+through AIR/wire/engine + the gates); (3) M1-N on the Q100 base; (4) the k=2 covenant rebuild; (5) the
+8-tier chipnet fleet rehearsal; (6) mainnet on the owner's GO. STANDING DECISIONS REGISTER: the S5
+relayer is CUT (the wallet integration is the eventual path); the tier fleet = 8 × k=2 with the proposed
+ladder; the quantum target = an honest computed ≥ 100; the site's /research/pqai "still owed: S5" line
+is now STALE (S5 cancelled) — fold into the next content release; the site's honest-gaps section
+otherwise remains accurate until the generation-2 ships.
 
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
