@@ -1923,7 +1923,7 @@ challenger before the 14 public values.
 
 **STEP 4 — THE Q128 CONFIGURATION — DONE AND GATED (the next session's tranche, under
 the owner's “proceed through Step 4”; pusd `67424ba`):** `H40` (the 320-bit composite
-`SHA256(0x00†x)[0..20]†SHA256(0x01†x)[0..20]`), `TapH40` (the same + the
+`SHA256(0x00‖x)[0..20]‖SHA256(0x01‖x)[0..20]`), `TapH40` (the same + the
 transcript-log tap the R engine replays), the Q128 set (the Z128 geometry, digest 40,
 `ds` overridable via `Q128+ds=1`), `make_cfg40`/`make_hcfg40`, and the `with_cfg!` digest
 dispatch. **THE STEP-4 DISCOVERY — THE LANE REPRESENTATION**: plain serde implements
@@ -1933,7 +1933,7 @@ arrays only to length 32 (measured empirically on the lockfile's own serde 1.0.2
 the pin — **the 40-B composite digest is carried as `[u64; 5]` LANES**: the same 40 bytes
 in the serde-representable form, every hashed preimage byte-identical to the spec
 (`LeafH40` = the row's `RawDataSerializable::into_byte_stream` → H40 → lanes;
-`NodeH40` = the 80-B left†right → H40 → lanes; the hiding salt stays 2 FIELD
+`NodeH40` = the 80-B left‖right → H40 → lanes; the hiding salt stays 2 FIELD
 ELEMENTS per leaf — exactly the t-8 semantics; the challenger observes lane caps via
 p3's own `CanObserve<&MerkleCap<F, [u64; N]>>` impl). **`Challenger40` = TapH40 with the DS
 field seeding the HashChallenger's initial buffer** — 8-byte LE, observed BEFORE the
