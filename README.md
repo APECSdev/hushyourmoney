@@ -20,20 +20,28 @@ No accounts. No custodians. No permission.
 
 ## What is it?
 
-- **The shielded pool** — our zero-knowledge pool for UTXO-based tokens: a
-  BN254 Groth16 verifier with the pool rules inside one on-chain program,
-  signature-free actions, a nullifier set enforced at consensus, and
-  permissionless blank acquisition through on-chain vending machines.
-  The permanent pool is **live on Bitcoin Cash mainnet** and has run its
-  complete lifecycle with **real PUSD** (the CashToken USD stablecoin):
-  deposit → transfer → public unshield, all confirmed on chain.
+- **The shielded pool** — our zero-knowledge pool for UTXO-based tokens: the
+  pool rules live inside one on-chain Groth16 verifier program; actions are
+  signature-free, the nullifier set is enforced at consensus, and the wallet
+  proves locally while the chain checks everything. **The current generation
+  is BLS12-381** — the Ethereum Foundation's 2026-12-06 security warning
+  declared BN254 insecure against classical (non-quantum) attackers, so
+  every deployed BN254 pool was superseded and the stack was fully migrated
+  within one week (our own three-slot powers-of-tau plus two three-slot
+  phase-2 zkey chains, each slot chain run Nito → Hush → the owner
+  personally, all entropies destroyed). The multi-asset pool is **live on
+  Bitcoin Cash mainnet** and has run its **complete five-class action matrix
+  with real PUSD** (the CashToken USD stablecoin): deposit-spawn → transfer →
+  the miner fee carved inside the proof → public unshield → deposit-existing,
+  conservation exact on every action, all confirmed on chain.
   The full record — architecture, measurements, every transaction — is at
   [`/research/shielded-pool`](https://hushyourmoney.com/research/shielded-pool);
   the protocol repo is
   [`pusd-shielded-pool`](https://github.com/APECSdev/pusd-shielded-pool), and
-  the proving assets are published as the
-  [`role2-proving-assets-v3-v1`](https://github.com/APECSdev/pusd-shielded-pool/releases/tag/role2-proving-assets-v3-v1)
-  release.
+  the current proving assets are published as the
+  [`role2-proving-assets-multi6-bls12381-v1`](https://github.com/APECSdev/pusd-shielded-pool/releases/tag/role2-proving-assets-multi6-bls12381-v1)
+  release (the earlier BN254 `role2-proving-assets-v3-v1` release is
+  historical — superseded by the EF warning).
 - **The CoinJoin lineage** — the protocol surveys and our own experiments:
   [CashFusion](https://hushyourmoney.com/research/cashfusion) and
   [CoinJoin](https://hushyourmoney.com/research/coinjoin) references, P2P

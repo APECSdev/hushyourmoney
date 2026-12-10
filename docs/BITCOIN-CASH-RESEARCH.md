@@ -121,21 +121,33 @@ the full public ceremony (below) are still ahead of it.
   UNSHIELD out — arbitrary amounts, not fixed denominations.
 - **The rules live INSIDE the verifier.** No separate covenant, no step fleet,
   no trusted server: every pool rule is enforced by a hook inside an
-  independently reviewed on-chain BN254 Groth16 verifier program. Actions are
+  independently reviewed on-chain Groth16 verifier program — **BLS12-381
+  since the 2026-12-06 EF security warning ended BN254**: every deployed
+  BN254 pool is superseded and none should receive value; the stack was fully
+  migrated within one week (both proving ceremonies re-run — three slots each,
+  Nito → Hush → the owner personally, entropies destroyed). Actions are
   signature-free; the wallet proves locally; the chain checks everything.
-- **The circuit (our v3):** 247,120 constraints, 2 public inputs. It proves
-  the joinsplit AND the note-tree append, enforces distinct nullifiers, and
-  ships a deposit path — new users enter against an EMPTY tree, with no
-  bootstrap seed notes.
+- **The circuit (generation 4, the multi-asset pool):** 216,868 constraints,
+  2 public inputs. Poseidon(6) notes carry the full 256-bit category limbs,
+  per-slot value conservation with the zero-flow relaxation, and **the fee
+  lives inside the proof** — a BCH-sentinel note carves the miner fee
+  in-circuit, so transfer-class actions carry no fee input UTXO at all. It
+  proves the joinsplit AND the note-tree append, enforces distinct
+  nullifiers, and ships a deposit path — new users enter against an EMPTY
+  tree, with no bootstrap seed notes.
 - **A real nullifier set, on-chain.** Every action carries two "walk" inputs
   that traverse a SHA256 sparse Merkle tree in Bitcoin Cash script; a spent
   nullifier is rejected at consensus.
-- **Fees:** BARE, ~1 sat/B.
-- **Gates under the current verifying key:** acceptance 29/29, red team 164/0,
-  liveness sweep 69/0.
-- **It has run on BCH mainnet before:** an earlier generation ran a
-  four-transaction mainnet demo with a real proof; the full generational
-  record is on the research page.
+- **Fees:** carved inside the proof on transfer-class actions (no fee input
+  UTXO, no lock tx, no signature); ~1 sat/B on the signed deposit classes.
+- **Gates under the current verifying key:** acceptance 28/28, extended red
+  team 68/68 (0 accepted), funded liveness sweep 64/64 — then the five-class
+  matrix confirmed on chipnet AND on mainnet with real PUSD (2026-12-12,
+  conservation exact on every action).
+- **It runs on BCH mainnet now:** the current generation's five-class matrix
+  (DS → T → E → U → DE) is confirmed on mainnet with real PUSD; the earlier
+  generations' mainnet records and the full generational history are on the
+  research page.
 
 One action, end to end — a single transaction, five inputs, signature-free:
 

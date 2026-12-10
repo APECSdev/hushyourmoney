@@ -2,6 +2,18 @@
 
 # Path A Pool Deployment Runbook — a shielded pool for ANY CashToken
 
+> **SUPERSEDED (2026-12-06 → 12-08) — the BN254 → BLS12-381 migration.** This
+> runbook documents the historical generation-1/2 deployment path (the
+> runner-era sibling verifier, the 7-input action shape). On 2026-12-06 the
+> Ethereum Foundation published a security warning declaring BN254 insecure
+> against classical (non-quantum) attackers; every deployed BN254 pool is
+> superseded and none should receive value. The CURRENT deployment tooling is
+> the BLS12-381 op tool (`pusd-shielded-pool/bls12-381/op-tooling/` — the
+> role-2 generation) and the multi6 bench (`pusd-shielded-pool/bench-multi6/`
+> — the current multi-asset generation, deployed on mainnet 2026-12-12); the
+> migration record lives in `hushyourmoney/AGENTS.md` and on the site research
+> page. This document is kept as the accurate record of the era it describes.
+
 **Audience:** HushYourMoney team. **Purpose:** keep the project *ready* to deploy a
 new per-asset shielded pool (Path A) on demand — no specific second asset is
 pre-selected (user directive).
