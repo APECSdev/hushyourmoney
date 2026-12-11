@@ -2211,9 +2211,61 @@ with a precise next oracle. The mirror: `pqai-chipnet/q100-engine/` (the VM work
   FIRST DIVERGENT NUMBER between the two implementations of "the same" math pins the semantic
   gap. THEN: the engine proper (genn100/gena100 — the ×2 kind↔run plan with the DS pinned per
   kind, every kind a full verification) + the per-input op/budget table (the deliverable).
-- **Debug aids live on the VM prover only** (env/arg-gated, not in the mirror): the qcfg tap
-  dump, `decode-dump`, the PQTAP env (superseded by the vector's own tap field), a `dag-ood`
-  stub.
+- **Debug aids live on the VM prover only** (env/arg-gated): the qcfg tap
+  dump, `decode-dump`, the PQTAP env (superseded by the vector's own tap field).
+
+**STEP 7 CONTINUED — THE BLOCKER ROOT-CAUSED; THE MODEL LAYER COMPLETE, ALL GATES GREEN
+(pusd `dc8182e`).** The owner's GO ("GO!") drove the debugging to the root cause in one
+session. THE RECORD:
+
+- **THE ROOT CAUSE (a ONE-LINE BUG, found by a NEW INSTRUMENT): `transcriptN`'s zeta stage
+  built its Pop with `new Pop(H(...), t.hashes)` — the Pop constructor's width parameter
+  DEFAULTS TO 32.** At digest 32 (the whole t-8 lineage) the default was coincidentally
+  correct; at 40 the zeta's pop started one window (8 bytes) late. The transcript HASH chain
+  is IDENTICAL either way — the hash-input tap CANNOT catch it (it pins the DIGEST CHAIN,
+  never the SAMPLE POSITION). The model's zeta lanes were the real's shifted by one window.
+- **THE INSTRUMENT (kept in cfg.rs/main.rs): the STAP sample tap** — `TapHashChallenger40`, a
+  logging inner challenger (`Challenger40` now runs through it; inert unless armed): records
+  every byte the REAL challenger pops during a real `verify_batch` run, in pop order. Arming
+  it on the Q100 pair proof A exposed the shifted zeta immediately (the real =
+  9609010762813392746,850106922236270952,8755190037083334054; the model printed the last
+  two of those + a wrong third lane). One-line fix (pass `Hf, vk.h`); the t-8 path untouched
+  (GATE 1 re-run byte-identical — the fix is a no-op at 32).
+- **THE RUST `dag-ood` ORACLE (kept, the step-7 cross-check tool)**: `prover dag-ood --vector
+  V --zeta a,b,c --alpha a,b,c [--dump] [--p3] [--verify]` — the exported-DAG evaluation at
+  the OOD in exact Rust arithmetic; `--p3` adds the real-AIR evaluation through p3's own
+  `VerifierConstraintFolderWithLookups` + p3's own chunk-domain quotient recombination;
+  `--verify` runs the real `verify_batch` with the sample tap armed. **MATCH on BOTH
+  generations** (t-9 and Q100 with the real zeta).
+- **THE DEBUGGING LADDER (the full campaign, all recorded in the q100-engine README):**
+  (1) the JS AIR eval and the Rust mirror agreed (identical lhs/rhs) — a real divergence, not
+  a JS artifact; (2) the p3 real-AIR folder with my inputs: acc ≠ q·zh while the real
+  verify ACCEPTS — but my scaled DAG lhs == p3's folder acc (the export faithful) and my
+  recombination == p3's own recompose (both sides of the identity right in themselves) —
+  the only remaining variable: the CHALLENGES; (3) the STAP settled it.
+- **THE CROSS-CHECKS THAT STAND (all green, all source-read):** the selectors
+  (`selectors_at_point` — the p3 forms ×Dd = the model's multiplied-through leaves ✓);
+  `check_witness(0,·)` is a NO-OP (no absorb, no sample — the transcript doc's "absorbs
+  nothing" confirmed in code); the quotient recombination uses the PRE-randomization
+  disjoint chunk cosets (the zk doubling applies to the OPENING domains only — using the
+  zk-doubled ones zeroes the leave-one-out denominators, "Tried to invert zero");
+  `from_ext_basis_coefficients` = Σ basis_j·coeffs[j] (the model's recomp); the chunk count
+  = 2^(log_chunks+zk) committed, split over the 2^(degree_bits+log_chunks) disjoint domain;
+  serde_json keeps u64s exact (the f64 trap is JS's JSON.parse only).
+- **GATE 2 GREEN: A(ds=0) ACCEPT · B(ds=1) ACCEPT · both cross-DS runs REJECTED (PoW — the
+  ×2 independence at the model level).** THE MEASURED WIRE SIZES (the engine generators'
+  input classes): **PT 8,968 B (FIN 6,144) · L/query 1,008 B · PTH/query 3,080 B · TBL 312 B
+  · ACC 24 B · G 40 B.**
+- **MY OWN RUST-MIRROR BUGS en route (recorded): `D2 = zeta − inv(gN)` (I first dropped the
+  inverse); the selector leaves need `scale[k] = 1` (the per-node dump caught it — the JS and
+  my Rust agreed on every VALUE, only the scale metadata diverged, and the scale drives the
+  Dd-up scaling); the `dag` field is `v["dag"][i]` (a per-instance array); the Pcs trait
+  needs its type parameters pinned (the nat_dom helper).**
+- **THE NEXT TRANCHE: the engine generators** — `genn100`/`gena100` (the CashVM script at
+  digest 40: the 5-lane pushes, the H40 node-hash op sequences, the ×2 kind↔run plan with
+  the DS pinned per kind, the FIN push = 256×24 B per proof as the HEAD-size driver), the
+  QRY re-split, the per-input op+budget table (the deliverable; the measured classes above
+  are its ingredients), then the gates (step 9) and the chipnet re-rehearsal.
 
 **The step-6 site release:** SFC OK → the single unraced VM build (BUILD_MARKER
 `q100step6-20261210`) → image `a22c01bec83e` → VM smoke: `/research/pqai` = 109,495 B with
