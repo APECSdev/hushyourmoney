@@ -143,7 +143,13 @@ the full public ceremony (below) are still ahead of it.
 - **Gates under the current verifying key:** acceptance 28/28, extended red
   team 68/68 (0 accepted), funded liveness sweep 64/64 — then the five-class
   matrix confirmed on chipnet AND on mainnet with real PUSD (2026-12-12,
-  conservation exact on every action).
+  conservation exact on every action). The first third-party
+  wallet-integrated action set ran on the chipnet pool (the nito.cash
+  client's four-action demo, self-funded, conservation exact — a second
+  category live in the same vault, the multi-asset property demonstrated
+  by an integrator), and its scan finding is now the documented
+  integration rule: holdings are the live UTXO set at the H-locking,
+  never the tip transaction's outputs.
 - **It runs on BCH mainnet now:** the current generation's five-class matrix
   (DS → T → E → U → DE) is confirmed on mainnet with real PUSD; the earlier
   generations' mainnet records and the full generational history are on the

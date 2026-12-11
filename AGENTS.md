@@ -1998,6 +1998,57 @@ delta, cumulative) — live still serves the pre-TC build (103,753 B, zero marke
 live until the live page carries the markers; the owner dashboard at cloud.runonflux.io is the
 nudge if the queue stalls.**
 
+**THE NITO HOLDINGS-MODEL REPORT — REVIEWED, VERIFIED ON CHAIN, AND ANSWERED (the owner's
+order, same session; the report committed AS RECEIVED + the response
+`docs/MULTI6-HOLDINGS-MODEL-REPORT-REVIEW-RESPONSE-2026-12-13.md`).** Their report (their
+2026-12-11, received untracked): (1) THE FINDING — holdings must be tracked as the LIVE
+UTXO SET (a spend-aware fold), never from the tip transaction's outputs (T/E never touch
+holdings; their client's U refused with "no holdings leg at the pool tip" until they fixed
+their scan spend-aware — `apps/web/src/lib/pool/multi6-scan.js`, regression-tested both
+ways); (2) THE FOUR-ACTION DEMO — their client's DS→T→E→U on OUR chipnet pool, self-funded
+with their own `050b5934` stand-in category, one browser session, every action VM-gated,
+all CONFIRMED b369255–369264, conservation exact (BCH 130,000−60,000−61,000 = 9,000
+in-pool; tokens 1,000−300−300 = 400 + B's 300); (3) THE ASK — audit our tooling for the
+tip-based bug + state the rule in our docs; the full six-class acceptance still awaits our
+funding (the 12-13 ask: 3 pre-formed UTXOs at their acceptance wallet).
+
+**THE VERIFICATION (all Fulcrum `chipnet.bch.ninja`, this session):** all four demo txids
+CONFIRMED at the reported blocks with the exact class shapes (DS 8/10, T 8/9, E 7/8, U
+8/10) — and **the spend-aware finding proven live in their own chain: their U's inputs are
+the E's pool legs PLUS `9ca97473:8` (the DS's holdings leg, carried across the T and E
+tips)**; our own U `7e4ee58a` spends `3c9d8560:8` three txs after our DS — their reading of
+our chain was accurate in every particular. Their conservation verified to the byte: the
+U's new holdings leg `e1dd73f6:8` carries EXACTLY 700 FT of `050b5934` (1,000 − 300 public;
+the note side 400 + B's 300 = the same 700). **THE H-LOCKING UTXO-SET PROBE surfaced MORE:**
+the pool's vault now holds TWO categories live — our `56f3a4e1` 7,000-FT leg (`7e7d82ca:8`,
+untouched) + TEN unspent `050b5934` legs (their 9 dev-era 1,000-FT DS spawns b368918–369198
++ the demo's 700-FT leg) — **THE MULTI-LEG-PER-CATEGORY SHAPE: covenant-legal (a second DS
+of a live category spawns a second leg; the chain rule never required one-leg-per-category),
+conservation intact, but scans must track a SET of legs per category and spending flows need
+leg selection** — recorded in the response §3 + the handoff §2.7 (our op tool keys one entry
+per category and is unaffected on our own runs).
+
+**THE AUDIT ANSWER (their ask #1): NO Hush-side tool has the tip-based bug** — verified by
+source: `pool-op-multi6.mjs` tracks holdings as the category-keyed OUTPOINT map in the state
+file (`state.holdings[catKey] = {txid, vout: 8, ftAmount, sats}` — written at DS/DE, spent
+by recorded outpoint at U, NEVER touched by T/E); `pool-deploy-multi6.mjs` genesis
+`holdings: {}`; the chain probes (mnpins/chnpins) read the live UTXO set (unspent-only,
+tip-proof by nature). The one gap was the PUBLISHED DOCS (their ask #2) — fixed in the same
+commit: the integration handoff §2.7 + work-item 4 now state the spend-aware rule with their
+live failure as the example; the site + the registry + BITCOIN-CASH-RESEARCH carry the demo
++ the rule publicly. **THE FUNDING RECONCILIATION: their report's "still open on your side"
+stands — the 12-13 ask (3 pre-formed UTXOs: 2×DS-shaped 1,000 FT exact of `56f3a4e1` +
+80,000 sats; 1×DE-shaped 500 FT + 80,000 sats → `bchtest:qqntm6ckq9r87v47xsjwnddxqha4slm63v2u67zf0x`)
+is OUR leg and remains OWNER-GATED — executed only on the owner's GO, not before; their
+demo being self-funded changed nothing.** Their known issue (the E's out-of-band packet
+export 0 to B's isolated context) is theirs, instrumented, no ask. The acceptance evidence
+stands: the four self-funded classes through the real Wallet UI = the first third-party
+wallet-integrated lifecycle, recorded as acceptance evidence; the `walletProverCompatible`
+flip stays theirs on the full acceptance's clean pass. Commits: the report AS RECEIVED +
+the response + the handoff §2.7/work-item-4 + the registry (chipnet entry; one wrong-entry
+append caught + reverted — the mainnet entry's notes restored byte-exact before the correct
+application) + the site (the chipnet pool note + the new RESULTS row) + BCR + this record.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a

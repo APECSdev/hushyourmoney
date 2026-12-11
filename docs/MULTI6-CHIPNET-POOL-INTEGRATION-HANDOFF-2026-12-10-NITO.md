@@ -125,6 +125,20 @@ the carrier at out0; the per-category holdings outpoints (H-locked, category = t
 and the float outpoint track from action to action. The op tool's state file
 (`/root/bls-test/bls-pool-multi6-state.json` on our side) is the reference shape.
 
+**THE SPEND-AWARE HOLDINGS RULE (added 2026-12-13, from the partner client's live
+finding — `MULTI6-HOLDINGS-MODEL-REPORT-2026-12-11-NITO.md`): holdings are the LIVE
+UTXO SET at the H-locking, NEVER the tip transaction's outputs.** The T (bch-topup) and
+E (transfer-fee) classes do not touch holdings at all — the leg sits at whatever outpoint
+the last holdings-touching action (DS/U/DE) left it at, possibly several transactions
+back. Scan correctly: initialize from the deploy's genesis legs, then per action FIRST
+remove any tracked leg whose outpoint appears among that action's inputs, THEN merge the
+action's own H-locked fungible outputs. Also: a category MAY hold MULTIPLE unspent legs
+(a second deposit of a live category may run DS-class and spawn a new leg — covenant-legal;
+observed live with ten `050b5934` legs on chipnet) — track holdings as a SET per
+category, and select a leg (any with sufficient FT, or consolidate via DE) when
+spending. The live proof, on our own matrix: our U `7e4ee58a…` spends the DS's
+`3c9d8560:8` leg three transactions after it was created, across the T and E tips.
+
 ## §3 The verification record (what you can check today, no pool needed)
 
 - **The proving assets** — the release pins from the previous handoff are unchanged; the
@@ -158,7 +172,11 @@ and the float outpoint track from action to action. The op tool's state file
    (the one-hot in-slots).
 3. **The envelope builder** — the class dispatch table (§2.1); the carrier writer (§2.2);
    the packed actionHash (§2.3); the category byte order (§2.4).
-4. **The scan** — the state read (§2.7), the per-category holdings + float tracking.
+4. **The scan** — the state read (§2.7), the per-category holdings + float tracking —
+   **SPEND-AWARE, per the §2.7 rule: fold the action list (remove spent legs first, then
+   merge H-locked outputs); never read holdings from the tip tx; track a SET of legs per
+   category** (the partner client's live finding — tip-based reads report an empty vault
+   after any T or E).
 5. **The fee UX** — no fee input; the in-pool BCH balance becomes a first-class UI number
    (fees draw it down; deposits/topups refill it).
 6. **The acceptance** — your browser matrix against the chipnet pool once its chain
