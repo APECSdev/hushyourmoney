@@ -1471,6 +1471,26 @@ program rebuild verified byte-exact). NEW pool activity beyond their docs: three
 h369837/369871/369879 (their client continuing live). No response owed (their doc: "nothing is
 requested").
 
+**Q100 ROW 8 PART 2 — THE IN-SCRIPT P12 PINNED, THE FLUSH ARCHITECTURE DECIDED (pusd `42e1db6`).** The
+d-lane prerequisite: `p2/p2gl12.mjs` — the width-12 Poseidon2-Goldilocks as CashVM script (the p2gl8
+port). **The size constraint that shaped it**: the t-12 straight-line compress is ~10.5 KB — OVER the
+10,000-B worker unlocking — so the 22 partial rounds are ONE OP_BEGIN/UNTIL loop over an rc blob on the
+ALTSTACK (22 × 9-B chunks: 8 LE value bytes + a 0x00 sign byte — BIN2NUM sign-safety; the alt discipline
+hand-derived: alt = [counter, rest] with rest on top at every entry, the c−1 copy rides the lane block's
+bottom as the exit test). me12 = the 3-block M4 form (row j = M4·u_{j>>2}, u_b = S + v_b, S[k] =
+v_0[k]+v_1[k]+v_2[k], p2gl8's 10-add chain per block). **THE PIN: 504/504** vs p12gl (itself pinned
+byte-exact vs the Rust `s2 witness5` dumps) — the full 12-lane perm AND the 5-lane compress — plus
+100/100 plain rejections. **perm12 = 7,203 B / ~994K op; compress5 = 7,034 B. THE WORKER MEASUREMENT
+(flush-fit12): nMax = 8 compressions per 10,000-B input** (98.49% of the 8,032,800 budget; 9 rejected at
+100.09%); **per-compression 983,633 op** (the t-8: 574,314 — the 1.71×); **the k=4 flush: 41
+compressions → 6 workers → 60,000 B of worker unlockings** (the t-8: 4 workers / 40,000 B; the flush tx
+lands ≈ 65–66 KB with D + W). FOUR NEW LANDMINE CLASSES recorded: the model/bytes divergence
+(raw(pops) after a ROLL-reorder pops the wrong name — every reorder via Stk.roll), the live-array
+(snapshot `[...b.st]`), the block-ordered emission (outOrder's global order only holds within a block —
+cross-block layouts need an explicit roll), the lazy-reduction check trap (NUMEQUAL fails on
+congruent-but-unreduced values — P MOD first). Mirrored at `pqai-chipnet/q100-engine/p2/` with the
+results JSONs + the stage-bisect debug harnesses (kept for the next digest change).
+
 **Next after slot 1:** ~~Hush slot 2~~ DONE — see below → the owner's personal slot 3 (final) →
 full-chain verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant
 port (the packed-layout carrier slices, the deposit-category binding by introspection,
