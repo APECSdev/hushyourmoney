@@ -2064,6 +2064,56 @@ nudge applies if it stalls. Next session's first check: live `/research/shielded
 carrying "The first third-party client lifecycle" + live `/research/pqai` carrying
 "What Not To Do" AND "~64-bit" — only then are all four releases live.
 
+**Q100 STEP 5 — THE ×2 EMISSION + THE WIDENED WIRE — DONE AND GATED (the owner's GO, same
+session; pusd `035baf4`).** The step-5 tranche per the build-spec row 5 (`main.rs` + `wire.rs`):
+
+- **THE WIDENED WIRE** (`wire.rs`): the p3b-v1 digest codec is now SIZE-DISPATCHED — 32-B
+  digests keep the t-8 `[u8;32]` byte-array serde form (byte-identical: the three stored
+  Z128_cap5 vectors re-verify 3/3 through the changed codec), 40-B digests use the `[u64;5]`
+  LANE form (the step-4 serde discovery made lanes the only representable form; the wire bytes
+  are the same 40, digest-led little-endian; any other digest length is rejected). The decode
+  side emits each form EXACTLY as Plonky3's own serde tree carries it.
+- **THE ×2 EMISSION** (`main.rs`): the new `pair --case m1q100@LEAF@WSEED --set Q128
+  [--seed K] [--sweep] --out F.json` proves the SAME statement twice in one run — proof A
+  under ds=0, proof B under ds=1 — through the FULL p3b-v1 pipeline (encode → decode →
+  verify), emitting the pair vector the withdrawal carries. The case layer gained the
+  `m1q100@` statement form (the Q100 statement in the same CLI shape as m1@/m2@; the
+  explicit-witness form is 158 lanes: nk[4] r[4] + 30 siblings × 5 — the Q100 siblings are
+  5-element digests). `check` verifies pair vectors: both proofs under their own challenger +
+  every tampered case + the cross-rejects + the byte divergence.
+- **THE GATES — ALL GREEN on the record run** (leaf 2^20, wseed 0x71005eed00000003, seed 7 —
+  the s2-forced continuity values): both round-trips ACCEPT through the wire bytes;
+  **`decode(encode(p))` reproduces Plonky3's own serde tree EXACTLY for both** (the lane codec
+  is exact — the step-5 oracle); **the two proofs are byte-DISTINCT** (86,096 B vs 85,616 B —
+  the DS diverges the transcripts; a broken DS would make the hiding proofs identical at one
+  seed); **each proof REJECTS under the other's challenger** (both recorded
+  `InvalidPowWitness(Batch)` — the grinding witness binds to its own transcript, a clean early
+  reject); **the tamper sweeps 48+48 cases, 0 unexpected accepts** (a flipped byte inside a
+  40-B digest decodes to a DIFFERENT valid lane digest and dies in verification, never in the
+  codec); the DAG row self-check on the shared witness passes; **`check` re-verifies both pair
+  vectors: 104 cases, 0 unexpected**; `s2 selftest` ALL PASS after the change.
+- **The measured record**: the Q128 pair ≈ **171.7 KB total** (86,096 + 85,616 B) — inside the
+  spec's ~150–190 KB estimate, +12% per proof vs the t-8 Z128's 76,720 B (the width-25 rows +
+  the 40-B digests); prove ~40 s/proof on the idle VM (135.8 s on the loaded first run —
+  VM-load variance); rust verify 17–18 ms (release, rayon — ms-class, same as the t-8's 2 ms
+  pattern). The pair vectors live on the VM at
+  `prover/vectors/Q100/m1q100-pair-Q128-seed7{,-sweep}.json` (498 KB + 515 KB).
+- **Docs stamped 1–4 → 1–5** (the sweep discipline): the pqai-chipnet README build-state block,
+  the build-spec row 5 DONE with the oracle text, the gen-2 EXECUTION STATE banner, the
+  q100-prover README state section; **the site card** (`/research/pqai` honest-quantum card):
+  "prover steps 1–4" → "steps 1–5 … the ×2 emission through the lane-digested wire — both DS
+  proofs in one run, byte-distinct, each rejecting under the other's challenger,
+  tamper-swept clean". The build warnings in the VM log are PRE-EXISTING step-1–4 leftovers
+  (cfg.rs's unused `RawDataSerializable` import + stmt.rs's never-read `Witness5::leaf_index`)
+  — not touched, per minimum-diff.
+- **NEXT: step 6** — the vector regeneration + **the `params8.py --asbuilt` re-measure gate**
+  (the λ ledger that publishes the computed Q100 figures; decides the 2–3-tx split, 4 the
+  fallback) — then the engine (7), the covenant lanes (8), the gates (9), the re-rehearsal (10).
+
+Standing gates unchanged: mainnet ships ONLY on Q100 after the gates + the chipnet
+re-rehearsal, on the owner's GO; the EF-disclosure gate stands at any future curve move;
+~64-bit is the rehearsal pool ONLY (not the product).
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
