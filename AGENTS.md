@@ -4620,3 +4620,62 @@ rehearsal as the deployed-shape liveness sweep. ALL 10 ROWS OF THE Q100 BUILD NO
 **Standing next**: the Flux roll (verify live /research/pqai carries "From ~64-Bit to
 ~106.7-Bit"); the owner reviews + posts the draft; M1-N multi-note withdrawals on the Q100
 base, then the tier fleet (k=2), then mainnet on the owner's GO.
+
+### The 2026-12-11 evening session — THE M1-N GO EXECUTED: the Rust tranche COMPLETE AND GATED, the engine tranche measured to its blocker
+
+**THE GO**: the owner's "GO!" on the M1-N multi-note withdrawal program (the next build tranche per the
+standing order). The session delivered STEP 1 (the Rust/prover side) COMPLETE with every gate green,
+and STEP 2 (the JS engine) to a fully-measured blocker with the fix designed.
+
+**THE RUST TRANCHE (pusd `186ee43` — ALL GATES GREEN)**: `M1N100Air` — N = 2/4 notes in ONE withdrawal,
+one table of N sequential 1,024-row note-blocks (slot 0 = the NF_i derivation, slot 31's C row = the SHARED
+root — the pad-slot-is-the-30th-compression mechanics finally understood empirically), all per-block gating
+via a CONSTRAINED 5-bit slot counter (p0..p4) + log2N block-index bits as MAIN columns — the 15-column
+periodic table UNTOUCHED (no VK blob growth, no in-script periodic-loop change), max constraint degree 4
+(the chunk formula log2_ceil((deg+zk)-1) verified against p3 uni-stark at the pin: degree 4 keeps the SAME
+8 quotient chunks as the deployed degree-3). **The design deviation, recorded honestly**: the gen-2 sketch
+said "one-hot periodic selectors of period 32N" (an interleaved layout); the implemented layout is sequential
+blocks with position-derived flag columns — the interleaved form would have broken the adjacent D-chain, and
+period-1024N periodic columns would have blown the witness blob (1024N × 8 B of coefficients).
+**The seeded-witness landmine**: the first draft built each note in its OWN random tree — the AIR's I
+constraint (every block's end = the ONE root) failed exactly at block 0's end; the fix = a bottom-up sparse
+shared-tree construction (every walk converges; `native5n` asserts it). **MEASURED**: m1n2 = 106,746 B
+(width 37, nPub 19 = ROOT[5]‖NF₀[5]‖NF₁[5]‖CTX[4], 106 constraints/row), m1n4 = 107,938 B (width 42, nPub 29,
+122/row — only +1.2 KB over N=2); both prove+verify+round-trip (283 s / 567 s prove on the loaded VM);
+the ×2 DS pairs byte-divergent with cross-challenger rejections; **the exhaustive mutation sweeps
+75,776/75,776 (m1n2) and 172,032/172,032 (m1n4) ALL CAUGHT**; the λ re-check (params8 --asbuilt):
+**m1n2 λ_IOP 127.92 (query-bound, m=4), m1n4 126.66 (query-bound, m=3)**, the single-note 128.06 regression
+intact, and the BHT 320-bit-digest bound (106.67) still binds both — **the ≥ 100-bit quantum posture holds
+for every M1-N shape**. New tooling: `s2 m1ncheck` + `s2 m1nmutate`; vectors at `vectors/Q100-M1N/`.
+
+**THE ENGINE TRANCHE (pusd `6f1e202`, WIP)**: the N-generalized engine with **the N=1 regression
+BYTE-IDENTICAL** (the single-note pair-0 grade GREEN at the recorded 179,477 B / QRY 94.5% with the
+generalized code in place). The m1n plan machinery ASSEMBLES END-TO-END: vkxA derives vk.m1n from nPub
+(19/29), the HEAD tail grows to (N+1) items, the RCPT receipt covers every NF (the A=B binding), the NF lane
+plumbing (trn/AIRPRE/leafOf) unified per note, PARSE_F pad-aware. **THE MEASURED BLOCKER (m1n2)**: the QRY
+and FIN roles over their op budgets — QRY 4.14M vs 4.09M (101.2%), FIN 5.27M vs 5.22M (100.9%); the
+dbg-qry100 breakdown: the QRY's FIXED work per input = entry 0.35M + row-keys 2.01M + consts 1.27M =
+3.63M + ~0.51M/query; **the op measure scales with the unlocking at the SAME 800/B as the budget — the
+inert pad is a measured WASH (tried, reverted)**; the per-query data grew to 5,070 B/query (the wider trace
++ the +1 FRI layer) busting the 10-KB input cap at 2 queries/input → QPQ=1 forced → the squeeze.
+**THE DESIGNED FIX (the next tranche)**: publish the row-keys/consts as CHECKED WITNESS DATA — the existing
+TBL trick (the FIN derives once, the QRYs read via INPUTBYTECODE) — a CONST-class input per tx: ONE input
+pays the ~3.6M derivation with a big unlocking, every QRY drops to ~0.8M op. Then: the pair-plan grade,
+the W covenant N-insert branch (N SMT walks + the pairwise NF-distinctness checks at the POOL layer — the
+R2-nullifier-doubling lesson; in-circuit distinctness rejected as expensive, the covenant check is the right
+layer), the d100 battery extension, the driver `--notes`, the chipnet rehearsal.
+
+**A false alarm resolved en route**: the single-note grade-a100 default (nc=2) failing the blob fit is NOT
+this session's doing — the default invocation was already over from an earlier session's growth (the gates
+always ran at nc=3); the committed r100 originals reproduce it. The REAL regression check = nc=3 with the
+recorded numbers — GREEN with my edits in place.
+
+**THE λ TABLE FOR THE RECORD (per proof, M1-N)**: m1n2: ali 174.27, deep 154.82, batch 135.84, fold1 128.09,
+fold2 132.90, query 127.92 (binding); m1n4: ali 174.48, deep 154.66, batch 136.27, fold1 128.63, fold2 133.85,
+query 126.66 (binding). The quantum ledger (the ×2 DS pair + the 320-bit digests): the BHT bound 106.67 binds
+→ **λ^Q ≈ 106.7 for every shape** (single-note, N=2, N=4); classical ≈ 2×λ_IOP per pair.
+
+**Standing next**: the CONST/TBL2 tranche (the published row-keys/consts) → the pair-plan grade → the W
+N-insert → the battery → the driver → the M1-N chipnet rehearsal → the tier fleet (k=2) → mainnet on the
+owner's GO. The row-10 site release (the quantum-lift headline image `95ce4eba0a3a`) — Flux pending the
+pull; the row-8 docs image `9764585f` also pending (the queue).
