@@ -1983,8 +1983,20 @@ of this sweep):**
    joins the two already-queued Flux builds (the TC-lessons `aa7390336edd` + the q64-correction
    `ae61646f` — BOTH STILL PENDING at this sweep, live still serves “~85-bit”; the owner
    dashboard at cloud.runonflux.io is the nudge if the queue stalls).
-The site release cycle for this sweep's page delta: SFC OK → the VM build + push (the digest
-recorded in the AGENTS commit of this sweep).
+The site release cycle for this sweep's page delta: SFC OK (the throwaway node:22-slim +
+@vue/compiler-sfc@3.5.13 check on the VM) → the single unraced VM build (`~/build/pqai-web/`,
+BUILD_MARKER cache-bust) → image `f26645c5fd27` → VM smoke: `/research/pqai` = **109,167 B** with
+`Q100 build is in flight` ×1 + `prover steps 1–4 of the 10-step build spec` ×1 AND both queued
+corrections carried (`~64-bit against a quantum adversary` ×1, `What Not To Do` ×1 — the q64 +
+TC-lessons content is cumulative in this image); home/shielded-pool/compare 200 → pushed:
+**digest `sha256:f26645c5fd271080489070e3db2e673d3a723d75f824030ab2b8d55edfb39679`**
+(Hub `last_updated 2026-12-11T00:09:36Z`) → the local `hush-local` :3100 preview recreated
+(byte-identical 109,167 B). **FLUX: the queue now holds THREE images** — `aa7390336edd`
+(TC-lessons) → `ae61646f` (the q64 correction) → `f26645c5fd27` (this sweep's build-state
+delta, cumulative) — live still serves the pre-TC build (103,753 B, zero markers, still
+“~85-bit”) at the last poll; Flux drains `:latest` in order; **do NOT declare any of the three
+live until the live page carries the markers; the owner dashboard at cloud.runonflux.io is the
+nudge if the queue stalls.**
 
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
