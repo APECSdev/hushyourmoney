@@ -52,7 +52,7 @@ const GAPS = [
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
     { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
-    { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical. THE Q100 BUILD — STEPS 1–7 + THE ACTION ROWS DELIVERED, EVERY GATE GREEN: the width-12 permutation (10,002/10,002 differential vs the pinned crate), the 5-element digest family (the [u64;5] lane digests — serde\u2019s measured array limit forced the representation), the width-25 M1 AIR (25,600/25,600 mutations rejected), the Q128 configuration (measured λ_IOP 128.06 binding fold1 — identical to the deployed set, no PoW bump; combined ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed), the ×2 emission (both DS proofs in one run, byte-distinct, each rejecting under the other\u2019s challenger, tamper-swept clean); the model layer complete — the AIR-at-OOD divergence root-caused to a one-line Pop width default (a transcript-hash oracle pins the digest chain, never the sample position), the engine generators graded green on all four official pair vectors (the digest-32 regression byte-identical, the honest cost 179,477 B per proof), and the withdrawal pair plan: ONE R, FOUR SLOTS — the 4-tx A/B plan with the DS derived at runtime from the thread token, THE RECEIPT CHAIN as the on-chain A=B binding that forces two forgeries (tx0 mints the statement receipt from its own verified statement; tx2 recomputes it from its own HEAD tail), the negative controls biting (the statement mix, proof A twice), measured 273,336 B over 4 txs ≈ $0.68 at $250/BCH — cheaper than two separate withdrawals (358,954 B); the in-script width-12 Poseidon2-Goldilocks (the 22 partial rounds as one OP_BEGIN/UNTIL loop over a blob — the straight-line compress exceeds the 10,000-B unlocking — pinned 504/504 against the prover\u2019s own witness dumps, 100/100 plain rejections); and the deposit side: the D covenant at digest 40 (the 65-B commitment unchanged — the queue and depHash are SHA-256 digests; only the inputs widened: the 40-B leaf, the 26×40 frontier, the 280-B MID), the flush over SIX workers balanced at 7 compressions each (the live 8-compression worker measured 100.18% of the op budget — over), the 73-case acceptance battery green (17 flushes / 272 deposits, every root = the offline tree, the epoch-16 ring wraparound proven, and the latent ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed on real 40-B ring roots; all four pair vectors re-graded green post-fix). MEASURED: deposit 675 B at ~5.8% of the op budget, flush 66.4 KB over 8 covenant inputs, the pair withdrawal 273,336 B. **THE CHIPNET RE-REHEARSAL — CONFIRMED ON PUBLIC CHIPNET (the generation-2 build live end-to-end): genesis (D + W born empty) → 32 deposits → 2 flushes (66,377 B each, every root = the offline tree) → THE PAIR WITHDRAWAL: a fresh ds=0/ds=1 proof pair (85,456/85,776 B, proved in 57 s) against the real note and root, the 4-tx receipt-chain plan — 273,342 B, every input VM-verified before broadcast, all four txs merkle-confirmed, the payout 65,000 sats executed publicly, the withdrawal's ring path carrying a real 40-B root sibling (the ring-walk fix exercised live). Both DS proofs verified by consensus on a real network — the first ×2 domain-separated withdrawal ever run on chain.** THE REMAINING STEPS: M1-N multi-note withdrawals on the Q100 base, then the tier fleet — and mainnet on the owner's go.' },
+    { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical. THE Q100 BUILD — STEPS 1–7 + THE ACTION ROWS DELIVERED, EVERY GATE GREEN: the width-12 permutation (10,002/10,002 differential vs the pinned crate), the 5-element digest family (the [u64;5] lane digests — serde\u2019s measured array limit forced the representation), the width-25 M1 AIR (25,600/25,600 mutations rejected), the Q128 configuration (measured λ_IOP 128.06 binding fold1 — identical to the deployed set, no PoW bump; combined ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed), the ×2 emission (both DS proofs in one run, byte-distinct, each rejecting under the other\u2019s challenger, tamper-swept clean); the model layer complete — the AIR-at-OOD divergence root-caused to a one-line Pop width default (a transcript-hash oracle pins the digest chain, never the sample position), the engine generators graded green on all four official pair vectors (the digest-32 regression byte-identical, the honest cost 179,477 B per proof), and the withdrawal pair plan: ONE R, FOUR SLOTS — the 4-tx A/B plan with the DS derived at runtime from the thread token, THE RECEIPT CHAIN as the on-chain A=B binding that forces two forgeries (tx0 mints the statement receipt from its own verified statement; tx2 recomputes it from its own HEAD tail), the negative controls biting (the statement mix, proof A twice), measured 273,336 B over 4 txs ≈ $0.68 at $250/BCH — cheaper than two separate withdrawals (358,954 B); the in-script width-12 Poseidon2-Goldilocks (the 22 partial rounds as one OP_BEGIN/UNTIL loop over a blob — the straight-line compress exceeds the 10,000-B unlocking — pinned 504/504 against the prover\u2019s own witness dumps, 100/100 plain rejections); and the deposit side: the D covenant at digest 40 (the 65-B commitment unchanged — the queue and depHash are SHA-256 digests; only the inputs widened: the 40-B leaf, the 26×40 frontier, the 280-B MID), the flush over SIX workers balanced at 7 compressions each (the live 8-compression worker measured 100.18% of the op budget — over), the 73-case acceptance battery green (17 flushes / 272 deposits, every root = the offline tree, the epoch-16 ring wraparound proven, and the latent ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed on real 40-B ring roots; all four pair vectors re-graded green post-fix). MEASURED: deposit 675 B at ~5.8% of the op budget, flush 66.4 KB over 8 covenant inputs, the pair withdrawal 273,336 B. **THE CHIPNET RE-REHEARSAL — CONFIRMED ON PUBLIC CHIPNET (the generation-2 build live end-to-end): genesis (D + W born empty) → 32 deposits → 2 flushes (66,377 B each, every root = the offline tree) → THE PAIR WITHDRAWAL: a fresh ds=0/ds=1 proof pair (85,456/85,776 B, proved in 57 s) against the real note and root, the 4-tx receipt-chain plan — 273,342 B, every input VM-verified before broadcast, all four txs merkle-confirmed, the payout 65,000 sats executed publicly, the withdrawal\u2019s ring path carrying a real 40-B root sibling (the ring-walk fix exercised live). Both DS proofs verified by consensus on a real network — the first ×2 domain-separated withdrawal ever run on chain.** THE REMAINING STEPS: M1-N multi-note withdrawals on the Q100 base, then the tier fleet — and mainnet on the owner\u2019s go.' },
 ]
 
 /* ── The Tornado Cash lessons (the owner's public-record directive, 2026-12-10) ── */
@@ -107,14 +107,14 @@ const SOURCES = [
         <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-200 animate-rise sm:text-xl" style="animation-delay: 0.22s">
             The post-quantum sibling of our BLS12-381 pool. A Plonky3 STARK proof — hashes only,
             <strong class="text-white">no trusted setup, no ceremony, nothing to destroy</strong> —
-            verified on-chain by <strong class="text-white">118 bytes of Bitcoin Cash script</strong>.
-            The full dress rehearsal is confirmed on public chipnet: deposits, the permissionless
-            flush, and two STARK-verified withdrawals against two ring roots.
+            verified on-chain by Bitcoin Cash script. The full dress rehearsal is confirmed on
+            public chipnet, and the <strong class="text-white">generation-2 build is measured at
+            ≈ 106.7-bit quantum / ≈ 256-bit classical with its ×2 withdrawal confirmed on chain</strong>.
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3 animate-rise" style="animation-delay: 0.28s">
-            <span class="badge-done badge">chipnet rehearsal · complete</span>
-            <span class="badge-live badge">research track</span>
+            <span class="badge-live badge">gen-2 · ≥ 100-bit quantum · measured</span>
+            <span class="badge-done badge">chipnet rehearsals · complete ×2</span>
             <span class="badge badge-mid">no Nito wallet plans at this time</span>
         </div>
 
@@ -134,8 +134,8 @@ const SOURCES = [
                 <p class="stat-label">trusted setups required — ever</p>
             </div>
             <div class="stat-card animate-rise" style="animation-delay: 0.48s">
-                <p class="stat-num">128-bit</p>
-                <p class="stat-label">classical soundness (≈85-bit vs quantum)</p>
+                <p class="stat-num">~106.7-bit</p>
+                <p class="stat-label">gen-2 quantum security (≈256-bit classical) — measured</p>
             </div>
             <div class="stat-card animate-rise" style="animation-delay: 0.52s">
                 <p class="stat-num">299/300</p>
@@ -143,6 +143,71 @@ const SOURCES = [
             </div>
         </div>
 
+    </section>
+
+    <!-- ── 00 · THE HEADLINE: the quantum ledger ── -->
+    <section id="quantum-lift" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">00 · the headline · the quantum ledger</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                From ~64-Bit to ~106.7-Bit — Corrected, Engineered, Measured, Run on Chain
+            </h2>
+        </div>
+
+        <div class="reveal mt-8 grid gap-4 sm:grid-cols-[1fr_auto_1fr]">
+            <div class="gate-card border-rose-400/30 text-center">
+                <p class="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-rose-300">the deployed proof, honestly</p>
+                <p class="mt-3 font-display text-[clamp(2.4rem,6vw,4rem)] font-bold text-white">~64-bit</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    quantum security per proof — the Grover-halved binding round. Our own adjudication:
+                    the ~85-bit figure first published was the BHT collision <em>ceiling</em> on 256-bit digests,
+                    an upper bound, not the level. We corrected the record.
+                </p>
+            </div>
+            <div class="flex items-center justify-center">
+                <span class="font-display text-4xl text-cyan-300">→</span>
+            </div>
+            <div class="gate-card border-cyan-300/40 text-center">
+                <p class="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cyan-200">generation 2 — the ×2 pair</p>
+                <p class="mt-3 font-display text-[clamp(2.4rem,6vw,4rem)] font-bold text-white">~106.7-bit</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    quantum, ≈ 256-bit classical — <strong class="text-white">measurement-backed</strong>: per-proof
+                    λ<sub>IOP</sub> 128.06 (binding, identical to the deployed set — no PoW bump needed); BHT on the
+                    320-bit digests binds at 106.7. ≥ 100 achieved, not claimed.
+                </p>
+            </div>
+        </div>
+
+        <div class="reveal mt-6 grid gap-4 md:grid-cols-2">
+            <div class="gate-card">
+                <p class="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-lime-200">the engineering</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    You cannot re-parameterize past the bound — the fix is architectural: <strong class="text-white">×2
+                    domain-separated parallel repetition</strong> (the same statement proved twice under Fiat–Shamir
+                    transcripts seeded differently, both verified on chain in one withdrawal) and <strong class="text-white">every
+                    binding digest widened to 320 bits</strong> (the 5-element SHA-256 composite). An attacker must forge two
+                    independent proofs whose every challenge derives from domain-separated transcripts.
+                </p>
+            </div>
+            <div class="gate-card">
+                <p class="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-lime-200">the proof on chain</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    The generation-2 withdrawal ran on public chipnet: a fresh ds=0/ds=1 proof pair (85,456 + 85,776 B,
+                    byte-distinct, each rejecting under the other's challenger) against a real note and root — both verified
+                    by consensus in a four-tx receipt-chain plan (273,342 B), the payout executed publicly. The on-chain
+                    receipt chain enforces the pairing: a single forgery cannot satisfy both slots, so the ×2 holds at
+                    consensus level, not as a client-side claim. As far as our record shows, the first ×2 domain-separated
+                    withdrawal ever verified by a live network.
+                </p>
+            </div>
+        </div>
+
+        <p class="reveal mt-6 text-sm leading-relaxed text-slate-400">
+            Sources: the adjudication and the gen-2 λ ledger in
+            <a href="https://github.com/APECSdev/pusd-shielded-pool/blob/master/pqai-chipnet/PQAI-SOUNDNESS-AND-EXTRACTABILITY.md" target="_blank" rel="noopener" class="text-cyan-300 underline decoration-cyan-300/40 hover:decoration-cyan-300">PQAI-SOUNDNESS-AND-EXTRACTABILITY</a>
+            and the 10-step build record in
+            <a href="https://github.com/APECSdev/pusd-shielded-pool/blob/master/pqai-chipnet/PQAI-Q100-BUILD-SPEC.md" target="_blank" rel="noopener" class="text-cyan-300 underline decoration-cyan-300/40 hover:decoration-cyan-300">PQAI-Q100-BUILD-SPEC</a>.
+        </p>
     </section>
 
     <!-- ── 01 · the name, stated honestly ── -->
