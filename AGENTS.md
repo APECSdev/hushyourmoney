@@ -2114,6 +2114,45 @@ Standing gates unchanged: mainnet ships ONLY on Q100 after the gates + the chipn
 re-rehearsal, on the owner's GO; the EF-disclosure gate stands at any future curve move;
 ~64-bit is the rehearsal pool ONLY (not the product).
 
+**Q100 STEP 6 — THE VECTORS + THE λ RE-MEASURE GATE — DONE AND PASSED (the owner's GO,
+same session; pusd `7270c9a`).** The mandatory gate before any published Q100 figure:
+
+- **THE OFFICIAL VECTOR SET**: the pair triple regenerated at leaves {0, 1, 16} (wseed 0,
+  seed 900 — the t-9 precedent; `m1q100-pair-{0,1,16}-Q128.json`, each carrying both DS
+  proofs of the same statement) + the seed-7 pair + the seed-7 sweep vector (the step-5
+  artifacts, kept as the deep gate). **`check` re-verifies ALL FIVE: 119 cases, 0
+  unexpected.** All three new pairs: bytes_differ, cross-rejects both directions,
+  same_tree=true, → OK (sizes 86,896/82,096 leaf-1 · 87,056/85,456 leaf-16 — the ~82–87 KB
+  class). The VM was loaded (10.6) — proves ran 387–759 s each; recorded as measured.
+- **THE λ RE-MEASURE (`params8.py --asbuilt` over the vector tree)**: the byte-model view
+  of the VK equals the exported shape **8/8** (the Q100 group included — the shape oracle
+  held). **Measured per proof: λ_IOP 128.06, binding fold1, m=5 — IDENTICAL to the deployed
+  set's binding round.** The widened circuit (w 17→25, C 53→76, deg 4; quotient coefficients
+  94→110) cost only −0.52 in ali (174.42) and −0.23 in batch (136.10); deep 155.17, fold1
+  128.06, query 128.70 unchanged. **NO PoW bump needed** — the "+1–2 bits if the raw fold1
+  shifts down" contingency did not trigger. **The per-proof λ RISES 128 → 128.06** (the h=40
+  digest term 160, strict 159.2, no longer caps — the deployed set's strict 127.21 deficit is
+  gone).
+- **THE COMBINED Q100 LEDGER — now measurement-backed, not estimated**: classical
+  2 × 128.06 = **256.12**; halved quantum fold1 64.03 → combined 128.06; BHT at h=40 =
+  106.67 binds → **λ^Q ≈ 106.7 ≥ 100** — exactly the §4.3 expectation, confirmed by
+  measurement. The deployed-era t-8 group re-verified identical in the same run (ali 174.94 ·
+  deep 155.17 · batch 136.33 · fold1 128.06 · query 128.70, λ 128).
+- **Artifacts**: the record committed as `pqai-chipnet/q100-asbuilt8-output.{txt,json}`
+  (sha256 `556211cd…fed6a32` / `215d2d2e…3f50e43`); the deployed-era 45-vector asbuilt
+  record preserved on the VM as `asbuilt8-output.t8-deployed.*`; the vector sha256s recorded
+  in `q100-prover/README.md`.
+- **Docs stamped 1–5 → 1–6**: the build-spec row 6 DONE, the gen-2 EXECUTION STATE banner,
+  the soundness-doc §4.3 gate paragraph → PASSED (the doc's own mandatory gate closed), the
+  README build-state blocks. **The site card**: steps 1–6 + the measured figures ("combined
+  ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed"); remaining
+  steps = the engine, the covenant carriers, the re-rehearsal.
+
+**NEXT: step 7** — the engine (`r/`: the composite node/transcript hashes, the 12-lane
+constraint templates, the 14 public values, the ×2 verifier inputs, the QRY re-split; the
+honest unknown: the composite-hash op-cost — the 91% → ~140% risk; the answer is a bigger
+tx plan, never a weaker hash).
+
 **The step-5 site release:** SFC OK (the throwaway node:22-slim + `@vue/compiler-sfc@3.5.13`
 check, script-file pattern — the inline quoting hell is a landmine: run the checker from a
 file) → the single unraced VM build (`~/build/pqai-web/`, BUILD_MARKER `q100step5-20261211`)
