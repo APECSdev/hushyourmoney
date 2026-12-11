@@ -4679,3 +4679,64 @@ query 126.66 (binding). The quantum ledger (the ×2 DS pair + the 320-bit digest
 N-insert → the battery → the driver → the M1-N chipnet rehearsal → the tier fleet (k=2) → mainnet on the
 owner's GO. The row-10 site release (the quantum-lift headline image `95ce4eba0a3a`) — Flux pending the
 pull; the row-8 docs image `9764585f` also pending (the queue).
+
+### The M1-N GO session, part 2 (the same turn) — THE ENGINE FIT SOLVED, THE W N-INSERT LIVE, BOTH M1-N SHAPES FULLY GREEN
+
+**The arc in one paragraph**: the QRY/FIN op-budget blocker that closed the last session fell to a measurement
+artefact — and the fix took hours, not the KIN surgery. Then the W covenant's N-insert branch landed and the
+pair gates went fully green with the W as a gate member. Both commits pushed: pusd **`25f318c`** (the engine fit)
+and **`8803faf`** (the pool layer), plus the spec stamps `b4c4e64`/`3bcd35b`.
+
+**THE DEATH-CENSORING DISCOVERY (the session's key finding)**: the density-limited VM's reported operationCost
+is CENSORED AT DEATH — the VM dies the moment it exceeds the (41+unl)×800 budget, so "op 4.14M vs budget 4.09M"
+carries NO information about the true op. The last session's "the pads are NET-ZERO" conclusion compared two
+death-censored readings and was WRONG. The decisive instrument: the density-UNLIMITED VMs (`r100uStd`/`r100uCons`,
+`densityControlBaseLength: 1e9`) in the vm.mjs harness — the TRUE ops (the grade formula max(std,cons)+defineBytes):
+m1n2 FIN 5.39M / QRY 5.61M; m1n4 FIN 5.80M / QRY 5.91M. And the push law measured directly: a data push costs
+~1 op per byte, INPUTBYTECODE the same — **the inert pads buy budget at ~799 op/B net, exactly as the arithmetic
+says**. (An earlier invalid A/B — the PADF env override without the fItems parser pin — briefly produced phantom
+"early OP_VERIFY" failures; the parser pin must always follow the pad size.)
+
+**THE ENGINE FIT (five parts, `25f318c`)**: (1) PAD_TABLE {2: [384, 2304], 4: [1024, 2560]} — the measured
+budget buys with margin; (2) the 4-tx plan spread for the 100-KB whole-tx gate (QPQ=1 stays forced by the 10-KB
+unlocking cap at 2 queries — the m1n per-query data is 5,070/5,321 B); (3) **the m1n4 parts rebalance** — partsOf
+balances CODE BYTES (the DAG-node cost), not runtime op, and [35,122] ran 8.34M against the 10-KB-CAPPED 8.03M
+CODE budget (the padW already maxes the input, so the budget CANNOT grow) — and the R's ~48 B/blob SHA-pin
+structure caps nc at 3 (236 B at nc=4 > the 201-B P2S limit) — the PARTS_TABLE pins the measured op-balanced
+[[0,29],[29,50],[50,122]] (7.66M/7.62M/6.62M); (4) the T>2 non-pair thread wiring: ONLY the opener emits the
+thread (the middle txs burn their commit NFT and emit tokenless carriers — the middle-kind HEAD checks exactly
+that, and a minting-capability output requires a spent minting input of the same category — the token-validation
+law the harness caught); (5) the m1n≥4 baton pad 9,990 → 1,024 B (the baton's measured op is 0.36M; the 9,990 B
+busted m1n4's tx2 past 100 KB).
+
+**THE GATES AFTER THE FIT**: the m1n2 grade GREEN 344,203 B over 4 tx (FIN 97.6%, QRY 94.5%); the m1n4 grade
+GREEN 360,147 B over 4 tx (FIN 95.9%, QRY 93.2%); the N=1 grade BYTE-IDENTICAL 179,477 B; the N=1 pair GREEN
+273,344 B (the row-8 record shape); test-model ALL OK (a stale S2 vector path fixed). **GATE 1's VM leg broke —
+NOT the m1n tranche**: the digest-32 W fails IDENTICALLY on both stacks (r/ untouched) because the row-8 w/ Z40
+rework (smt.mjs/wcov.mjs, Dec 11) retired the digest-32 W walk in the SHARED w/ tree; the byte-identity leg
+(the actual GATE-1 purpose) is GREEN. Recorded as the known artifact; the w/ tree is left alone (it serves the
+deployed 40-B covenants).
+
+**THE W N-INSERT (`8803faf`)**: wcov's buildW runs N CHAINED SMT walks — walk i proves K_i ABSENT in the root
+that already carries inserts 0..i-1, so **the absence chain itself rejects a duplicated key ON CHAIN** (a second
+walk of an inserted key computes its absence root ≠ the running root and dies at EQUALVERIFY); explicit pairwise
+NF-inequality checks close the 64-bit key-collision corner; the W output-0 value drops N×D. **N=1 is
+BYTE-IDENTICAL (671 B — verified against the pre-m1n module).** The pool side: tailN, makePool100 carries N,
+wSpendN builds the sequential-tree witness (JS asserts O_0 = the committed root, O_i = N_{i-1}), nextStateN.
+**The W-N battery GREEN**: the honest N=2 ACCEPT both VMs (W unl 1,069 B, redeem 871 B), N=4 ACCEPT
+(1,644/1,294 B); the state advance chains (withdrawal 2 from the advanced state ACCEPT); all four negative
+classes REJECT at both N — the duplicated NF, the stale-chain witness, the already-present key, the value
+underpay (D not N×D).
+
+**THE PAIR GATES, FULLY GREEN WITH THE LIVE W** (the informational carve-out removed): N=1 273,158 B / m1n2
+358,692 B / m1n4 366,246 B — every whole-tx verifies ok, both negative controls bite. **En route a pre-existing
+row-8 fixture bug was found and FIXED**: tx2's output-count formula added a phantom W slot (+ plan.w), emitting
+one 5,000-sat carrier MORE than its inputs summed — the whole-tx value-sum check has failed on tx2 since row 8,
+invisible to the per-input gate (R carries no value checks). The count is now exactly unl.length; all four
+whole-tx verify green across every shape.
+
+**Remaining M1-N (the next GO block)**: the driver `--notes` flow (the chipnet100 withdraw phase: the m1n<N>
+prover case with the comma leaf list, the 19/29-lane pis check, the [[1]×6]×4 pair counts + the pads, wSpendN,
+the N payouts, nextStateN) + **the chipnet rehearsal** (the live pool already holds 32 notes at root 0 — the
+exact m1n2 shape: the dry run first, then the real withdrawal). Then the tier fleet (k=2) → mainnet on the
+owner's GO.
