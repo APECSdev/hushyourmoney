@@ -51,8 +51,12 @@ No accounts. No custodians. No permission.
   circulating ~85-bit figure was the collision ceiling, not the level) — which is
   why the generation-2 **Q100 build is in flight**: ×2 domain-separated parallel
   repetition plus 320-bit composite digests (~106.7-bit quantum, ~256-bit
-  classical), prover steps 1–4 of the build spec delivered and gated. Mainnet
-  ships only on the Q100 build, on the owner's go. The record is at
+  classical), prover steps 1–6 of the 10-step build spec delivered and gated
+  (the λ re-measure gate PASSED on the regenerated vectors: measured λ_IOP
+  128.06, λ^Q ≈ 106.7, no PoW bump) — and step 7's model layer done with all
+  gates green (the digest-32 regression byte-identical; the Q100 pair
+  acceptance under both DS seeds; the Rust at-OOD oracle matching both
+  generations). Mainnet ships only on the Q100 build, on the owner's go. The record is at
   [`/research/pqai`](https://hushyourmoney.com/research/pqai).
 - **The CoinJoin lineage** — the protocol surveys and our own experiments:
   [CashFusion](https://hushyourmoney.com/research/cashfusion) and

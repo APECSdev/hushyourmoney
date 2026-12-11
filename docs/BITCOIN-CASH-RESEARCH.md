@@ -190,10 +190,15 @@ Its **honest quantum level is adjudicated at ~64-bit** against a quantum adversa
 the 256-bit digests — an upper bound, not the level. The generation-2 **Q100 build**
 is therefore in flight: route 2 — ×2 domain-separated parallel repetition plus every
 binding digest widened to a 320-bit SHA-256 composite (~106.7-bit quantum,
-~256-bit classical) — with prover steps 1–4 of the 10-step build spec delivered and
+~256-bit classical) — with prover steps 1–6 of the 10-step build spec delivered and
 gated (the width-12 Poseidon2 permutation, the 5-element digest family, the
-width-25 M1 AIR, and the Q128 configuration with the domain-separated challenger;
-every oracle green, the deployed t-8 suite's regression intact). ~64-bit describes
+width-25 M1 AIR, the Q128 configuration with the domain-separated challenger, the
+×2 emission through the lane-digested wire, and the λ re-measure gate — measured
+λ_IOP 128.06, λ^Q ≈ 106.7, no PoW bump; every oracle green, the deployed t-8
+suite's regression intact) — plus step 7's model layer done with all gates green
+(the digest-32 regression byte-identical; the Q100 pair acceptance A(ds=0)/B(ds=1)
+with both cross-DS runs rejected; the Rust at-OOD oracle matching both
+generations). ~64-bit describes
 the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build,
 on the owner's go.** The record is at
 **https://hushyourmoney.com/research/pqai**.
