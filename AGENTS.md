@@ -4553,3 +4553,70 @@ The arc in four pusd-shielded-pool commits, all pushed:
 
 - Name decision: PENDING user. Front-runner: `zkstreet.cash` (user-proposed).
 - REMINDER (user request 2026-10-27): re-check `zkstreet.com` availability on/after **2026-11-27** and remind the user. User believes it is expired; RDAP this session showed expiration `2027-01-19T18:17:54Z` (not expired) — re-verify at reminder time. Expired domains typically pass through grace/redemption/pending-delete before dropping (exact drop date UNVERIFIED).
+
+### The 2026-12-11 later session — THE QUANTUM-LIFT HEADLINE (owner order), THE SHIELDED→SHIELDED ANSWER, THE PQVAULT COMPARISON, AND THE ROW-9 STAMP
+
+**THE OWNER'S ORDER + NEAR-MISS**: the owner demanded the ~64-bit → ~106.7-bit lift be "the
+biggest highlight" of the research (post + site) and challenged "no shielded→shielded — ISN'T
+THAT THE WHOLE POINT?" with a comparison demand vs Jason Druysner's QuantumRoot / Mainnet
+Pat's pqvault.cash. After the full verification (the PQVault docs fetched + parsed; no
+"QuantumRoot"/"Druysner" found on pqvault.cash — if separate, needs a link), the owner's
+heart-attack resolved: **PQVault = PQ CUSTODY ONLY (post-quantum signature verification —
+SPHINCS+/SLH-DSA, Falcon, LMS in P2SH; NO privacy machinery whatsoever — no anonymity set, no
+shielding, no ZK anywhere in their docs); OUR PQ POOL = PQ PRIVACY (the shielding itself
+survives a quantum attacker). Two different layers of the same BCH PQ stack; they COMPOSE
+(pool payouts can land at a P2SH32 vault address).**
+
+**THE HEADLINE WORK (both delivered)**: (1) the publication draft restructured — a new featured
+"The headline: from ~64-bit to ~106.7-bit — corrected, engineered, measured, run on chain"
+section (the ~85→~64 adjudication arc: the ~85 was the BHT CEILING on 256-bit digests, not the
+level; the ×2 DS + 320-bit-digest fix; λ_IOP 128.06 binding fold1 identical to deployed; BHT
+binds 106.7; the on-chain pair withdrawal; the "first ×2 DS withdrawal verified by a live
+network" claim scoped to our record) + the comparison-table quantum/cost/status rows updated +
+the gen-2 rehearsal added + the "not built" list extended (parallel-repetition independence
+asserted-not-theorem; no shielded→shielded — a note can only be exited); the draft stays
+outside repos (hush-drafts/). (2) THE SITE (hushyourmoney `d4f6ced`): a NEW featured
+"00 · the headline · the quantum ledger" section on /research/pqai — the big before/after
+cards (~64-bit honest / ~106.7-bit measured), the engineering + on-chain cards, the sources;
+the hero + badges + the third stat card updated to the gen-2 ledger (the stale "≈85-bit" figure
+GONE). The SFC check caught TWO unescaped apostrophes in the row-10 GAPS text before the build.
+Pipeline: SFC OK → VM build `95ce4eba0a3a` → smoke green (all routes 200, all markers ×1–2,
+stale 0) → pushed digest `sha256:95ce4eba0a3aef00c7f178ca533bf937176dad332a6782a123c516da5407b8da`
+→ local :3100 byte-identical → **FLUX PENDING (the queue; the prior image 9764585f was also
+pending at session time)**.
+
+**THE SHIELDED→SHIELDED ANSWER (the record)**: the PQ pool is a fixed-δ deposit→flush→withdraw
+MIXER (the Tornado-Cash-class model, hash-only soundness, no trusted setup); a note can only be
+EXITED, never re-shielded in place — disclosed standing (the site comparison table row, the
+GAPS list, the t-9 design docs, the two-pool directive's explicit split). WHY the scope: a
+transfer action must prove BOTH the note-spend (membership+nullifier) AND new-note creation
+(the deposit-tree machinery) in one proof — a materially bigger AIR/covenant than M1; and the
+quantum trade cuts exactly there: the BLS pool's TRANSFER is protected by pairings (Shor breaks
+them — a quantum attacker forges proofs and drains), the PQ pool's deposit/withdraw mixing
+survives BECAUSE it is the smaller hash-only machine. The BLS pool has the action, the PQ pool
+has the posture; combining them (a transfer action on the Q100 base) is the tranche AFTER
+M1-N — future work, not built, not priced until measured.
+
+**THE PQVAULT RECOMMENDATION (owner ask: "which PQVault makes the most sense for Nito")**:
+the hash-based hybrid — Schnorr + SLH-DSA-128s with Q-Day Escape (their own "Recommended"
+profile). Reasons (all from their verified docs): (1) the ONLY mainnet-enabled family right now
+("additional profiles are available on Chipnet first"); (2) hash-only security (their own docs:
+lattice "is not proven to be as safe as hash-based schemes… whose security reduces solely to
+SHA-256") — the same assumption as our STARK pool, one story for the whole Nito+Hush stack;
+(3) STATELESS — the LMS compact hybrid's 32 one-time leaves are a catastrophic consumer-wallet
+footgun (leaf reuse); the fee win is fake (vault spends rare; SLH-DSA ≈ 11,500 sats ≈ $0.05 at
+1.1 sat/B vs LMS ~$0.015); (4) full CashTokens support mainnet-proven (the pure-SLH-DSA
+confirmation `6302dd40…` IS a CashTokens spend); (5) the hybrid fits Nito's browser custody
+model (WalletConnect v2/Cashonize, seed never leaves the device, PBKDF2 passphrase 2FA) and the
+classical leg de-risks the young CashVM PQ verifier implementation; `slhdsa-pure` for the pure
+posture. CAVEATS: we verified their docs + txid claims by fetch; their verifiers/formal
+verification NOT audited by us; no relationship; Nito runs their own diligence.
+
+**THE ROW-9 STAMP** (pusd `97afa3d`): build-spec row 9 (the gates) stamped DONE with the
+coverage record — acceptance = the 73-case D-lane battery + the pair grading; red team = the
+mutation/tamper/cross-DS sweeps + the in-battery attack classes; sweep = the live chipnet
+rehearsal as the deployed-shape liveness sweep. ALL 10 ROWS OF THE Q100 BUILD NOW STAMPED.
+
+**Standing next**: the Flux roll (verify live /research/pqai carries "From ~64-Bit to
+~106.7-Bit"); the owner reviews + posts the draft; M1-N multi-note withdrawals on the Q100
+base, then the tier fleet (k=2), then mainnet on the owner's GO.
