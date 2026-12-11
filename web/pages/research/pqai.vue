@@ -41,7 +41,7 @@ const COMPARE = [
     { k: 'shielded→shielded', bls: 'yes — full DEPOSIT / TRANSFER / UNSHIELD matrix', pqai: 'no — deposit → flush → withdraw' },
     { k: 'cost per action', bls: '≈ $0.13 flat (mainnet-measured)', pqai: 'deposit ≈ $0.004 · flush ≈ $0.09 (amortized over 16) · withdrawal ≈ $0.28 (133 KB)' },
     { k: 'anonymity set', bls: 'one shared tree, grows with every action', pqai: 'grows in 16-deposit flush chunks' },
-    { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~64-bit vs a quantum adversary today (hash-only); 128-bit classical; the gen-2 Q100 target (≥ 100 quantum) ships as parallel repetition + the 5-element digest' },
+    { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~64-bit vs a quantum adversary today (hash-only); 128-bit classical; the gen-2 Q100 build (≥ 100 quantum) is delivered and gated off-chain — steps 1–7 + the withdrawal and deposit rows green, ~106.7-bit quantum, awaiting its chipnet re-rehearsal' },
     { k: 'status', bls: 'LIVE on mainnet with real PUSD — the full matrix confirmed', pqai: 'chipnet dress rehearsal COMPLETE; productization pending' },
 ]
 
@@ -52,7 +52,7 @@ const GAPS = [
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
     { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
-    { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical. The Q100 build is in flight — prover steps 1–6 of the 10-step build spec are delivered and gated (the width-12 permutation, the 5-element digest family, the width-25 M1 AIR, the Q128 configuration with the domain-separated challenger, the ×2 emission through the lane-digested wire — both DS proofs in one run, byte-distinct, each rejecting under the other\u2019s challenger, tamper-swept clean — and the λ re-measure gate on the regenerated vectors: measured λ_IOP 128.06 binding fold1, identical to the deployed set, no PoW bump; combined ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed; every oracle green); the remaining steps are the engine, the covenant carriers, and the chipnet re-rehearsal.' },
+    { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical. THE Q100 BUILD — STEPS 1–7 + THE ACTION ROWS DELIVERED, EVERY GATE GREEN: the width-12 permutation (10,002/10,002 differential vs the pinned crate), the 5-element digest family (the [u64;5] lane digests — serde\u2019s measured array limit forced the representation), the width-25 M1 AIR (25,600/25,600 mutations rejected), the Q128 configuration (measured λ_IOP 128.06 binding fold1 — identical to the deployed set, no PoW bump; combined ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed), the ×2 emission (both DS proofs in one run, byte-distinct, each rejecting under the other\u2019s challenger, tamper-swept clean); the model layer complete — the AIR-at-OOD divergence root-caused to a one-line Pop width default (a transcript-hash oracle pins the digest chain, never the sample position), the engine generators graded green on all four official pair vectors (the digest-32 regression byte-identical, the honest cost 179,477 B per proof), and the withdrawal pair plan: ONE R, FOUR SLOTS — the 4-tx A/B plan with the DS derived at runtime from the thread token, THE RECEIPT CHAIN as the on-chain A=B binding that forces two forgeries (tx0 mints the statement receipt from its own verified statement; tx2 recomputes it from its own HEAD tail), the negative controls biting (the statement mix, proof A twice), measured 273,336 B over 4 txs ≈ $0.68 at $250/BCH — cheaper than two separate withdrawals (358,954 B); the in-script width-12 Poseidon2-Goldilocks (the 22 partial rounds as one OP_BEGIN/UNTIL loop over a blob — the straight-line compress exceeds the 10,000-B unlocking — pinned 504/504 against the prover\u2019s own witness dumps, 100/100 plain rejections); and the deposit side: the D covenant at digest 40 (the 65-B commitment unchanged — the queue and depHash are SHA-256 digests; only the inputs widened: the 40-B leaf, the 26×40 frontier, the 280-B MID), the flush over SIX workers balanced at 7 compressions each (the live 8-compression worker measured 100.18% of the op budget — over), the 73-case acceptance battery green (17 flushes / 272 deposits, every root = the offline tree, the epoch-16 ring wraparound proven, and the latent ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed on real 40-B ring roots; all four pair vectors re-graded green post-fix). MEASURED: deposit 675 B at ~5.8% of the op budget, flush 66.4 KB over 8 covenant inputs, the pair withdrawal 273,336 B. THE REMAINING STEPS: the chipnet re-rehearsal of the Q100 build, then M1-N multi-note withdrawals on the Q100 base — not yet on chain.' },
 ]
 
 /* ── The Tornado Cash lessons (the owner's public-record directive, 2026-12-10) ── */
@@ -80,6 +80,8 @@ const SOURCES = [
     { label: 'Track 8 report — the STARK verifier on CashVM', href: 'https://github.com/mr-zwets/zk-verifier-bench/blob/main/research/pq-stark/REPORT.md' },
     { label: 'Track 9b report — deposits, flush, soundness', href: 'https://github.com/mr-zwets/zk-verifier-bench/blob/main/research/pq-pool/REPORT.md' },
     { label: 'SOUNDNESS-T9 — lemmas L1–L7, 0 blockers / 0 majors', href: 'https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/SOUNDNESS-T9.md' },
+    { label: 'the soundness / extractability write-up + the quantum adjudication (the gen-2 route)', href: 'https://github.com/APECSdev/pusd-shielded-pool/blob/master/pqai-chipnet/PQAI-SOUNDNESS-AND-EXTRACTABILITY.md' },
+    { label: 'the Q100 build spec — the generation-2 build record, steps 1–10', href: 'https://github.com/APECSdev/pusd-shielded-pool/blob/master/pqai-chipnet/PQAI-Q100-BUILD-SPEC.md' },
     { label: 'the chipnet rehearsal record + the two on-chain proofs', href: 'https://github.com/APECSdev/pusd-shielded-pool/tree/master/pqai-chipnet' },
     { label: 'the pool registry entry (generation 5)', href: 'https://github.com/APECSdev/hushyourmoney/blob/master/pool-registry.json' },
 ]
@@ -423,12 +425,17 @@ const SOURCES = [
                 <summary>Is it actually quantum-safe?</summary>
                 <p class="mt-3 text-sm leading-relaxed text-slate-300">
                     Against the attacks we can model: yes, as far as honest numbers go. Its only
-                    assumptions are hash functions, the thing quantum computers attack slowest. We
-                    publish ~85-bit against a quantum adversary and 128-bit classical — measured in
-                    the Track 8 reports, not claimed from a whitepaper. What "quantum-safe" never
-                    means: a guarantee about undiscovered attacks. Pairing-based pools (BN254,
-                    BLS12-381) fall to Shor's algorithm outright; this pool's risk model degrades
-                    gracefully, not catastrophically.
+                    assumptions are hash functions, the thing quantum computers attack slowest. The
+                    honest deployed level is ~64-bit against a quantum adversary and 128-bit
+                    classical — and we corrected our own record to say so: the ~85-bit figure we
+                    first published was the BHT ceiling on the 256-bit digests (an upper bound),
+                    not the achieved level. The generation-2 Q100 build (parallel repetition ×2,
+                    domain-separated, every binding digest 320-bit) measures at ≈ 106.7-bit
+                    quantum / ≈ 256-bit classical — every number from measured vectors, not
+                    whitepaper claims. What "quantum-safe" never means: a guarantee about
+                    undiscovered attacks. Pairing-based pools (BN254, BLS12-381) fall to Shor's
+                    algorithm outright; this pool's risk model degrades gracefully, not
+                    catastrophically.
                 </p>
             </details>
             <details class="gate-card reveal">

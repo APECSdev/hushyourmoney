@@ -188,19 +188,34 @@ confirmed on public chipnet** (2026-12-10): genesis → 2×16 deposits → 2 flu
 Its **honest quantum level is adjudicated at ~64-bit** against a quantum adversary
 (128-bit classical): the circulating ~85-bit figure was the BHT collision CEILING on
 the 256-bit digests — an upper bound, not the level. The generation-2 **Q100 build**
-is therefore in flight: route 2 — ×2 domain-separated parallel repetition plus every
-binding digest widened to a 320-bit SHA-256 composite (~106.7-bit quantum,
-~256-bit classical) — with prover steps 1–6 of the 10-step build spec delivered and
-gated (the width-12 Poseidon2 permutation, the 5-element digest family, the
-width-25 M1 AIR, the Q128 configuration with the domain-separated challenger, the
-×2 emission through the lane-digested wire, and the λ re-measure gate — measured
-λ_IOP 128.06, λ^Q ≈ 106.7, no PoW bump; every oracle green, the deployed t-8
-suite's regression intact) — plus step 7's model layer done with all gates green
-(the digest-32 regression byte-identical; the Q100 pair acceptance A(ds=0)/B(ds=1)
-with both cross-DS runs rejected; the Rust at-OOD oracle matching both
-generations). ~64-bit describes
+is therefore DELIVERED AND GATED OFF-CHAIN: route 2 — ×2 domain-separated parallel
+repetition plus every binding digest widened to a 320-bit SHA-256 composite
+(~106.7-bit quantum, ~256-bit classical) — with prover steps 1–7 of the 10-step
+build spec green (the width-12 Poseidon2 permutation, the 5-element digest family,
+the width-25 M1 AIR, the Q128 configuration with the domain-separated challenger,
+the ×2 emission through the lane-digested wire, the λ re-measure gate — measured
+λ_IOP 128.06, λ^Q ≈ 106.7, no PoW bump — and step 7's model layer: the digest-32
+regression byte-identical, the Q100 pair acceptance green on all four official
+pair vectors, the honest cost 179,477 B/proof, the AIR-at-OOD divergence
+root-caused to a one-line Pop width default). **ROW 8 — BOTH ACTION HALVES GREEN:**
+the withdrawal pair plan (ONE R, FOUR SLOTS — the 4-tx A/B plan with the DS derived
+at runtime from the thread token; THE RECEIPT CHAIN as the on-chain A=B binding
+forcing two forgeries; the negative controls biting: the statement mix, proof A
+twice; measured 273,336 B over 4 txs ≈ $0.68 at $250/BCH, cheaper than two
+separate withdrawals at 358,954 B), the in-script width-12 Poseidon2-Goldilocks
+(the 22 partial rounds as one OP_BEGIN/UNTIL loop over an rc blob — pinned
+504/504 against the prover's own witness dumps), and the deposit side — the D
+covenant at digest 40 (the 65-B commitment unchanged: the queue and depHash are
+SHA-256 digests, only the inputs widened), the flush over SIX workers balanced at
+7 compressions each (the live 8-compression worker measured 100.18% of the op
+budget — over), the 73-case acceptance battery green (17 flushes / 272 deposits,
+every root = the offline tree, the epoch-16 ring wraparound proven, the latent
+ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed
+on real 40-B ring roots; all four pair vectors re-graded green post-fix).
+Measured: deposit 675 B at ~5.8% of budget, flush 66.4 KB over 8 covenant inputs.
+~64-bit describes
 the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build,
-on the owner's go.** The record is at
+on the owner's go, after its chipnet re-rehearsal.** The record is at
 **https://hushyourmoney.com/research/pqai**.
 
 ## What we disclosed on the way here
