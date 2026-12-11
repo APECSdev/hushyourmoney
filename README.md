@@ -42,6 +42,18 @@ No accounts. No custodians. No permission.
   [`role2-proving-assets-multi6-bls12381-v1`](https://github.com/APECSdev/pusd-shielded-pool/releases/tag/role2-proving-assets-multi6-bls12381-v1)
   release (the earlier BN254 `role2-proving-assets-v3-v1` release is
   historical — superseded by the EF warning).
+- **The PQAI STARK pool** — the second pool, the post-quantum one (two pools by
+  design, complementary — never one replacing the other): a hash-only-assumption
+  STARK pool with NO trusted setup and NO ceremony, whose full lifecycle (genesis →
+  deposits → flushes → withdrawals, each withdrawal carrying a real STARK proof
+  verified by an on-chain 118-byte engine) is **confirmed on public chipnet**
+  (2026-12-10). Its honest quantum level is adjudicated at **~64-bit** (the
+  circulating ~85-bit figure was the collision ceiling, not the level) — which is
+  why the generation-2 **Q100 build is in flight**: ×2 domain-separated parallel
+  repetition plus 320-bit composite digests (~106.7-bit quantum, ~256-bit
+  classical), prover steps 1–4 of the build spec delivered and gated. Mainnet
+  ships only on the Q100 build, on the owner's go. The record is at
+  [`/research/pqai`](https://hushyourmoney.com/research/pqai).
 - **The CoinJoin lineage** — the protocol surveys and our own experiments:
   [CashFusion](https://hushyourmoney.com/research/cashfusion) and
   [CoinJoin](https://hushyourmoney.com/research/coinjoin) references, P2P

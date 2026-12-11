@@ -1953,6 +1953,39 @@ surgery** (selftest ALL PASS, mutate ALL CAUGHT, forced ALL REJECTED with contro
 accepted, pvs ALL AS EXPECTED). Consequence for the wire: digests serialize as 5 u64
 lanes, not 40-B byte strings — step 5's wire format and the R engine parse lanes.
 
+**THE DOCS SWEEP — ALL PQAI-STATE DOCS TO THE CURRENT POSITION (the owner's
+“update all Docs with our current state”, 2026-12-11; pusd `e3b41c3` + the hush commits
+of this sweep):**
+1. **`pqai-chipnet/README.md`** — the honest-quantum paragraph ADJUDICATED in place (the
+   stale “~85 as published… the write-up will compute” → the delivered record:
+   deployed = ~64-bit, Grover-halved fold1 64.03; 85.33 was the BHT ceiling, never the level);
+   the gen-2 program paragraph completed (route 1 computed under 100 → Q100 = route 2
+   CONFIRMED; **the Q100 build-state block**: steps 1–4 of the 10-step list DONE and gated,
+   every oracle named, next = steps 5–6, mainnet only on Q100 on the owner's GO).
+2. **`PQAI-Q100-BUILD-SPEC.md`** — step rows 1–2 marked DONE (10,002/10,002 differential;
+   the witness/native layer) — rows 1–4 now all carry their delivered-oracle text.
+3. **`PQAI-GENERATION-2-DESIGN.md`** — the EXECUTION STATE banner at the top of the contract
+   (executing exactly as written; the adjudication delivered; route 2 confirmed; steps 1–4
+   done; ~64-bit = the rehearsal pool ONLY, not the product). The contract body is untouched
+   — it is history, per the discipline.
+4. **`PQAI-SOUNDNESS-AND-EXTRACTABILITY.md`** — the site-correction line resolved (DONE in
+   source `ee9b4c3` + `55294db`; the images Flux-pending at the queue).
+5. **The hush root `README.md`** — the PQAI STARK POOL BULLET ADDED (it was absent entirely):
+   the two-pools-by-design framing, the chipnet rehearsal, the ~64-bit adjudication, the Q100
+   build in flight, the /research/pqai pointer.
+6. **`docs/BITCOIN-CASH-RESEARCH.md`** — the PQ pool section ADDED to “What is actually
+   running” (it had ZERO PQ mentions): the rehearsal record, the adjudication, the Q100
+   program, the two-pool posture.
+7. **`pool-registry.json`** — the gen-5 entry's notes updated (the “suggests nearer ~64”
+   → the adjudicated figures + route 2 confirmed + the build state + mainnet-on-Q100).
+8. **The site `/research/pqai`** — the honest-quantum card gains the Q100 build-state sentence
+   (steps 1–4 delivered and gated; the remaining steps named) — rides the next image, which
+   joins the two already-queued Flux builds (the TC-lessons `aa7390336edd` + the q64-correction
+   `ae61646f` — BOTH STILL PENDING at this sweep, live still serves “~85-bit”; the owner
+   dashboard at cloud.runonflux.io is the nudge if the queue stalls).
+The site release cycle for this sweep's page delta: SFC OK → the VM build + push (the digest
+recorded in the AGENTS commit of this sweep).
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a

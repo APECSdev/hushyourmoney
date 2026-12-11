@@ -168,6 +168,30 @@ here lives at:
 
 **https://hushyourmoney.com/research/shielded-pool**
 
+### The second pool — the PQAI STARK pool (chipnet rehearsal live; mainnet on Q100)
+
+Two pools by design — complementary offerings, never one replacing the other. The
+post-quantum pool rests on hash-only assumptions: a STARK (no trusted setup, no
+ceremony, no proving-key distribution of any kind) verified on chain by a 118-byte
+engine, with deposit/withdrawal covenants and a 4-worker flush that computes 41
+Poseidon2-Goldilocks compressions IN SCRIPT. Its **full dress rehearsal is
+confirmed on public chipnet** (2026-12-10): genesis → 2×16 deposits → 2 flushes →
+2 withdrawals against 2 ring roots, each withdrawal a real M1 STARK proof
+(74,800 B) verified by consensus, conservation exact, every fee ≥ 1 sat/B.
+
+Its **honest quantum level is adjudicated at ~64-bit** against a quantum adversary
+(128-bit classical): the circulating ~85-bit figure was the BHT collision CEILING on
+the 256-bit digests — an upper bound, not the level. The generation-2 **Q100 build**
+is therefore in flight: route 2 — ×2 domain-separated parallel repetition plus every
+binding digest widened to a 320-bit SHA-256 composite (~106.7-bit quantum,
+~256-bit classical) — with prover steps 1–4 of the 10-step build spec delivered and
+gated (the width-12 Poseidon2 permutation, the 5-element digest family, the
+width-25 M1 AIR, and the Q128 configuration with the domain-separated challenger;
+every oracle green, the deployed t-8 suite's regression intact). ~64-bit describes
+the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build,
+on the owner's go.** The record is at
+**https://hushyourmoney.com/research/pqai**.
+
 ## What we disclosed on the way here
 
 Honesty first — three drain-class findings were demonstrated against earlier

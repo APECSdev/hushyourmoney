@@ -66,7 +66,7 @@
       "gates": "the S4 reference (BCHN 29.1.0 regtest, POLICY=1): 272 deposits, 17 flushes, 299/300 with the one refusal the deliberate attack test; SOUNDNESS-T9 0 blockers/0 majors/8 minors fixed; the chipnet rehearsal: every input VM-eval'd consensus+standard pre-broadcast, every confirmation merkle-verified, all fees >= 1 sat/B (flush 42,113 B @ 1.19 sat/B; withdrawals 91,229+41,673 B @ 1.10/1.15 sat/B)",
       "lifecycle": "THE FULL REHEARSAL ON CHIPNET, ALL CONFIRMED: genesis f382f41d... @368908 -> deposits x16 @368911 -> flush aada77dd... @368913 (root 57fc4121... = the offline Poseidon2 tree, ring slot 0, workers max 90.5% op) -> deposits x16 @368914 -> flush d18c40d2... @368916 (root 7a99ffde... slot 1) -> WITHDRAWAL 1 note3@root0: tx0 3e4ffb7f... + tx1 e4677590... @368921 - a real 74,800-B M1 STARK proof verified ON CHAIN, W nullifier-SMT insert 35.2% op, payout 65,000 sats public -> WITHDRAWAL 2 note20@root1: tx0 d37f2ac6... + tx1 8ab37e5b... @368925, SMT carrying both keys, payout 65,000 sats. Conservation EXACT: W 3,100,000 = 30 unspent notes x 100,000 + the 100,000 float",
       "finalState": "W 3,100,000 sats holding the pool's backing (30 unspent notes of D=100,000 + the 100,000 float); D back at its 100,000 float; the nullifier set holds exactly the 2 withdrawn keys; the ring holds the 2 flushed roots at epoch 2",
-      "notes": "Deployed + rehearsed 2026-12-10 under the owner's two-pool directive (the BLS12-381 Groth16 pool and the PQAI STARK pool are COMPLEMENTARY offerings, side by side in this registry, never a migration chain). The PQAI pool trades the Groth16 pool's variable amounts + CashToken assets + light actions for NO trusted setup + hash-only assumptions. NOT built (the honest record): simulation extractability assumed not proved; BATCHING-PROOF.md internally reviewed only; fixed denomination. THE GENERATION-2 PROGRAM (the owner's GOs, 2026-12-10, per pusd-shielded-pool/pqai-chipnet/PQAI-GENERATION-2-DESIGN.md): the S5 relayer is CUT (a wallet integration is the eventual path); S6 M1-N multi-note withdrawals GO; the soundness/extractability write-up GO (carrying the exact quantum computation - the published ~85-bit is the BHT collision ceiling, the SPEC's indicative IOP-halving suggests nearer ~64, and the goal is a computed >=100 via parallel repetition + the 5-element digest if needed); the deployment target is 7 denomination pools x k=2 (4-deposit flush chunks) on the FINAL ladder (SHAPE B, the owner's GO - the Tornado Cash anatomy: four pure-10x decades 0.1/1/10/100 BCH plus the owner's dollar-space mids 0.5/5/50 BCH for the wallet-transfer use case; floor = the TC floor 0.1 BCH where the fixed ~$0.33 withdrawal is 1.3%; top = 100 BCH ~ $25,000, larger values in multiple txs; the sub-10M rungs cut - 14.5%/4.9% round trips were payments-tier economics): 10M / 50M / 100M / 500M / 1B / 5B / 10B sats (0.1-100 BCH, ~$25-$25,000, steps x5/x2). NO plans to implement in the Nito Cash wallet at this time (owner's order 2026-12-10). The rehearsal record + the two chipnet-bound proofs + the driver: pusd-shielded-pool/pqai-chipnet/",
+      "notes": "Deployed + rehearsed 2026-12-10 under the owner's two-pool directive (the BLS12-381 Groth16 pool and the PQAI STARK pool are COMPLEMENTARY offerings, side by side in this registry, never a migration chain). The PQAI pool trades the Groth16 pool's variable amounts + CashToken assets + light actions for NO trusted setup + hash-only assumptions. NOT built (the honest record): simulation extractability assumed not proved; BATCHING-PROOF.md internally reviewed only; fixed denomination. THE GENERATION-2 PROGRAM (the owner's GOs, 2026-12-10, per pusd-shielded-pool/pqai-chipnet/PQAI-GENERATION-2-DESIGN.md): the S5 relayer is CUT (a wallet integration is the eventual path); S6 M1-N multi-note withdrawals GO; the soundness/extractability write-up GO (carrying the exact quantum computation - the published ~85-bit is the BHT collision ceiling, the write-up ADJUDICATED the level: ~64-bit quantum (Grover-halved fold1 64.03; the ~85-bit figure was the BHT ceiling, never the level), and route 1 computed under 100, so the goal's Q100 = route 2 is CONFIRMED and IN BUILD - x2 domain-separated parallel repetition + 320-bit composite digests (~106.7 quantum / ~256 classical); prover build-spec steps 1-4 of 10 DONE and gated (see pusd-shielded-pool/pqai-chipnet/); ~64-bit describes this zero-value testnet rehearsal pool ONLY - mainnet ships on the Q100 build, on the owner's GO); the deployment target is 7 denomination pools x k=2 (4-deposit flush chunks) on the FINAL ladder (SHAPE B, the owner's GO - the Tornado Cash anatomy: four pure-10x decades 0.1/1/10/100 BCH plus the owner's dollar-space mids 0.5/5/50 BCH for the wallet-transfer use case; floor = the TC floor 0.1 BCH where the fixed ~$0.33 withdrawal is 1.3%; top = 100 BCH ~ $25,000, larger values in multiple txs; the sub-10M rungs cut - 14.5%/4.9% round trips were payments-tier economics): 10M / 50M / 100M / 500M / 1B / 5B / 10B sats (0.1-100 BCH, ~$25-$25,000, steps x5/x2). NO plans to implement in the Nito Cash wallet at this time (owner's order 2026-12-10). The rehearsal record + the two chipnet-bound proofs + the driver: pusd-shielded-pool/pqai-chipnet/",
       "mainnetDesignation": "RESEARCH TRACK - mainnet is the owner's future GO per the two-pool directive; the productization scope (S5/S6 + the soundness-debt items) is the gate, not a ceremony (there is none)"
     },
     {
@@ -511,56 +511,56 @@
       "clientHandoff": "docs/ROLE2-3OUT-V3-DESIGN.md"
     },
     {
-      "name": "Chipnet role-2 pool v2 \u2014 DEPOSIT-TAGGED (the durable author-binding fix, deployed)",
+      "name": "Chipnet role-2 pool v2 — DEPOSIT-TAGGED (the durable author-binding fix, deployed)",
       "network": "chipnet",
       "poolCategory": "480e30ff1d3f5f0b6fe9dd2dbe363b1776f61566f29a395628d0b50abd01b9d0",
       "poolLocking": "aa203e40b64cff154d4b3305e8c8cc4e3174bc595ad74342a8445a9a7798b7be3a2987",
       "treeRootLE": "551108f63731bcc628dda2697d70219d103a8c1bf203f2d4aaec6bbea5b4510f",
       "assetCategory": "480e30ff1d3f5f0b6fe9dd2dbe363b1776f61566f29a395628d0b50abd01b9d0",
-      "setupGrade": "disclosed 1-of-1 solo ceremony (2026-11-13, entropy published) \u2014 Gate 7 MPC remains mandatory before mainnet",
+      "setupGrade": "disclosed 1-of-1 solo ceremony (2026-11-13, entropy published) — Gate 7 MPC remains mandatory before mainnet",
       "walletProverCompatible": false,
       "anchorTxid": "480e30ff1d3f5f0b6fe9dd2dbe363b1776f61566f29a395628d0b50abd01b9d0",
       "mintTxid": "5ea499fff3d2946c27272fcb87be8cf81d76c68b64b49647a2a7bb0ce9ca79a7",
       "deployTxid": "2eaeb97fc85b2ff0fdd6c6afd1d807f8a715bd92a40258fae9f0e6ce50fe83b8",
       "deployBlock": 345467,
-      "mintingNFT": "PASSED FORWARD (deploy out1 \u2014 unlike v1, which burned it): the tag supply's source",
+      "mintingNFT": "PASSED FORWARD (deploy out1 — unlike v1, which burned it): the tag supply's source",
       "tagBatchTxid": "b087507b253f22df3acd8fbfd6f0f3ed7d68bf15b53ea9a4355a169b79f29cd9",
       "tagBlanksMinted": 32,
-      "depositTag": "hook checks 4c+4g: every fuel/deposit UTXO carries a mutable NFT whose commitment = SHA256(carrier[0..64]) = SHA256(nf0||nf1) of the funded action; only the action whose witness spends those exact nullifiers can consume the fuel \u2014 the author binding the old pools got from their signed funding input, recreated as a commitment",
-      "gates": "acceptance 20/20 (incl. THEFT replay: valid proof consuming fuel tagged for ANOTHER action REJECTS at 4g) \u00b7 red team 146/0, controls accepted \u00b7 sweep 69 cases/0 failed, input 2 at 6.00% std \u00b7 hook price 37,198 op std / 36,046 cons / 524 B of role-2 code; program 7,834 B",
+      "depositTag": "hook checks 4c+4g: every fuel/deposit UTXO carries a mutable NFT whose commitment = SHA256(carrier[0..64]) = SHA256(nf0||nf1) of the funded action; only the action whose witness spends those exact nullifiers can consume the fuel — the author binding the old pools got from their signed funding input, recreated as a commitment",
+      "gates": "acceptance 20/20 (incl. THEFT replay: valid proof consuming fuel tagged for ANOTHER action REJECTS at 4g) · red team 146/0, controls accepted · sweep 69 cases/0 failed, input 2 at 6.00% std · hook price 37,198 op std / 36,046 cons / 524 B of role-2 code; program 7,834 B",
       "lifecycle": [
         {
           "op": "SHIELD 1000000",
           "lockTxid": "97d135f96d9b555523e15e0c414a24a7b7964ec59689ef1a81151806f4d70346",
           "txid": "9d9aa97a1ccdcd6662eb934fd55c72dff17ddba8c6c152a506871f795026ccf0",
           "fee": "30000 sats (1.067 sat/B)",
-          "tag": "9b15436ae6d6d9bc\u2026"
+          "tag": "9b15436ae6d6d9bc…"
         },
         {
           "op": "TRANSFER (notes 2,3 -> 4,5)",
           "lockTxid": "5db06be7fe471c0fec1fa2e537bd7f711be6f996e9a6f5e33aeafe409a2ce57f",
           "txid": "5262417b7fff1b0e9f9cd60ab80625e573ac565a916ff1d451369d433bd09987",
           "fee": "30000 sats (1.063 sat/B)",
-          "tag": "620e282442536be3\u2026"
+          "tag": "620e282442536be3…"
         },
         {
           "op": "UNSHIELD 250000 (payout executed)",
           "lockTxid": "70ab2a1f27de52cfeb31ffc58fe2d1990b7bdf04be7c14f6b58502e174d5dfc4",
           "txid": "e54d19fb751f60a0955ba92a0af75ad87083b2e1cb1648b4fa08312b901d8eab",
           "fee": "29000 sats (1.029 sat/B)",
-          "tag": "cec1170edfba5908\u2026"
+          "tag": "cec1170edfba5908…"
         }
       ],
       "finalState": {
-        "root": "182976650573917854\u2026",
+        "root": "182976650573917854…",
         "balance": "750000",
         "notesAtTree": [
           6,
           7
         ]
       },
-      "feePolicy": "BARE per user directive 2026-11-24: no fee-market headroom (blocks empty); 15k sats x 2 fuel per action (~28.1 KB actions at 1.03-1.07 sat/B); prove-first flow makes exact sizing possible; every action was broadcast ATOMICALLY with its lock (lock --no-wait -> action spends the lock's UNCONFIRMED outputs \u2014 the recorded client rule, theft window ~zero)",
-      "notes": "Deployed 2026-11-24 PM, runner-free, funded from the APECS faucet hot wallet (142,168 sats total for the v2 chain: deploy chain + 32-blank batch + 3 locks; wallet 310,334 -> 168,166 sats; it also holds the 99M FT supply and the 250,000 FT unshield payout of THIS category, plus v1's tokens). Full lifecycle: SHIELD -> TRANSFER -> UNSHIELD, every action a real witness under our ceremony zkey, complete tagged program VM-ACCEPTED consensus+standard on all 3 inputs pre-broadcast, FT conserved, 2 tag NFTs burned per action (burn-by-omission, consensus-proven 3x on chain). v1 pool (b6ee4196\u2026) remains live but SUPERSEDED. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]",
+      "feePolicy": "BARE per user directive 2026-11-24: no fee-market headroom (blocks empty); 15k sats x 2 fuel per action (~28.1 KB actions at 1.03-1.07 sat/B); prove-first flow makes exact sizing possible; every action was broadcast ATOMICALLY with its lock (lock --no-wait -> action spends the lock's UNCONFIRMED outputs — the recorded client rule, theft window ~zero)",
+      "notes": "Deployed 2026-11-24 PM, runner-free, funded from the APECS faucet hot wallet (142,168 sats total for the v2 chain: deploy chain + 32-blank batch + 3 locks; wallet 310,334 -> 168,166 sats; it also holds the 99M FT supply and the 250,000 FT unshield payout of THIS category, plus v1's tokens). Full lifecycle: SHIELD -> TRANSFER -> UNSHIELD, every action a real witness under our ceremony zkey, complete tagged program VM-ACCEPTED consensus+standard on all 3 inputs pre-broadcast, FT conserved, 2 tag NFTs burned per action (burn-by-omission, consensus-proven 3x on chain). v1 pool (b6ee4196…) remains live but SUPERSEDED. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]",
       "knownFindings": [
         {
           "id": "R2-NULLIFIER-DOUBLING",
@@ -581,7 +581,7 @@
         "adoptBlock": 345503,
         "firstGuardedBatchTxid": "ad1d7845cc53013ac0d0f2001b87fd78ecf2e8dcd344c3853ee242c62d3fa165",
         "firstGuardedBatchBlock": 345504,
-        "suite": "14/14 (minting-guard.mjs): burn attempts, de-guard, all four FT-mint variants, blank shape/redirect, token substitution, extra input, no signature \u2014 all REJECT",
+        "suite": "14/14 (minting-guard.mjs): burn attempts, de-guard, all four FT-mint variants, blank shape/redirect, token substitution, extra input, no signature — all REJECT",
         "policy": "only possible spend: recreate the minting NFT at the guard's own locking + mint exactly K NFT-only empty-commitment blanks to the operator + one tokenless change; operator signature gates batch TIMING only. Burn and FT-mint are consensus-impossible; the 100M supply is frozen.",
         "blankReserve": 90,
         "bornGuarded": "future deploys lock the minting NFT straight into the guard (pool-deploy-role2.mjs)"
@@ -591,7 +591,7 @@
         "locking": "aa206b51396304b3bd4e0e9c254f84d1ee80d83a5c7ccaf3750883d00866480d981287",
         "redeemLength": 157,
         "priceSats": 1000,
-        "suite": "18/18 (blank-vending.mjs): underpay AND overpay (exact price), payment redirect, token-in-payment, third-party delivery, pre-tagged/wrong-capability/wrong-category blanks, FT-in-blank, float siphon both directions, token in funding input, foreign token at the machine, extra input, wrong output counts, token in change \u2014 all REJECT",
+        "suite": "18/18 (blank-vending.mjs): underpay AND overpay (exact price), payment redirect, token-in-payment, third-party delivery, pre-tagged/wrong-capability/wrong-category blanks, FT-in-blank, float siphon both directions, token in funding input, foreign token at the machine, extra input, wrong output counts, token in change — all REJECT",
         "policy": "permissionless first-come-first-served: the buyer's tokenless funding input pays the exact price to the pinned operator P2PKH and the blank is delivered to the FUNDING INPUT'S OWN LOCKING (the blank follows the money); no signature, no operator involvement",
         "liveProof": {
           "loadTxid": "460a6f2a1418e6312df2cb6bec12ef771cc913b507173c18cf74f3b9be535d18",
@@ -613,19 +613,19 @@
       }
     },
     {
-      "name": "Chipnet role-2 pool \u2014 the reviewed sound verifier with the pool rules INSIDE role 2",
+      "name": "Chipnet role-2 pool — the reviewed sound verifier with the pool rules INSIDE role 2",
       "network": "chipnet",
       "poolCategory": "b6ee4196da1b0e3d548a03ea86a63d61445cd38d74300b2f7a8725eea05ceb72",
       "poolLocking": "aa20cd37fe80b308ae414c2d342dae482256548f7280918b4b1946057f1b631d4acd87",
       "treeRootLE": "551108f63731bcc628dda2697d70219d103a8c1bf203f2d4aaec6bbea5b4510f",
       "assetCategory": "b6ee4196da1b0e3d548a03ea86a63d61445cd38d74300b2f7a8725eea05ceb72",
-      "setupGrade": "disclosed 1-of-1 solo ceremony (2026-11-13, entropy published) \u2014 Gate 7 MPC remains mandatory before mainnet",
+      "setupGrade": "disclosed 1-of-1 solo ceremony (2026-11-13, entropy published) — Gate 7 MPC remains mandatory before mainnet",
       "walletProverCompatible": false,
       "anchorTxid": "b6ee4196da1b0e3d548a03ea86a63d61445cd38d74300b2f7a8725eea05ceb72",
       "mintTxid": "48d458b86bd59e33be59e4c8015820272c69df586920818005b86c04a6dbd538",
       "deployTxid": "f8f215c3826b763805c71f0ee281b406cfa2e0d944f541dfdc3ae56e473b3319",
       "deployBlock": 345413,
-      "notes": "Deployed 2026-11-24, runner-free (user directive), funded from the APECS faucet hot wallet. Runs the independently reviewed bch-groth16-bn254-sound-native verifier with the pool rules as a role-2 COVENANT hook, under OUR solo-ceremony VK (zkey sha256 4a4e2543\u2026, VK sha256 05250429\u2026). Program: code 7,737 B sha256 0e82760211279f69\u2026, redeem R 65 B, pieces 3,981/3,756. NO separate covenant and NO step-UTXO fleet: every pool UTXO (state NFT, shield deposits, fee floats) is locked to the same program P2SH32, and every action is a SIGNATURE-FREE 3-input spend (TXINPUTCOUNT==3 \u2014 no fee input; fees ride the locked UTXOs' sats; the P2SH32 script satisfaction IS the authorization). State NFT born at f8f215c3\u2026:0 with commitment = the PUBLIC bootstrap-seed root 551108f6\u2026510f (verified byte-identical to the chain-deployed v2/v4 genesis commitments) \u2016 32 zero bytes. Bootstrap: the PUBLIC seed notes (value 0, nk=1, published constants). FULL LIFECYCLE CONFIRMED 2026-11-24: SHIELD 1,000,000 (582cefee\u2026, block 345,415) \u2192 TRANSFER (17f1322b\u2026, 345,423) \u2192 UNSHIELD 250,000 with the public payout executed (24cd6b42\u2026, 345,427); every action VM-ACCEPTED in consensus AND standard on all 3 inputs before broadcast; final state root 19318325\u2026, balance 750,000. Evidence: acceptance 14/14, red team 146/0, liveness sweeps 70+69 cases 0 failed (pusd-shielded-pool wip-role2-hook/). NOT yet drivable by the nito.cash wallet (their committed VK 27f6ea03\u2026 and their 7-input tx shape differ) \u2014 the client integration (VK/asset swap + 3-input builder) is the follow-up; their client remains the final approval per the user's standing directive. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]",
+      "notes": "Deployed 2026-11-24, runner-free (user directive), funded from the APECS faucet hot wallet. Runs the independently reviewed bch-groth16-bn254-sound-native verifier with the pool rules as a role-2 COVENANT hook, under OUR solo-ceremony VK (zkey sha256 4a4e2543…, VK sha256 05250429…). Program: code 7,737 B sha256 0e82760211279f69…, redeem R 65 B, pieces 3,981/3,756. NO separate covenant and NO step-UTXO fleet: every pool UTXO (state NFT, shield deposits, fee floats) is locked to the same program P2SH32, and every action is a SIGNATURE-FREE 3-input spend (TXINPUTCOUNT==3 — no fee input; fees ride the locked UTXOs' sats; the P2SH32 script satisfaction IS the authorization). State NFT born at f8f215c3…:0 with commitment = the PUBLIC bootstrap-seed root 551108f6…510f (verified byte-identical to the chain-deployed v2/v4 genesis commitments) ‖ 32 zero bytes. Bootstrap: the PUBLIC seed notes (value 0, nk=1, published constants). FULL LIFECYCLE CONFIRMED 2026-11-24: SHIELD 1,000,000 (582cefee…, block 345,415) → TRANSFER (17f1322b…, 345,423) → UNSHIELD 250,000 with the public payout executed (24cd6b42…, 345,427); every action VM-ACCEPTED in consensus AND standard on all 3 inputs before broadcast; final state root 19318325…, balance 750,000. Evidence: acceptance 14/14, red team 146/0, liveness sweeps 70+69 cases 0 failed (pusd-shielded-pool wip-role2-hook/). NOT yet drivable by the nito.cash wallet (their committed VK 27f6ea03… and their 7-input tx shape differ) — the client integration (VK/asset swap + 3-input builder) is the follow-up; their client remains the final approval per the user's standing directive. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]",
       "lifecycle": [
         {
           "op": "SHIELD 1000000",
@@ -654,7 +654,7 @@
         }
       ],
       "funding": {
-        "source": "APECS faucet HOT wallet bchtest:qzmux3gxj7tqqxwjuzxj7vg8vs49qzlnsszagj73z3 (/Workspace/apecsdev/.secrets/faucet-hot-wallet.json \u2014 the apecs-api Worker's FAUCET_BCH_WIF float; NOT a public faucet, NOT the hushyourmoney chipnet-faucet.json key bchtest:qzk22\u2026)",
+        "source": "APECS faucet HOT wallet bchtest:qzmux3gxj7tqqxwjuzxj7vg8vs49qzlnsszagj73z3 (/Workspace/apecsdev/.secrets/faucet-hot-wallet.json — the apecs-api Worker's FAUCET_BCH_WIF float; NOT a public faucet, NOT the hushyourmoney chipnet-faucet.json key bchtest:qzk22…)",
         "reason": "the only funded chipnet wallet we hold runner-free (423,000 sats, electrum-verified before deployment)",
         "spentSats": 112666,
         "remainingSats": 310334,
@@ -662,7 +662,7 @@
         "alsoHeld": "99,000,000 FT supply + the 250,000 FT unshield payout",
         "note": "one key played three demo roles (issuer / operator / demo user) that production must separate; tooling takes --secrets <path> for any funded key"
       },
-      "status": "SUPERSEDED 2026-11-24 PM by chipnet-role2-pool-v2-tagged: this pool runs the UNTAGGED hook (standing fuel/deposit grabbable between lock- and action-confirmation \u2014 user-surfaced) and its minting NFT was burned in the deploy, so it can never mint tag blanks. Its 750,000 shielded FT remain spendable; state backup /home/apecs/cov/role2-pool-state-v1-untagged.json."
+      "status": "SUPERSEDED 2026-11-24 PM by chipnet-role2-pool-v2-tagged: this pool runs the UNTAGGED hook (standing fuel/deposit grabbable between lock- and action-confirmation — user-surfaced) and its minting NFT was burned in the deploy, so it can never mint tag blanks. Its 750,000 shielded FT remain spendable; state backup /home/apecs/cov/role2-pool-state-v1-untagged.json."
     },
     {
       "name": "chipnet-pusd-v4-covenant0",
@@ -673,7 +673,7 @@
       "assetCategory": "0d31da753c6855b830ea683ac11552404139008bfbfac97801fe30d31a42d664",
       "setupGrade": "committed-1of1-published-entropy",
       "walletProverCompatible": true,
-      "notes": "COVENANT-AT-INPUT-0 pool, deployed 2026-11-23 by nito.cash (commit 61cef0b). Anchor 0d31da75\u2026 (= the category), mint a5d251e4146dbb887afc185c712007ba578d9766f81b7fd95df406cc1e36a906 (minting NFT + 100,000,000 FT), deploy efd3314edb42bddd7f7438be5dfba5ffd3da378ab13082610edd68426f38357c. VERIFIED ON CHAIN 2026-11-23 (Fulcrum chipnet.imaginary.cash:50002, tip 344661): deploy confirmed at block 344638 (24 conf at probe), pool UTXO vout0 carries category 0d31da75\u2026, amount 0, mutable NFT commitment = 551108f6\u2026 (root LE) || 32 zero bytes; the 100,000,000 FT sits at deploy vout6 (P2PKH). Step UTXOs (deploy vouts 1-5) lock to the generalized program (aa20f8c0031d\u2026 \u00d73, aa205f95d0d7\u2026, aa20866e4f0a\u2026) \u2014 byte-exact match to nito.cash verifier-program-bench.js BENCH_STEP_LOCKINGS. CONFIRMED wallet-originated actions: SHIELD 43ca7bca59d35790e104a6c368dd1168a6fceae3eb5efa4d3a5d02ddb9f92e4d (block 344641, 7 in/8 out, 37,877 B) and TRANSFER fdd2981d2ceed10099941b9228f53a59020c2a4039581f98614038de1bf97b8b (block 344646, 7 in/8 out, 37,978 B; out[6] = 0-sat encrypted note carrier, out[7] = BCH change). Redeem lengths on both actions: in0 covenant 347 B, in1-3 exec 574 B, in4 genesis 6044 B, in5 terminal 4415 B, in6 P2PKH funding 33 B \u2014 the final intended shape. Same two PUBLIC bootstrap seed notes (value 0, nk=1) as v2, so treeRootLE is identical to v2 (verified: both deploys' state-NFT commitments are byte-identical). Program is VK-SPECIFIC and built with the same wallet-committed keypair as v2 (proving-assets-v1 lineage; per nito.cash handoff 2026-11-23 \u00a75 \u2014 not independently re-derived here). The terminal step pins OP_TXINPUTCOUNT == 7 and OP_INPUTINDEX == 5, so every action has exactly one funding input and 8 outputs. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
+      "notes": "COVENANT-AT-INPUT-0 pool, deployed 2026-11-23 by nito.cash (commit 61cef0b). Anchor 0d31da75… (= the category), mint a5d251e4146dbb887afc185c712007ba578d9766f81b7fd95df406cc1e36a906 (minting NFT + 100,000,000 FT), deploy efd3314edb42bddd7f7438be5dfba5ffd3da378ab13082610edd68426f38357c. VERIFIED ON CHAIN 2026-11-23 (Fulcrum chipnet.imaginary.cash:50002, tip 344661): deploy confirmed at block 344638 (24 conf at probe), pool UTXO vout0 carries category 0d31da75…, amount 0, mutable NFT commitment = 551108f6… (root LE) || 32 zero bytes; the 100,000,000 FT sits at deploy vout6 (P2PKH). Step UTXOs (deploy vouts 1-5) lock to the generalized program (aa20f8c0031d… ×3, aa205f95d0d7…, aa20866e4f0a…) — byte-exact match to nito.cash verifier-program-bench.js BENCH_STEP_LOCKINGS. CONFIRMED wallet-originated actions: SHIELD 43ca7bca59d35790e104a6c368dd1168a6fceae3eb5efa4d3a5d02ddb9f92e4d (block 344641, 7 in/8 out, 37,877 B) and TRANSFER fdd2981d2ceed10099941b9228f53a59020c2a4039581f98614038de1bf97b8b (block 344646, 7 in/8 out, 37,978 B; out[6] = 0-sat encrypted note carrier, out[7] = BCH change). Redeem lengths on both actions: in0 covenant 347 B, in1-3 exec 574 B, in4 genesis 6044 B, in5 terminal 4415 B, in6 P2PKH funding 33 B — the final intended shape. Same two PUBLIC bootstrap seed notes (value 0, nk=1) as v2, so treeRootLE is identical to v2 (verified: both deploys' state-NFT commitments are byte-identical). Program is VK-SPECIFIC and built with the same wallet-committed keypair as v2 (proving-assets-v1 lineage; per nito.cash handoff 2026-11-23 §5 — not independently re-derived here). The terminal step pins OP_TXINPUTCOUNT == 7 and OP_INPUTINDEX == 5, so every action has exactly one funding input and 8 outputs. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
     },
     {
       "name": "chipnet-pusd-v2",
@@ -684,7 +684,7 @@
       "assetCategory": "050b5934bea9a7713e842371d8fb233b14f5596b7339fcbf8c1c7dac58c504a9",
       "setupGrade": "committed-1of1-published-entropy",
       "walletProverCompatible": false,
-      "notes": "Path-A runner-independent pool deployed 2026-11-22 from nito.cash apps/web/scripts/deploy-pool.mjs: the wallet-COMMITTED verifying key (proving-assets-v1 lineage) + a fresh category. Anchor 050b5934\u2026504a9 (= the category), mint a3e90020\u2026decc02 (minting NFT + 100,000,000 FT), deploy 53014fd4\u2026766da (pool UTXO + 5 verifier-step UTXOs; chipnet block 343322). Two PUBLIC bootstrap seed notes (value 0, nk=1). Verified on-chain: pool UTXO category 050b5934\u2026, mutable NFT commitment = 551108f6\u2026 (root LE) || 32 zero bytes. *** NOT SPENDABLE \u2014 walletProverCompatible CORRECTED TO false 2026-11-23 (was true) ***: the deployed step program is the FIVE-INPUT FIXTURE layout \u2014 its terminal pins OP_TXINPUTCOUNT == 5 and OP_INPUTINDEX == 4 and its exec/genesis redeems read input 3 as the genesis witness \u2014 while every wallet action emits 7 inputs in the covenant-at-input-0 shape. No action can satisfy those scripts, whatever the proof. VERIFIED ON CHAIN 2026-11-23 (Fulcrum chipnet.imaginary.cash:50002): the pool UTXO is STILL the deploy output 53014fd4\u2026:0 (unspent since block 343322) and the covenant scripthash history holds exactly ONE entry (the deploy) \u2014 zero actions in ~1,340 blocks. On-chain step lockings aa20a1d2912b\u2026 \u00d73 / aa200b704cc3\u2026 / aa206c2e6d3c\u2026 are byte-exact to nito.cash verifier-program.js WALLET_STEP_LOCKINGS, whose terminal redeem contains OP_TXINPUTCOUNT OP_5 OP_EQUALVERIFY (c35588) and OP_INPUTINDEX OP_4 OP_EQUALVERIFY (c05488). The gate was the PROGRAM LAYOUT, not the runner's witness-encoding revision. SPENDABLE SUCCESSOR under the same verifying key and the same seeded tree: chipnet-pusd-v4-covenant0. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
+      "notes": "Path-A runner-independent pool deployed 2026-11-22 from nito.cash apps/web/scripts/deploy-pool.mjs: the wallet-COMMITTED verifying key (proving-assets-v1 lineage) + a fresh category. Anchor 050b5934…504a9 (= the category), mint a3e90020…decc02 (minting NFT + 100,000,000 FT), deploy 53014fd4…766da (pool UTXO + 5 verifier-step UTXOs; chipnet block 343322). Two PUBLIC bootstrap seed notes (value 0, nk=1). Verified on-chain: pool UTXO category 050b5934…, mutable NFT commitment = 551108f6… (root LE) || 32 zero bytes. *** NOT SPENDABLE — walletProverCompatible CORRECTED TO false 2026-11-23 (was true) ***: the deployed step program is the FIVE-INPUT FIXTURE layout — its terminal pins OP_TXINPUTCOUNT == 5 and OP_INPUTINDEX == 4 and its exec/genesis redeems read input 3 as the genesis witness — while every wallet action emits 7 inputs in the covenant-at-input-0 shape. No action can satisfy those scripts, whatever the proof. VERIFIED ON CHAIN 2026-11-23 (Fulcrum chipnet.imaginary.cash:50002): the pool UTXO is STILL the deploy output 53014fd4…:0 (unspent since block 343322) and the covenant scripthash history holds exactly ONE entry (the deploy) — zero actions in ~1,340 blocks. On-chain step lockings aa20a1d2912b… ×3 / aa200b704cc3… / aa206c2e6d3c… are byte-exact to nito.cash verifier-program.js WALLET_STEP_LOCKINGS, whose terminal redeem contains OP_TXINPUTCOUNT OP_5 OP_EQUALVERIFY (c35588) and OP_INPUTINDEX OP_4 OP_EQUALVERIFY (c05488). The gate was the PROGRAM LAYOUT, not the runner's witness-encoding revision. SPENDABLE SUCCESSOR under the same verifying key and the same seeded tree: chipnet-pusd-v4-covenant0. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
     },
     {
       "name": "mainnet-pusd-pool",
@@ -695,7 +695,7 @@
       "assetCategory": "2469acc5afa4b10cb5b5c04afb89c3a3ffd61c5da9c01e26d00951cae2a02544",
       "setupGrade": "demo-solo-1of1",
       "ceremonyEntropy": "c490ce06a2f364ee1ec87c75b0a8d9138e18df4e0f17b931",
-      "notes": "FIRST mainnet shielded pool op. Same circuit (183,472 constraints, 2 public inputs) + covenant as the chipnet runs, solo 1-of-1 ceremony (entropy published). PREP dd1e3506\u20260e7d (category), GENESIS 0a8cb008\u2026c5c4 (state NFT, commitment = root || nullifier-set hash), DEPLOY 63ddfdd4\u2026af7c (covenant + 5 verifier steps + 100 base units (1.00 PUSD) holdings), TRANSFER 4fda8a8b\u2026544f (real Groth16 proof, 100 base units (1.00 PUSD) conserved, 38,475 B, 1 sat/B). All 7 inputs VM-validated (libauth BCH-2026) before broadcast. A 10-unit test op preceded it: c8bb80db02ef0196180ccb1c8b6db54fdcbcb0be5028396e1afac00a9708e679. NOT production: Gate-7 public ceremony still required. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
+      "notes": "FIRST mainnet shielded pool op. Same circuit (183,472 constraints, 2 public inputs) + covenant as the chipnet runs, solo 1-of-1 ceremony (entropy published). PREP dd1e3506…0e7d (category), GENESIS 0a8cb008…c5c4 (state NFT, commitment = root || nullifier-set hash), DEPLOY 63ddfdd4…af7c (covenant + 5 verifier steps + 100 base units (1.00 PUSD) holdings), TRANSFER 4fda8a8b…544f (real Groth16 proof, 100 base units (1.00 PUSD) conserved, 38,475 B, 1 sat/B). All 7 inputs VM-validated (libauth BCH-2026) before broadcast. A 10-unit test op preceded it: c8bb80db02ef0196180ccb1c8b6db54fdcbcb0be5028396e1afac00a9708e679. NOT production: Gate-7 public ceremony still required. [CURVE ADVISORY 2026-12-06: BN254 - superseded by the BLS12-381 generation (see the first entries); the EF warning covers every deployed BN254 pool.]"
     },
     {
       "name": "gate3-demo-pool",
