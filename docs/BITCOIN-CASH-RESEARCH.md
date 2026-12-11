@@ -213,9 +213,28 @@ every root = the offline tree, the epoch-16 ring wraparound proven, the latent
 ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed
 on real 40-B ring roots; all four pair vectors re-graded green post-fix).
 Measured: deposit 675 B at ~5.8% of budget, flush 66.4 KB over 8 covenant inputs.
-~64-bit describes
-the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build,
-on the owner's go, after its chipnet re-rehearsal.** The record is at
+**ROW 10 — THE CHIPNET RE-REHEARSAL CONFIRMED ON PUBLIC CHIPNET (the generation-2
+build live end-to-end): genesis (D + W born empty) → 32 deposits → 2 flushes (66,377 B
+each, every root = the offline tree) → THE PAIR WITHDRAWAL — a fresh ds=0/ds=1 proof
+pair against the real note and root, the 4-tx receipt-chain plan, 273,342 B, every input
+VM-verified before broadcast, all four txs merkle-confirmed, the 65,000-sat payout
+executed publicly — the first ×2 domain-separated withdrawal verified by a live network.**
+**M1-N — MULTI-NOTE WITHDRAWALS (N = 2, 4) — BUILT AND GATED through the covenant
+(the owner's GO executed; the driver --notes flow + the chipnet rehearsal remain):
+the sequential-blocks M1N100Air (the sketch's one-hot interleaving rejected with cause
+— the shipped layout keeps the 15-column periodic table untouched and the same 8
+quotient chunks), the proofs at m1n2 106,746 B / m1n4 107,938 B with the exhaustive
+mutation sweeps 75,776 + 172,032 cases 100% caught, the λ re-check (m1n2 λ_IOP 127.92
+query-bound, m1n4 126.66 — the BHT 320-bit bound still binding at 106.67, so the
+≥ 100-bit quantum posture holds for every M1-N shape), the engine fit (the death-censoring
+discovery — the density-limited VM's op reading is censored at the budget; the
+unlimited-VM true-op instrument + the sized pads buy the budget at ~799 op/B; both
+grades green: 344,203 B / 360,147 B over 4 txs; the N=1 shapes byte-identical), and the
+W covenant's N-insert branch (N chained SMT absence walks — the chain itself rejects a
+duplicated key on chain; the pairwise NF checks; the battery green at N=2 and N=4; the
+pair gates with the live W: 358,692 / 366,246 B).** ~64-bit describes
+the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build, on the
+owner's go, after the M1-N driver flow + its chipnet rehearsal.** The record is at
 **https://hushyourmoney.com/research/pqai**.
 
 ## What we disclosed on the way here

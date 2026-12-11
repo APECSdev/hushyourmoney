@@ -48,7 +48,7 @@ const COMPARE = [
 /* ── The honest not-built record (unchanged from the research reports) ── */
 const GAPS = [
     { item: 'the relayer — cut by design', detail: 'the pooled relayer service was deliberately cut in favor of a future wallet integration: the wallet broadcasts its own withdrawal through public electrum servers. There is no pooled service to seize and no relayer that ever learns user IPs — the Tornado Cash lesson applied.' },
-    { item: 'S6 multi-note withdrawals (M1-N)', detail: 'withdrawing N·D in one proof needs a taller AIR, new vectors and a λ re-check — multi-day, not built.' },
+    { item: 'S6 multi-note withdrawals (M1-N)', detail: 'withdrawing N·D in one proof needed a taller AIR, new vectors and a λ re-check — BUILT AND GATED through the covenant: the sequential-blocks M1N100Air (m1n2 106,746 B / m1n4 107,938 B, the exhaustive mutation sweeps 100% caught, the λ re-check holding the ≥ 100-bit quantum posture for every shape), the engine fit (both grades green over 4 txs, the pair gates with the live W, the N=1 shapes byte-identical), and the W covenant N-insert branch (N chained absence walks — the chain itself rejects duplicated keys on chain; the battery green). The driver --notes flow + the chipnet rehearsal remain — not yet live on chain.' },
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
     { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
