@@ -1491,6 +1491,34 @@ cross-block layouts need an explicit roll), the lazy-reduction check trap (NUMEQ
 congruent-but-unreduced values — P MOD first). Mirrored at `pqai-chipnet/q100-engine/p2/` with the
 results JSONs + the stage-bisect debug harnesses (kept for the next digest change).
 
+**Q100 ROW 8 PART 3 — THE D-LANE COMPLETE: THE 73-CASE BATTERY GREEN (pusd `512c9d5` + the spec stamp
+`28f79ae`).** The t-9 S4 port at digest 40, mirrored at `pqai-chipnet/q100-engine/d100/`: **the D covenant**
+(dcov100.mjs) — the commitment stays **65 B** (0x44 ‖ queue 32 ‖ depHash 32: both SHA-256 digests — only the
+INPUTS widened: the leaf C 40 B/5 lanes < p, the frontier 26 × 40, MID 7 × 40 = 280, RING 176 = old(40) ‖
+sib0(40) ‖ sib1..3(3 × 32)) — the "digest 40 ⇒ everything 40 B" assumption cost the first debug pass (the
+trace showed the unsplit 65-B commitment); **the flush blob 2,560 B**; **the 6-worker split REBALANCED AT 7,
+NOT 8** — the live 8-compression worker measured 8.05M = 100.18% OVER (the t-9 interpreter costs ~16K
+op/compression above the S0-shape nMax-8 measurement) — w1 A8(7) · w2 B4+C4→B8(7) · w3 X16+levels 4-9(7) ·
+w4 10-16(7) · w5 17-23(7) · w6 24-29+ROOT(6) = 41, all ≤ 90%; **the pend hazard**: a template's trailing
+constant op must be `flushPend()`-ed BEFORE the level emissions (an unflushed pend floats past them — the
+built IO's op order disagrees with the honest IO). **THE RING-WALK FIX (a latent liveness bug)**: the t-8's
+32-B sibling splits fail-closed on any withdrawal whose leaf-level ring sibling is a real 40-B root (the
+row-8 pair vectors never hit it — slot 0's sibling is always empty); fixed in w/wcov.mjs + the D blob
+(uniform **Z40 empty slots** — Z40 exported from smt.mjs; sib0 split 40, sib1..3 split 32; ROOT≠Z40) +
+regression-proven (ALL FOUR pair vectors re-graded GREEN post-fix — the pair 273,344 B, W unlocking 825 B,
+pair-1's statement-mix still the recorded vacuous case) + proven LIVE at the battery's epoch-16 wraparound.
+**THE BATTERY (test-d100.mjs → d100/results/q100-d.json): 73 cases, 0 unexpected** — seq 8/8 (4 flushes,
+every root = the offline tree, a withdrawal per flush) · deposit 16/16 · lane 4/4 · flush 1/1 · frontier 7/7
+· ring 4/4 · mid 8/8 (the consistent-wrong-claim cases re-indexed: ROOT→w6, H10→w3, A8→w1, B8→w2, X→w3) ·
+io 6/6 · wout 5/5 · dout 3/3 · wbranch 3/3 · premature 2/2 · wrap 5/5 (17 flushes, 272 deposits — the
+stale root 0 rejected at epoch 17, the newest + root 1 accepted, slot 0 = root 16) · edge 5/5. **MEASURED**:
+the deposit 675 B / D 20.1K op (5.8%); **the flush 66,391-66,393 B over 8 inputs** (D 5,027 B/786K/19.4% ·
+W 674 B/47.6K/8.3% · workers 1-5 ~7.14-7.23M/89-90% · worker 6 6.14M/76.4%) — the t-8's 42.1 KB → 66.4 KB
+(1.58×: the width-12 compression 1.71× + two more worker inputs). The W's flush branch: already carried (the
+t-8 buildW flush=true default — digest-independent shape/value checks). **NEXT: row 9 (the gates) + row 10
+(the chipnet re-rehearsal)** — the t-8's `node/s4.ts` BCHN runbook is the template (272 deposits / 17
+flushes / real R with real proofs / the stale-root rejection), then M1-N on the Q100 base.
+
 **Next after slot 1:** ~~Hush slot 2~~ DONE — see below → the owner's personal slot 3 (final) →
 full-chain verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant
 port (the packed-layout carrier slices, the deposit-category binding by introspection,
