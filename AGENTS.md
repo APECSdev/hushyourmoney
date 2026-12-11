@@ -2114,6 +2114,20 @@ Standing gates unchanged: mainnet ships ONLY on Q100 after the gates + the chipn
 re-rehearsal, on the owner's GO; the EF-disclosure gate stands at any future curve move;
 ~64-bit is the rehearsal pool ONLY (not the product).
 
+**The step-5 site release:** SFC OK (the throwaway node:22-slim + `@vue/compiler-sfc@3.5.13`
+check, script-file pattern — the inline quoting hell is a landmine: run the checker from a
+file) → the single unraced VM build (`~/build/pqai-web/`, BUILD_MARKER `q100step5-20261211`)
+→ image `9abe38a27d55` → VM smoke: `/research/pqai` = 109,314 B with `prover steps 1–5 of
+the 10-step` ×1 + `the ×2 emission through the lane-digested wire` ×1 + the cumulative TC
+(`What Not To Do` ×1) + q64 (`~64-bit against a quantum adversary` ×1) markers, /research/shielded-pool
+200 → pushed: **digest `sha256:9abe38a27d55b5012d03394eeee26d142946ee410484f764dc62e735bdd2711e`**
+(Hub `last_updated 2026-12-11T02:20:57Z`) → the local `hush-local` :3100 preview recreated
+(byte-identical 109,314 B). **The Flux queue is now FIVE images deep** — `aa7390336edd` →
+`ae61646f` → `f26645c5fd27` → `bc3f811eb3db` → `9abe38a27d55` (all cumulative; one drain
+publishes everything). Live-declaration rule unchanged: do not declare until the live pages
+carry the markers. Commits: pusd `035baf4` (the step-5 tranche), hush `72acbd3` (the site
+card + the AGENTS record) + this digest note.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
