@@ -1491,6 +1491,39 @@ cross-block layouts need an explicit roll), the lazy-reduction check trap (NUMEQ
 congruent-but-unreduced values — P MOD first). Mirrored at `pqai-chipnet/q100-engine/p2/` with the
 results JSONs + the stage-bisect debug harnesses (kept for the next digest change).
 
+**Q100 ROW 10 — THE CHIPNET RE-REHEARSAL: THE GENERATION-2 POOL IS LIVE AND CONFIRMED END-TO-END (the
+owner's "update our Docs, then GO").** The site record through row 8 shipped first (hush `19d41ae`, the image
+`9764585f745f` pushed — the FAQ quantum answer corrected, the ~85-bit figure labeled the BHT ceiling, the
+Q100 sources linked; Flux pending). Then the GO: `q100-engine/chipnet100/chipnet-pqai100.mjs` (the t-8
+chipnet-pqai.mjs port) ran the FULL lifecycle on PUBLIC CHIPNET, every tx merkle-verified: **THREAD_CAT
+`c7381afe…` · POOL_CAT `81aadbb3…` · the baton `30ebcd58…` · genesis `251f3c4a…` @370382 (D + W born EMPTY —
+the honest bootstrap) · 32 deposits (2 rounds, 763 B each) · flush `f9259716…` @370393 + `afb7ec2f…` @370401
+(both 66,377 B, every root = the offline tree) · THE PAIR WITHDRAWAL — note 3 @ root 0: a fresh m1q100
+ds=0/ds=1 pair (85,456/85,776 B, proved in 57.3 s, byte-distinct, cross-DS rejections) against the REAL
+chipnet note/root/ctx, the 4-tx receipt-chain plan `410d2a64…`/`99baa08c…`/`7926f722…`/`df7d5914…`
+(65,983 + 65,738 + 76,323 + 65,298 = 273,342 B) ALL CONFIRMED @370408/370409 — the payout 65,000 sats
+executed publicly, the W advanced (the NF key in the set, 3.2M sats), the ring path carrying a REAL 40-B
+root sibling (the ring-walk fix live). All 7 txids probed 200 on Selene.** The wallet: the t-8 ops wallet
+funded by 20 PoW faucet claims (~4.7M sats total). R 177 B sha `594514d4…` — pool-specific BY DESIGN.
+
+**THE DRY-RUN DISCIPLINE PAID FOR ITSELF TWICE**: the driver carries `--dry 1` (the ENTIRE driver against
+synthetic funding — setup → genesis → 32 deposits → 2 flushes → the real 57-95 s pair prove → the 4-tx
+chain — all VM-gated before any broadcast). The dry caught BOTH driver bugs with ZERO chipnet sats spent:
+(1) **THE WALLET-TX REDUCE BUG** — my port dropped the accumulator (`outputs.reduce((s, o) => o.valueSatoshis, 0n)`)
+— outSum = the LAST output's value; the single-output phases passed by accident, the first multi-output
+wallet tx built 11.7M of outputs from a 10M input; (2) **THE wCategory PIN (the real find)** — the plan MUST
+pass `wCategory: CAT_BYTES()` (the t-8's driver did; my port dropped it): the head PINS the W input's token
+category (`WCAT‖0x01`, gena100.mjs:62/307/332) — without it the plan bakes the BENCH's W_TEST_CATEGORY and
+every REAL-pool withdrawal dies at the tx3 HEAD's UTXOTOKENCATEGORY check (~25% op). The row-8 harness never
+caught it (its synthetic W carried the bench category). Found by the differential ladder (A-G: the vector,
+payout, categories, ring all ruled out; then the H1/H2 pool-construction bisect → makePool100's CAT default).
+Also recorded: the pair-plan input map (tx0 8in/8out; tx1 = NFT_1A + 5 chained + **2 fresh funded**; tx2 =
+NFT_2B + 7 funded + the baton; tx3 = NFT_3B + 7 chained + the W) and the fee engineering (tx0's fee on the
+baton input, tx1's on its fresh carriers, tx2's on its middles, tx3's = the D−PHI delta). **Commits: pusd
+(the chipnet100 mirror: the driver + the dbg ladder + the state + the README) + the spec row-10 stamp; hush
+(the registry's generation-2 entry prepended — all 17 old entries byte-equal — + the site pqai.vue record +
+this AGENTS).** The registry + site sources carry the rehearsal record; the site release rides the queue.
+
 **Q100 ROW 8 PART 3 — THE D-LANE COMPLETE: THE 73-CASE BATTERY GREEN (pusd `512c9d5` + the spec stamp
 `28f79ae`).** The t-9 S4 port at digest 40, mirrored at `pqai-chipnet/q100-engine/d100/`: **the D covenant**
 (dcov100.mjs) — the commitment stays **65 B** (0x44 ‖ queue 32 ‖ depHash 32: both SHA-256 digests — only the
