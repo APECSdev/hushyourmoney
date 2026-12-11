@@ -2267,6 +2267,54 @@ session. THE RECORD:
   QRY re-split, the per-input op+budget table (the deliverable; the measured classes above
   are its ingredients), then the gates (step 9) and the chipnet re-rehearsal.
 
+**STEP 7 COMPLETE — THE ENGINE GENERATORS BUILT, GRADED GREEN, THE PER-INPUT OP/BUDGET TABLE
+DELIVERED (pusd `2655e2c`; the owner's GO).** The row-7 deliverable is done:
+
+- **The port:** `genn100.mjs`/`gena100.mjs`/`layouta100.mjs` (in `q100-engine/`) — the
+  digest-parameterized copies of r/genn/gena/layouta: at 32 every comp-branch inert
+  (**GATE 1: byte-identical to the t-8 stack — R, the code blobs, the W, every witness item,
+  every tx byte — re-run green after EVERY change**); at 40 the H40 composite at every
+  Merkle node/leaf/transcript hash site, the 5-lane ROOT/NF (14 PVs), and the DS seed as a
+  plan constant (`plan.ds`, default 0 — the withdrawal-tx plan that PAIRS the ds=0/ds=1 runs
+  is row 8's lane).
+- **GATE 2 GREEN:** all three official pair vectors (leaves {0,1,16}), both proofs each
+  (6/6) — **every R input accepted by both libauth VMs, every op budget respected.** The
+  negative control: proof A under ds=1's program REJECTED (the PoW binds the DS). The
+  harness modes: `ctx:'witness'` (the vectors' proven CTX ≠ the t-9 payout recipe — the
+  ctxCode() production check is row 8 with the real outputs); the W rides the final tx but
+  its verdict is row 8 (the S2 genesis ring holds 32-B roots).
+- **THE MEASURED PLAN (per proof):** 2 txs — 89,492 + 89,985 = 179,477 B (tx0: HEAD + CODE×3
+  + FIN + QRY×6 = 11 inputs; tx1: +W = 12). **R = 177 B** (P2S ≤ 201 ✓). nc = 3 (partsOf
+  default parts), **2 queries per QRY input** (12 QRY inputs; 3 would exceed the 10,000-B
+  unlocking at L 1,008 + PTH 3,080 per query).
+- **THE PER-INPUT OP/BUDGET TABLE (the deliverable):** HEAD kind-0 1.59M/66.5% · CODE1/2/3
+  6.81M/84.8% · 5.64M/70.2% · 6.48M/80.7% · FIN 4.45M/85.5% · QRY 6.22M/**94.5%** · HEAD
+  kind-1 0.66M/27.6% · CODE kind-1 0.31M/3.9%.
+- **THE WITNESS PAD (the step-7 cost fix):** the op budget is (41+unlocking)×800 and the
+  CODE parts at digest 40 sit within ~1% of the balanced-blob budget — the best
+  hand-rebalanced 3-part split still over by 91 ops (the heavy constraints can't be split
+  finer). The fix: an INERT PAD ITEM per CODE input (the role DEPTH +1) filling the
+  unlocking to ~10 KB → the budget 8.03M vs parts ≤ 6.81M (15–30% margins), +13 KB/proof.
+  The first attempt (a dummy defined function inside the blob) broke the program structure
+  globally — the blob is one outer function of nested defines; the witness pad is clean.
+- **THE HONEST COST:** 179,477 B/proof = **358,954 B the pair** (~$0.90 at $250/BCH) —
+  above the earlier 250–290 KB estimate; the deltas measured (the H40 doubles every hash,
+  the 5-lane witness, +46 KB over the t-8's 132,904-B plan). The QRY at 94.5% is the
+  tightest input; the same pad lever applies if the sweeps show variance.
+- **The landmines (all in the README):** (1) **the SPLIT-order trap** — CashVM SPLIT pushes
+  (head, tail) with the TAIL on top: `NIP` keeps the tail, `20 SPLIT DROP` keeps the head —
+  the first H40 asm kept 12-byte hash tails (caught by a standalone asm-vs-h40fn test);
+  (2) **gena's DUPLICATE freshLevel** — gena.mjs defines its OWN F1–F16 for the layout-a′
+  walk (genn's merkleFns serves b/b2) — a digest patch must touch BOTH (the first pass
+  missed gena's: the record climb hashed plain SHA-256 at 40 → every QRY cap compare died;
+  located via the built-in NOP markers); (3) the vector-CTX harness mismatch; (4) the ACC
+  push prefix is 2 B (the t-8's LIM arithmetic never exercised at the cap); (5) the
+  programA cache split (build pg with the same opts as spendA).
+- **NEXT (row 8):** the covenant lanes — the withdrawal-tx plan that pairs the ds=0/ds=1
+  runs (one thread vs two, the kind-derived DS vs the per-program constant, the G-binding
+  across the A/B boundary), the Q100 W/genesis ring (40-B roots), the d/w carrier lanes —
+  then the gates (row 9) and the chipnet re-rehearsal.
+
 **The step-6 site release:** SFC OK → the single unraced VM build (BUILD_MARKER
 `q100step6-20261210`) → image `a22c01bec83e` → VM smoke: `/research/pqai` = 109,495 B with
 `prover steps 1–6 of the 10-step` ×1 + `measured λ_IOP 128.06 binding fold1` ×1 +
