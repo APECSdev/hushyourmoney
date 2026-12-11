@@ -1413,6 +1413,64 @@ called the 6-field note's permutation "t=6" — WRONG per circomlib's state t = 
 convention; the correct target is t=7 (R_P=63), as recorded in the bls12-381 README
 addendum + ceremony package §5.1.**
 
+**Q100 ROW 8 — THE PAIR WITHDRAWAL COMPLETE (pusd `c27a0e5`; the owner's standing GO).** The covenant
+carriers at digest 40 + the 4-tx withdrawal plan are DONE and gated:
+
+- **ONE R, FOUR SLOTS:** the 4-tx plan (A-opener → A-tail → B-opener → B-tail+W); the SLOT is read at
+  runtime from input 0's thread token (the baton → 0, the NFT commitment's first byte → k). ONE program
+  serves both runs — the DS cannot be a baked constant (the shared CODE/FIN/QRY bodies serve both
+  openers), so the transcript's seeding DERIVES it at runtime (slot >> 1: slots 0/1 → ds 0, 2/3 → ds 1),
+  pairDs-gated so the non-pair emit is the constant push, BYTE-IDENTICAL (GATE 1 re-verified green after
+  every change).
+- **THE RECEIPT CHAIN = the on-chain A=B binding** (the security-critical design): without it an attacker
+  runs the A-chain honestly over their own note and forges only B — one forgery defeats the repetition.
+  tx0 verifies proof A and mints the statement receipt NFT_2B = 2‖SHA256(TTAG‖ROOT‖NF‖CTXW‖2) from its
+  OWN just-verified statement; tx2 recomputes it from ITS OWN HEAD tail and must match the minted NFT →
+  A's statement ≡ B's statement ON CHAIN; the G-receipts (NFT_1A/NFT_3B) bind the tails' ptItems; the
+  baton passes tx0 → tx2 (its last input, a padded trivial role) → returned. An honest proof of a foreign
+  statement cannot be had without a witness → the pair costs TWO forgeries.
+- **GATES:** all FOUR official pair vectors (leaves {0,1,16} + seed7) GREEN — every R input of all 4 txs
+  accepted by both libauth VMs, every budget respected, the W accepting (buildW tail-parameterized:
+  ROOT/NF 40 B + CTXW 32 B; the ring takes 40-B leaves unchanged — its node hashes stay SHA-256; the
+  bench vectors use a synthetic ring — they are witness5-seeded, not genesis notes). The negative
+  controls: the statement mix REJECTED (vacuous only when grading the control's own receipt source);
+  proof A twice REJECTED on all four (the slot-derived DS + the PoW).
+- **MEASURED: 273,336 B per withdrawal over 4 txs** (65,983 + 65,738 + 66,329 + 65,292; ~$0.68 at
+  $250/BCH), R 177 B. The per-input table in the README: the QRYs 94.8%, the openers' CODE
+  85/70.5/80.9% (the witness pads), the FIN 85.9%, the W 41.7%.
+- **p12gl.mjs PINNED:** the JS width-12 Poseidon2-Goldilocks reference (the official crate constants as
+  hex strings — the JSON-number f64 landmine) vs the new Rust `s2 witness5` dump: nf_of/leaf_of/
+  compress5/the path fold byte-exact on 2 witnesses. TWO prime-arithmetic landmines recorded (the x^7
+  associativity; the Goldilocks prime miswritten 2^64−2^32−1 vs 2^64−2^32+1). genesis100.mjs: the
+  rehearsal-side genesis at 40 B (32/32 path folds + the ring internally verified).
+- **THREE NEW LANDMINE CLASSES:** the PHANTOM STACK NAME (two raw() outs for ONE item → every downstream
+  roll +1; found via the TRN-outs dump), OP_CAT is y‖x (x = the top — rolls invert a right-to-left fold),
+  libauth hash256 is the DOUBLE hash (the JS receiptOf now single-SHA256).
+- **NOT in this tranche:** the d-lane + the W's flush branch at width 12 (the in-script Poseidon2 cost
+  re-measure + a likely input split — the next tranche with the rehearsal).
+
+**THE NITO CROSS-SESSION ACCEPTANCE — REVIEWED (their docs `d0e6e84` + `eac5770`, committed as
+received; the owner's ruling "EVERY ACTION MUST BE ABLE TO RESUME IN A NEW SESSION" executed on their
+side).** All 11 txids across both docs VERIFIED ON CHIPNET via the pool's own program-locking scripthash
+history (the doc-1 6-session run f3eff18b@369700, cebda36e@369723, 7e5dd344@369726, a1c57ee4@369735,
+83ebe47f@369744; the doc-2 full six-class matrix 45cf676e@369797, 4fb76635@369799, 5c83b3e2@369801,
+2d500b87@369804, 31f81f00@369807, 4e033349@369811 — every txid at its exact claimed block). **THE
+FUNDING ASKS ARE WITHDRAWN** — their acceptance ran entirely on their self-minted tPUSD `050b5934…`;
+our open owner-gated leg (the 3 pre-formed UTXOs) is CLOSED, nothing owed for the chipnet acceptance.
+Their TWO TOOLING FINDINGS reviewed against our stack: (1) the Puppeteer EPHEMERAL createBrowserContext
+partition (localStorage dies with the context — persistence across a CLOSE is impossible inside it) and
+(2) the CDP reactive-proxy-array readback (Vue proxies serialize as non-arrays — phantom empties). Our
+pool-side harnesses are Node/libauth-only — NEITHER bites our current tooling; both recorded as
+landmines for any future browser-automation harness. Their orphaned-note-set disclosure (~4,000 FT
+permanently unspendable on the chipnet pool, the pre-fix diagnosis runs — blocks 369473/369531/369582/
+369612 + the 369639/369684-era legs): honest, no action (testnet); our next chipnet state read carries
+them. Their "open items on OUR side": the holdings-model audit is DONE per our records (the review
+response hush `76d724a`/`8af0bc1`, the spend-aware rule in the handoff §2.7, the registry integrator
+record); the "F1 gate re-run before mainnet" is overtaken (mainnet live + the matrix confirmed + the
+program rebuild verified byte-exact). NEW pool activity beyond their docs: three more actions at
+h369837/369871/369879 (their client continuing live). No response owed (their doc: "nothing is
+requested").
+
 **Next after slot 1:** ~~Hush slot 2~~ DONE — see below → the owner's personal slot 3 (final) →
 full-chain verify ×2 → VK export → proving-assets release → the multi-asset hook/covenant
 port (the packed-layout carrier slices, the deposit-category binding by introspection,
