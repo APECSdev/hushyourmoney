@@ -2153,6 +2153,17 @@ constraint templates, the 14 public values, the ×2 verifier inputs, the QRY re-
 honest unknown: the composite-hash op-cost — the 91% → ~140% risk; the answer is a bigger
 tx plan, never a weaker hash).
 
+**The step-6 site release:** SFC OK → the single unraced VM build (BUILD_MARKER
+`q100step6-20261210`) → image `a22c01bec83e` → VM smoke: `/research/pqai` = 109,495 B with
+`prover steps 1–6 of the 10-step` ×1 + `measured λ_IOP 128.06 binding fold1` ×1 +
+`106.7-bit quantum` ×1 + the old 1–5 sentence ×0, /research/shielded-pool 200 → pushed:
+**digest `sha256:a22c01bec83e0c448e52ac0389ca7af49e98ab65e54a0261531730d9914a0456`** (Hub
+`last_updated 2026-12-11T03:49:35Z`) → the local `hush-local` :3100 preview recreated
+(byte-identical 109,495 B). **The Flux queue is now SIX images deep** — `aa7390336edd` →
+`ae61646f` → `f26645c5fd27` → `bc3f811eb3db` → `9abe38a27d55` → `a22c01bec83e` (all
+cumulative; one drain publishes everything). Commits: pusd `7270c9a` (the step-6 tranche),
+hush `0531268` (the site card + the AGENTS record) + this digest note.
+
 **The step-5 site release:** SFC OK (the throwaway node:22-slim + `@vue/compiler-sfc@3.5.13`
 check, script-file pattern — the inline quoting hell is a landmine: run the checker from a
 file) → the single unraced VM build (`~/build/pqai-web/`, BUILD_MARKER `q100step5-20261211`)
