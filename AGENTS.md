@@ -2049,6 +2049,21 @@ the response + the handoff §2.7/work-item-4 + the registry (chipnet entry; one 
 append caught + reverted — the mainnet entry's notes restored byte-exact before the correct
 application) + the site (the chipnet pool note + the new RESULTS row) + BCR + this record.
 
+**THE RELEASE (the public-portal half of the owner's order):** SFC OK → the single unraced
+VM build → image `bc3f811eb3db` → VM smoke: `/research/shielded-pool` = **257,351 B** with
+the new RESULTS row ("The first third-party client lifecycle" ×1) + the chipnet pool note's
+INTEGRATOR RECORD ×1 + THE SPEND-AWARE HOLDINGS RULE ×1 + "exactly 700 FT" ×1 + "a second
+category now lives" ×1 + `id="multi-asset"` ×1 (the gen-4 section intact); /research/pqai +
+/compare 200 → pushed: **digest `sha256:bc3f811eb3dbfe0a92cb18f87c2e3bdcfc419fd1b225282fb67c443bd76641a4`**
+(Hub `last_updated 2026-12-11T00:25:24Z`) → the local `hush-local` :3100 preview recreated
+(byte-identical 257,351 B). **THE FLUX QUEUE NOW HOLDS FOUR IMAGES** — `aa7390336edd`
+(TC-lessons) → `ae61646f` (q64 correction) → `f26645c5fd27` (the docs-sweep build-state
+delta) → `bc3f811eb3db` (the holdings/integrator record, cumulative) — live still served the
+pre-TC build at the last poll; the queue drains `:latest` in order; the owner dashboard
+nudge applies if it stalls. Next session's first check: live `/research/shielded-pool`
+carrying "The first third-party client lifecycle" + live `/research/pqai` carrying
+"What Not To Do" AND "~64-bit" — only then are all four releases live.
+
 ### The 2026-12-06 fleet session — THE ALL-TIER LIQUIDITY MATH, the burned-fleet incident, the owner-funded rebuild, and the first tier-scaled bots-only rounds
 
 **The owner's order**: cover ALL COIN TIERS — no matter which tier a
