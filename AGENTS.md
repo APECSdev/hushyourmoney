@@ -2153,6 +2153,68 @@ constraint templates, the 14 public values, the ×2 verifier inputs, the QRY re-
 honest unknown: the composite-hash op-cost — the 91% → ~140% risk; the answer is a bigger
 tx plan, never a weaker hash).
 
+**Q100 STEP 7 — THE ENGINE — IN PROGRESS (the owner's GO; pusd `e68d4ff`).** The model layer
+is BUILT and ORACLE-VERIFIED; ONE numerical divergence at the AIR-at-OOD identity is scoped
+with a precise next oracle. The mirror: `pqai-chipnet/q100-engine/` (the VM worktree
+`pq-pool/r100/`).
+
+- **THE MODEL LAYER** (`h40.mjs` + `modeln100.mjs` + `modela100.mjs`): the digest-width
+  parameterization of Track 8's modeln/modela — 32 = the t-8 path kept byte-identical (the
+  regression oracle), 40 = the H40 composite (`SHA256(0x00‖x)[0..20] ‖ SHA256(0x01‖x)[0..20]`)
+  for the Merkle leaf/node hashes AND the Fiat-Shamir transcript; the `[u64;5]`-lane
+  caps/siblings; the Pop/sampling at 40 (5 samples per digest, tail-first, the rehash =
+  H40(digest)); the DS repetition seed (`transcriptN(..., ds)` — the challenger's initial
+  8-byte LE buffer, absorbed before the shape bindings, never an AIR public value); the
+  digest-parameterized record-tree builders (the upstream `canonicalTree`/`lifoPrograms` bake
+  `sha(a,b)[0..h]` — at h=40 a 32-byte digest labeled 40 — the weakened-digest class Q100
+  forbids; r100's copies take the digest function).
+- **GATE 1 (digest-32 regression): GREEN** — byte-identical with the ORIGINAL Track 8 model
+  on the t-9 S2 vector: the transcript hashes ×14, every encoded witness item (L/PTH/ACC/TBL/
+  PT/G), both verdicts.
+- **GATE 1b (the transcript oracle): GREEN** — the Q100 pair proof A's 12 hash inputs are
+  BYTE-IDENTICAL with the Rust verifier's own TapH40 log (the regenerated vector's
+  `transcript_hash_inputs`; the DS seed leads the first absorb — 8 zero bytes then the batch
+  separator, matching the recorded qcfg tap's first-buffer head). The regenerate proof is
+  byte-identical to the stored pair proof A (the STARK prove is deterministic).
+- **GATE 2 (the Q100 acceptance): BLOCKED — ONE unresolved divergence.** The full
+  `verifyModelA` on the Q100 pair rejects at the AIR-at-OOD identity (`OOD constraint
+  mismatch`), which starves the query path (the final-poly reject fires first in encodeA).
+  BOTH JS AIR paths (modeln's `airCheckN` and modela's `airPartsN`) agree with each other;
+  the SAME code passes the t-8. The reversed-fold variant fails too; the Δ does not carry a
+  clean single-constraint alpha signature.
+- **THE VERIFICATION LEDGER (everything upstream, all byte/tap-verified)** — the full list in
+  `q100-engine/README.md`: the wire parse vs the sections; the input trees' canonical roots
+  MATCH the committed caps (the leaf hash H40(row‖salt), the multiproof walk, the query
+  indices); the PVs byte-verified inside the first absorb; the periodic content EXACTLY the
+  crate's RC_12 constants (lane 0 carries the internal rounds at rows 5-26; lanes 1-11 zero
+  there; + the F/Pt/C lanes) and the conversion+evaluation double-verified (the coefficient
+  form vs the direct 1,024-point Lagrange domain sum — identical on BOTH generations); the
+  DAG's op histogram/selector uses/scale convention confirmed against the t-8 (which exercises
+  all three selectors); the vk field-diff (only width/numPublic/h/numVals differ; the
+  quotient-side constants identical — same geometry); the export validated by the Rust
+  `dag_row_check` + the p3 verify accepting the wire-decoded proof.
+- **THE LANDMINES RECORDED (all measured)**: (1) **JSON.parse f64-rounds integers > 2^53** —
+  the decoded-proof-dump comparison showed ±~2048 diffs on ~1.2e19 values: the JS JSON.parse,
+  NOT the decode; big-integer comparisons go through bytes or strings; (2) the qcfg tap wraps
+  the PROVE of a DIFFERENT statement — the vector's own `transcript_hash_inputs` (the VERIFY
+  tap, written inside run_case) is the right oracle; (3) the tap is thread-local — the rayon
+  grinding workers' hashes never record; (4) the p3 HashChallenger sponge semantics pinned
+  from source (observe clears the output; flush chains input = digest; samples pop
+  tail-first; LE-of-reversed ≡ BE-of-original) + the grind double-flush equivalence
+  (check_witness re-hashes the identical input; the tap shows each grind-adjacent absorb
+  twice); (5) the periodic lane layout `[load, init(12-stride), internal(lane 0), final,
+  pad]`.
+- **THE NEXT ORACLE (the scoped continuation)**: the Rust-side `dag-ood` eval — zeta/alpha
+  passed in as the tap-verified hex, the OOD from the IN-PROCESS wire decode (no JSON
+  serialization between), the periodic conversion mirrored exactly, the DAG eval + the
+  quotient side (zpConst/kc + the EF-basis recomp) ported term-for-term from the JS — the
+  FIRST DIVERGENT NUMBER between the two implementations of "the same" math pins the semantic
+  gap. THEN: the engine proper (genn100/gena100 — the ×2 kind↔run plan with the DS pinned per
+  kind, every kind a full verification) + the per-input op/budget table (the deliverable).
+- **Debug aids live on the VM prover only** (env/arg-gated, not in the mirror): the qcfg tap
+  dump, `decode-dump`, the PQTAP env (superseded by the vector's own tap field), a `dag-ood`
+  stub.
+
 **The step-6 site release:** SFC OK → the single unraced VM build (BUILD_MARKER
 `q100step6-20261210`) → image `a22c01bec83e` → VM smoke: `/research/pqai` = 109,495 B with
 `prover steps 1–6 of the 10-step` ×1 + `measured λ_IOP 128.06 binding fold1` ×1 +
