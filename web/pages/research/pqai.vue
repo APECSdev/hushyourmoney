@@ -657,6 +657,28 @@ the note secret            (not withdrawable          → anyone runs the       
                 </p>
             </details>
             <details class="gate-card reveal">
+                <summary>Can I see how many deposits are queued — how many until the flush?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    Yes — the queue is fully public, by design. Every deposit is a plain,
+                    ordinary transaction at the pool’s published deposit-covenant address, and
+                    every flush is a large multi-input spend of both the deposit and the
+                    withdrawal state UTXOs. So anyone — any wallet, any block explorer, no
+                    special access — can count the deposits since the last flush by looking at
+                    that address’s transaction history; the count is the queue, and
+                    <span class="font-mono text-cyan-200">2^k − count</span> is how many deposits
+                    remain until the next flush (8 − count at the fleet’s k=3). The address
+                    page of any block explorer shows it; a wallet shows it as a
+                    “queue depth” indicator; our published probe script
+                    (<span class="font-mono text-cyan-200">queue-scan.mjs</span>) does exactly
+                    this scan with nothing but the pool’s public lockings and a public
+                    electrum server — verified against the live chipnet pool, where it counted
+                    all 16 deposits from the chain alone. And the covenant itself keeps the same
+                    books: the deposit covenant’s commitment binds a hash of the whole
+                    queue, and every flush re-derives that queue on chain before it can pay — so
+                    the public count and the covenant’s accounting can never disagree.
+                </p>
+            </details>
+            <details class="gate-card reveal">
                 <summary>Who can withdraw my deposit — and when?</summary>
                 <p class="mt-3 text-sm leading-relaxed text-slate-300">
                     Whoever holds the note secret — which is you, unless you gave it away. The
