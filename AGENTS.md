@@ -4740,3 +4740,52 @@ prover case with the comma leaf list, the 19/29-lane pis check, the [[1]×6]×4 
 the N payouts, nextStateN) + **the chipnet rehearsal** (the live pool already holds 32 notes at root 0 — the
 exact m1n2 shape: the dry run first, then the real withdrawal). Then the tier fleet (k=2) → mainnet on the
 owner's GO.
+
+### The M1-N driver tranche + the docs sweep (the same GO) — THE DRIVER DONE, THE FULL DRY GREEN, THE REAL REHEARSAL ARMED (blocked on a chipnet electrum outage)
+
+**The one-paragraph state**: the M1-N program's last unbuilt piece — the chipnet driver's `--notes` flow —
+is BUILT, GATED, and its FULL DRY LIFECYCLE is GREEN end-to-end (pusd **`ebd69b0`**, pushed). The real
+rehearsal is ARMED but BLOCKED: a chipnet-WIDE electrum outage (ninja + imaginary both accept TCP and
+answer nothing, ~25+ min at session end; the watcher `/tmp/el-watch.sh` on the VM probes every 3 min and
+touches `/tmp/chipnet-electrum-UP` on recovery). The launch sequence on recovery, on a FRESH state file:
+`setup → genesis --n 2 → deposits → flush → withdraw --notes 0,1 --root 0` (the wallet probe runs first —
+the row-10 wallet should hold enough; the m1n2 lifecycle costs about the same class).
+
+**The driver tranche (`ebd69b0`)**: `--notes i,j,…` (the m1n<N> case with the comma leaf list, the N×158-
+lane witness — nk[4] r[4] + 30×5 sibs per note, the 19/29-lane pis check, `wSpendN`, the N payouts, the
+state advance, the fee3 N×PHI term); `makePoolD` gains N — **the pool is BORN at its N**: the R program
+built from the m1n vector (VEC0 default = the Q100-M1N vector for N>1), the W covenant's tailN baked at
+genesis, the W UTXO born at N×D (each withdrawal drops N×D to fund the N payouts — the N=1 genesis at
+1×D would go negative); `planCounts`/`padsOf` exactly like grade-a100 (QPQ=1 over 4 txs, the pads per
+PAD_TABLE, applied to BOTH programA and the spendPair gen opts). **The m1n rehearsal REQUIRES a FRESH
+pool** — the W is N-baked, so the deployed row-10 pool (the N=1 W) can never process a 2-note withdrawal.
+
+**THE DEPOSITS-INDEX BUG — found by this tranche's dry run, fixed in the same commit**: the deposits loop
+read `S.notes.length` for each note's derivation index, but the batch is pushed only AFTER the loop —
+**every note of a round was built as note(0); the row-10 rehearsal's 32 on-chain notes are all IDENTICAL**
+(the same nk/r/leaf). The pool accepted the duplicate commitments, every flush root matched on chain, and
+the single-note withdrawal proved membership of the shared leaf — the row-10 MECHANICS all stand — but the
+rehearsal's anonymity set was degenerate, and an N=2 withdrawal of two such notes carries the SAME
+nullifier twice, which the W's pairwise-distinctness correctly rejects: the M1-N dry caught the bug
+exactly there. Fix = `S.notes.length + j`. The honest correction is on the record (the READMEs + the build
+spec + this entry); the next rehearsal (the m1n2 pool) carries DISTINCT notes.
+
+**The dry's gates (all green)**: 16 DISTINCT deposits → flush (root == the offline tree ✓) → the m1n2 pair
+proved (669 s idle / 1,570 s loaded, ~106.7 KB/proof, the case `m1n2@0,1@0@ctx@wit`) → the pis check
+(root, both NFs, CTX) ✓ → all four pre-passes GREEN (QRY 94.6–94.8%, FIN 97.8%, the W at 49.15% of
+budget) → the 4-tx chain (87,445 + 87,200 + 97,599 + 86,480 B — under the 100-KB gate) → 2×65,000-sat
+payouts → the state advance. Driver landmines recorded: (a) a stale dry state from pre-fix code carries the
+OLD plan's nIn/wIdx into the W's baked pins — rebuild the state fresh after any plan change; (b) the
+broadcast labels kept a bare `ni` after the N-rewrite (a ReferenceError at the fund broadcast — the
+N-aware WLBL label now); (c) my own patch initially added the `planCounts` helper but left the
+`makePlanA(vk, PAIR_COUNTS, …)` call hardcoded — the counts stayed [[2,2,2]×4] and the 2-query QRY
+unlockings busted the 10-KB cap exactly as the fit predicted; caught by the pre-pass, fixed, re-dried.
+
+**The docs sweep (the user's ask, all committed + pushed)**: pusd `be3e05d` (the gen-2 design §2 build
+state with the honest deviations; the soundness doc's measured λ stamps; the prover README's M1-N tranche;
+the engine README's fit + W-N + gates section; the chipnet100 README's status + the deposits-bug record;
+the index README's GO-executed stamp) + hush `5c7b46c` (the research doc's PQAI section: the row-10
+rehearsal + the M1-N paragraph + the corrected close; the site `/research/pqai` GAPS row updated from
+"not built" to "built and gated through the covenant — the driver + rehearsal remain"). The SITE source
+row is committed but NOT yet built/released — the next site release ships it WITH the rehearsal record
+(one build).
