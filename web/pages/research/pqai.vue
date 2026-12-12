@@ -42,6 +42,17 @@ const REHEARSAL_SF = [
     { step: 'tx3 — the proof', txids: ['195755b07560bc1d0993f1f73c75dd99f1cf712e79da395a0bd4130933afb88a'], block: 371689, size: '86,514 B', note: 'the B-tail + W: fees 395,171 total = 1.106 sat/B; TWO 790,000 payouts public; the PHI release returned as the proven change output 379,299 — net cost = the miner fees, exactly' },
 ]
 
+/* ── The 2026-12-13 TIER FLEET (seven pools live; the mainnet ladder staged) ── */
+const FLEET = [
+    { tier: 1, chipD: '10,000', mainD: '10M ≈ $25', state: 'flushed ×1', w: '180,000 = 100k + 8×10k', genesis: '636538feef663a44ff84b691aeeac34bf34a4bf95e56923c9b666e09b7aa19c7' },
+    { tier: 2, chipD: '50,000', mainD: '50M ≈ $125', state: 'flushed ×1', w: '500,000 = 100k + 8×50k', genesis: '892b248d802d94a6889be76dd1e3f44bde25a3af343bfc51ccb97596662dd794' },
+    { tier: 3, chipD: '100,000', mainD: '100M ≈ $250', state: 'flushed ×1', w: '900,000 = 100k + 8×100k', genesis: '1971f8d612e7b33b2e74f974c2db77601406bec6486b9ff27ab6286b2a4747c2' },
+    { tier: 4, chipD: '500,000', mainD: '500M ≈ $1,250', state: 'awaiting depositors', w: '100,000 (the float)', genesis: 'ecb1c82319e93a4753912bbe5c22ea75fd9161cccb276d86b1caa4df3561f409' },
+    { tier: 5, chipD: '1,000,000', mainD: '1B ≈ $2,500', state: 'full lifecycle: flushed ×1, pair withdrawn', w: '6,100,000 = 100k+8M−2M', genesis: 'ac413b3782b8f6ef01a6c3f32684bafc13e98f7bb77d5a98a4d9603a36a5d681' },
+    { tier: 6, chipD: '5,000,000', mainD: '5B ≈ $12,500', state: 'awaiting depositors', w: '100,000 (the float)', genesis: '8ff689cde95f4f497068d56f9be9bad4228b9750d2536031b84d144d729a7143' },
+    { tier: 7, chipD: '10,000,000', mainD: '10B ≈ $25,000', state: 'awaiting depositors', w: '100,000 (the float)', genesis: '8ca7a6443fa1e331d4321d49fdad00571df92632c0e0aca2b6a742a1158302d0' },
+]
+
 /* ── The two-pool comparison (the owner's standing directive: two equally
       valuable pools, chosen by individual needs — never a migration chain) ── */
 const COMPARE = [
@@ -427,6 +438,67 @@ const SOURCES = [
                     </a>
                 </div>
             </div>
+        </div>
+
+        <div class="reveal mt-12">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">the tier fleet · 2026-12-13 · seven pools live</p>
+            <h3 class="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+                Seven Denominations, One Driver — Live
+            </h3>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                The full product shape: seven pools, seven baked denominations, one driver. The
+                withdrawal covenant turned out to need <em class="text-lime-300">no genesis anchor
+                at all</em> — it enforces only the per-transaction deltas, and no withdrawal can
+                precede the first flush (which funds it 8× over). So each pool is born at the
+                float, the W value equals the live backing at all times, and the whole
+                seven-tier fleet costs ~$0.56 of capital instead of ~333 BCH. The chipnet
+                rehearsal runs the ladder at 1/1000th scale (the denominations there are
+                arbitrary — the mechanics are what is being proven); mainnet gets the real
+                ladder on the right.
+            </p>
+        </div>
+
+        <div class="mt-6 overflow-x-auto">
+            <table class="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm">
+                <thead>
+                    <tr class="font-mono text-[0.72rem] uppercase tracking-widest text-slate-400">
+                        <th scope="col" class="pb-2 pr-4">tier</th>
+                        <th scope="col" class="pb-2 pr-4">D · chipnet</th>
+                        <th scope="col" class="pb-2 pr-4">D · mainnet ladder</th>
+                        <th scope="col" class="pb-2 pr-4">state</th>
+                        <th scope="col" class="pb-2 pr-4">W on chain (the dispatch, live)</th>
+                        <th scope="col" class="pb-2">genesis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="f in FLEET" :key="f.tier" class="align-top">
+                        <td class="py-2 pr-4 font-mono text-cyan-200">{{ f.tier }}</td>
+                        <td class="py-2 pr-4 font-mono text-slate-200">{{ f.chipD }}</td>
+                        <td class="py-2 pr-4 font-mono text-slate-200">{{ f.mainD }}</td>
+                        <td class="py-2 pr-4 text-slate-300">{{ f.state }}</td>
+                        <td class="py-2 pr-4 font-mono text-[0.78rem] text-lime-200">{{ f.w }}</td>
+                        <td class="py-2">
+                            <a :href="`https://explorer.selene.cash/tx/${f.genesis}?network=chipnet`" target="_blank" rel="noopener noreferrer" class="tx-btn">
+                                <span class="tx-chip">tx</span>
+                                <span class="tx-id">{{ f.genesis.slice(0, 14) }}…</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="reveal mt-6 max-w-3xl">
+            <p class="text-sm leading-relaxed text-slate-300 sm:text-base">
+                Tiers 1–3 prove the per-tier value dispatch live — each flush moved exactly
+                BATCH×D into its pool’s W at four different denominations, and tier 5 re-ran
+                the full self-funding withdrawal under the float anchor with every fee
+                byte-identical the rehearsal above. The public fleet table
+                (<span class="font-mono text-cyan-200">fleet-scan.mjs</span>) reads every tier’s
+                queue and flush count from the chain alone — the same fully-public property as the
+                single pool, now across the whole ladder.
+            </p>
         </div>
 
         <div class="reveal mt-10 grid gap-4 sm:grid-cols-2">
