@@ -245,6 +245,26 @@ the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build
 owner's go.** The record is at
 **https://hushyourmoney.com/research/pqai**.
 
+**The chipnet record since (2026-12-12/13, all confirmed):** the SELF-FUNDING fee
+model landed — PHI = 210,000/note prepaid (payout = D − PHI; the withdrawal chain's
+fees come out of the note's own prepaid fee, the balance returned as a proven change
+output — net withdrawer cost = the miner fees exactly, no operator subsidy anywhere);
+the k=3 fleet decision (8-deposit flush chunks; k=2 measured impossible on the
+six-worker shape); and **THE SEVEN-TIER FLEET — the product shape, LIVE**: seven pools
+at seven baked denominations on one driver, three tiers flush-proven with the per-tier
+value dispatch visible on chain, and tier 5 (D=1M) running the full self-funding
+lifecycle under the FLOAT anchor (the covenant enforces no genesis value floor — the
+old N×D anchor would have permanently locked ~333 BCH at the mainnet ladder; the float
+ruling, source-verified and dry-gated, removed it). The public queue is verifiable from
+the two published lockings per tier alone — no server, no operator. **CHIPNET IS 100%
+READY FOR THE NITO CASH WALLET**: the wallet-side foundation is delivered (the
+nito.cash `apps/web/src/lib/pool/pqai/` lib — the registry with the genesis-verbatim
+lockings, the public queue indicator, the note crypto family), the deposits are plain
+covenant spends (no prover needed), and the named remaining gap is the S6 browser
+prover (the wallet's withdrawal button), which is the Nito team's implementation lane.
+The canonical fleet entry is the first pool in `pool-registry.json`; the full record is
+in the pusd-shielded-pool PQAI docs (build-spec rows 12–15).
+
 ## What we disclosed on the way here
 
 Honesty first — three drain-class findings were demonstrated against earlier
