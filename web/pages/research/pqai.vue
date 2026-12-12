@@ -9,7 +9,7 @@ definePageMeta({
 /* OpenGraph + Twitter + canonical (shared composable; per-page poster). */
 useOg({
     title: `PQAI STARK Pool — Hush Your Money`,
-    description: `The PQAI STARK Pool: post-quantum privacy with NO trusted setup. Hash-only assumptions, a Plonky3 STARK verifier in 118 bytes of script, and a full chipnet dress rehearsal confirmed on-chain — deposits, the permissionless flush, and two STARK-verified withdrawals.`,
+    description: `The PQAI STARK Pool: post-quantum privacy with NO trusted setup and NO operator — every action is a permissionless covenant execution and every fee is prepaid by the users. Hash-only assumptions, a Plonky3 STARK verifier in 118 bytes of script, and the full lifecycle confirmed on chipnet.`,
     path: '/research/pqai',
     image: '/posters/research.jpg',
     type: 'article',
@@ -39,8 +39,8 @@ const COMPARE = [
     { k: 'assets', bls: 'ANY fungible CashToken + BCH in ONE tree (PUSD, any token, native BCH)', pqai: 'BCH only' },
     { k: 'amounts', bls: 'variable — any value, any mix, fees carved from the actor\u2019s own notes', pqai: 'fixed denomination D per pool' },
     { k: 'shielded→shielded', bls: 'yes — full DEPOSIT / TRANSFER / UNSHIELD matrix', pqai: 'no — deposit → flush → withdraw' },
-    { k: 'cost per action', bls: '≈ $0.13 flat (mainnet-measured)', pqai: 'deposit ≈ $0.004 · flush ≈ $0.09 (amortized over 16) · withdrawal ≈ $0.28 (133 KB)' },
-    { k: 'anonymity set', bls: 'one shared tree, grows with every action', pqai: 'grows in 16-deposit flush chunks' },
+    { k: 'cost per action', bls: '≈ $0.13 flat (mainnet-measured)', pqai: 'deposit ≈ $0.03 all-in (tx fee + the flush share f) · flush ≈ $0.17, self-funded from the prepaid f · withdrawal ≈ $0.45–0.91 SELF-FUNDING (PHI covers the whole chain)' },
+    { k: 'anonymity set', bls: 'one shared tree, grows with every action', pqai: 'grows in 8-deposit flush chunks (k=3)' },
     { k: 'quantum posture', bls: 'pairings fall to a quantum computer (Shor)', pqai: '~64-bit vs a quantum adversary today (hash-only); 128-bit classical; the gen-2 Q100 build (≥ 100 quantum) is delivered and gated off-chain — steps 1–7 + the withdrawal and deposit rows green, ~106.7-bit quantum, awaiting its chipnet re-rehearsal' },
     { k: 'status', bls: 'LIVE on mainnet with real PUSD — the full matrix confirmed', pqai: 'generation 2 (≥ 100-bit quantum) chipnet re-rehearsal CONFIRMED — the pair withdrawal on chain; productization pending' },
 ]
@@ -51,7 +51,7 @@ const GAPS = [
     { item: 'S6 multi-note withdrawals (M1-N)', detail: 'withdrawing N·D in one proof needed a taller AIR, new vectors and a λ re-check — BUILT AND GATED through the covenant: the sequential-blocks M1N100Air (m1n2 106,746 B / m1n4 107,938 B, the exhaustive mutation sweeps 100% caught, the λ re-check holding the ≥ 100-bit quantum posture for every shape), the engine fit (both grades green over 4 txs, the pair gates with the live W, the N=1 shapes byte-identical), and the W covenant N-insert branch (N chained absence walks — the chain itself rejects duplicated keys on chain; the battery green). The driver --notes flow + the REAL chipnet rehearsal are DONE: a fresh N=2 pool, 16 distinct deposits, the flush, then the first N=2 domain-separated post-quantum STARK withdrawal on a live network — the 4-tx chain (358,724 B) CONFIRMED at chipnet block 370887 with 2 payouts of 65,000 sats executed publicly and the W N-insert advanced on chain. M1-N is COMPLETE: built, gated, and live.' },
     { item: 'simulation extractability', detail: 'assumed, not proved (BCIKS20 Thm 7.2; the FRI step is internally reviewed in BATCHING-PROOF.md — not externally).' },
     { item: 'fixed denominations', detail: 'D is baked per pool: no variable amounts, no shielded→shielded transfers, no CashTokens on this pool.' },
-    { item: 'anonymity growth', detail: 'the set grows in 16-deposit chunks; a withdrawal is ~133 KB across two transactions.' },
+    { item: 'anonymity growth', detail: 'the set grows in 8-deposit chunks (k=3, the measured fleet decision — the designed k=2 is geometrically impossible on the six-worker flush shape: 28 compress-levels at ~1.0M op each cannot fit the per-input budget under any 6-way split); a single-note withdrawal ≈ 179 KB over 4 txs, a 2-note M1-N withdrawal ≈ 359 KB.' },
     { item: 'the honest quantum level', detail: '~64-bit against a quantum adversary (128-bit classical) — the write-up\u2019s adjudication: the circulating ~85-bit figure was the BHT ceiling on the 256-bit digests (an upper bound), not the level; the Grover-halved binding round binds at ~64. The generation-2 target (≥ 100 quantum) is unreachable by re-parameterizing this shape and ships as parallel repetition (×2, domain-separated) + the 5-element digest: ~106.7-bit quantum, ~256-bit classical. THE Q100 BUILD — STEPS 1–7 + THE ACTION ROWS DELIVERED, EVERY GATE GREEN: the width-12 permutation (10,002/10,002 differential vs the pinned crate), the 5-element digest family (the [u64;5] lane digests — serde\u2019s measured array limit forced the representation), the width-25 M1 AIR (25,600/25,600 mutations rejected), the Q128 configuration (measured λ_IOP 128.06 binding fold1 — identical to the deployed set, no PoW bump; combined ≈ 256-bit classical, ≈ 106.7-bit quantum — ≥ 100 now measurement-backed), the ×2 emission (both DS proofs in one run, byte-distinct, each rejecting under the other\u2019s challenger, tamper-swept clean); the model layer complete — the AIR-at-OOD divergence root-caused to a one-line Pop width default (a transcript-hash oracle pins the digest chain, never the sample position), the engine generators graded green on all four official pair vectors (the digest-32 regression byte-identical, the honest cost 179,477 B per proof), and the withdrawal pair plan: ONE R, FOUR SLOTS — the 4-tx A/B plan with the DS derived at runtime from the thread token, THE RECEIPT CHAIN as the on-chain A=B binding that forces two forgeries (tx0 mints the statement receipt from its own verified statement; tx2 recomputes it from its own HEAD tail), the negative controls biting (the statement mix, proof A twice), measured 273,336 B over 4 txs ≈ $0.68 at $250/BCH — cheaper than two separate withdrawals (358,954 B); the in-script width-12 Poseidon2-Goldilocks (the 22 partial rounds as one OP_BEGIN/UNTIL loop over a blob — the straight-line compress exceeds the 10,000-B unlocking — pinned 504/504 against the prover\u2019s own witness dumps, 100/100 plain rejections); and the deposit side: the D covenant at digest 40 (the 65-B commitment unchanged — the queue and depHash are SHA-256 digests; only the inputs widened: the 40-B leaf, the 26×40 frontier, the 280-B MID), the flush over SIX workers balanced at 7 compressions each (the live 8-compression worker measured 100.18% of the op budget — over), the 73-case acceptance battery green (17 flushes / 272 deposits, every root = the offline tree, the epoch-16 ring wraparound proven, and the latent ring-walk liveness bug found and fixed — the 32-B sibling splits would fail-closed on real 40-B ring roots; all four pair vectors re-graded green post-fix). MEASURED: deposit 675 B at ~5.8% of the op budget, flush 66.4 KB over 8 covenant inputs, the pair withdrawal 273,336 B. **THE CHIPNET RE-REHEARSAL — CONFIRMED ON PUBLIC CHIPNET (the generation-2 build live end-to-end): genesis (D + W born empty) → 32 deposits → 2 flushes (66,377 B each, every root = the offline tree) → THE PAIR WITHDRAWAL: a fresh ds=0/ds=1 proof pair (85,456/85,776 B, proved in 57 s) against the real note and root, the 4-tx receipt-chain plan — 273,342 B, every input VM-verified before broadcast, all four txs merkle-confirmed, the payout 65,000 sats executed publicly, the withdrawal\u2019s ring path carrying a real 40-B root sibling (the ring-walk fix exercised live). Both DS proofs verified by consensus on a real network — the first ×2 domain-separated withdrawal ever run on chain.** THE REMAINING STEPS: M1-N multi-note withdrawals on the Q100 base, then the tier fleet — and mainnet on the owner\u2019s go.' },
 ]
 
@@ -404,10 +404,152 @@ const SOURCES = [
         </div>
     </section>
 
-    <!-- ── 05 · the honest gaps ── -->
+    <!-- ── 05 · the operator question ── -->
+    <section id="who-runs-it" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
+        <div class="reveal">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">05 · the operator question</p>
+            <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+                Who Runs the Pool? Nobody.
+            </h2>
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                The design bar this pool is held to: <em class="text-lime-300">no operator key in any
+                supply or liveness path, no pool that can be cut off, and nothing consumable per action
+                that needs re-supplying.</em> Every action below is a permissionless covenant execution —
+                no admin key, no whitelist, no signature gate exists anywhere in the deposit, flush, or
+                withdrawal covenants. What other projects call “the operator” is here just
+                <em>whoever happens to broadcast a transaction</em> — and every fee that role could ever
+                need is pre-collected from the users themselves. Both legs are self-funding.
+            </p>
+        </div>
+
+        <div class="reveal mt-10 grid gap-4 sm:grid-cols-3">
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">deposit — anyone</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    Any wallet, any time, no registration. The depositor pays <span class="font-mono text-cyan-200">D + f</span>:
+                    the denomination plus a small flush share. The deposit creates a note whose secret
+                    the depositor holds — that secret, not the wallet, is the claim.
+                </p>
+            </div>
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">flush — anyone, PAID</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    When 2^k deposits queue up, anyone may run the flush. The prepaid f’s are
+                    released from the covenant: they pay the flush’s own miner fee and the surplus
+                    goes to a keeper output at an address the flush-runner chooses. The flush is
+                    never unfunded and always permissionless — a paid public duty, not a service.
+                </p>
+            </div>
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">withdraw — the note holder</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    Whoever holds the note secret withdraws — to any payout address, with no
+                    cooperation from anyone. The withdrawal fee <span class="font-mono text-cyan-200">PHI</span>
+                    is sized to the real chain cost: the withdrawer’s own funding transaction
+                    fronts the chain and the final transaction returns the PHI release as a
+                    proven change output. Net cost: the miner fees, exactly.
+                </p>
+            </div>
+        </div>
+
+        <div class="reveal gate-card mt-6">
+            <p class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200">the lifecycle — and the one restriction</p>
+            <pre class="mt-4 overflow-x-auto rounded-lg border border-white/10 bg-black/40 p-4 font-mono text-[0.72rem] leading-relaxed text-slate-300">DEPOSIT (any wallet)        QUEUE (FIFO)              FLUSH                      TREE (cumulative)
+──────────────────          ─────────────             ─────                      ────────────────
+pay D + f, keep      ──►    waits in queue     ──►     a chunk of 2^k fills  ──►  the note is IN the tree
+the note secret            (not withdrawable          → anyone runs the         = withdrawable FOREVER
+                            YET)                        flush (self-funded)      every later root still
+                                                                               carries it — no expiry</pre>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                The only thing the chunk size k controls is <em>how long a deposit waits in the queue</em>.
+                In the tree, a note is withdrawable against every future root — our own gate battery
+                proves it end-to-end: a flush-0 note withdrew against root 16, sixteen flushes later.
+                The tree only grows; a landed deposit can never expire and never be locked out.
+            </p>
+        </div>
+
+        <div class="reveal mt-6 grid gap-4 sm:grid-cols-2">
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">k = 3 — the measured fleet decision</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    The tier fleet runs 8-deposit flush chunks. The originally-designed k=2
+                    (4-deposit chunks) was measured to a wall: the flush’s six-worker shape
+                    cannot fit the 28 tree-compression levels k=2 requires under the per-input op
+                    budget — geometrically, under any split. k=3 fits with ~11% headroom and
+                    halves the wait vs the 16-chunk research deployment: a deposit becomes
+                    withdrawable after 8 deposits accumulate instead of 16. The privacy is
+                    identical either way — the anonymity set is the whole cumulative tree, not
+                    the chunk; the chunk is only the tree-update batch size.
+                </p>
+            </div>
+            <div class="gate-card">
+                <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">the stranding corner — and the relief valve</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    The covenant enforces a full chunk (a 7-of-8 flush is rejected — our
+                    premature-flush rejection gates), so on a dying tier up to 7 deposits can sit
+                    in the queue. They are never locked: <em>anyone</em> — a stranded depositor
+                    themselves, or any community member — can deposit the missing slots (their
+                    own notes, ordinary and withdrawable) to fill the chunk and trigger the
+                    flush, landing everyone’s deposits. The prepaid f’s pay the flush fee,
+                    so even a self-rescue costs only the missing deposits, which return as
+                    normal withdrawable notes. No admin key exists to either strand or rescue —
+                    the relief valve is the same permissionless deposit anyone already has.
+                </p>
+            </div>
+        </div>
+
+        <div class="reveal gate-card mt-6 border-lime-400/30">
+            <p class="font-mono text-[0.78rem] uppercase tracking-widest text-lime-200">the honest fee ledger — every sat accounted</p>
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full min-w-[640px] text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-white/10 text-[0.72rem] uppercase tracking-widest text-slate-400">
+                            <th scope="col" class="py-2 pr-4">leg</th>
+                            <th scope="col" class="py-2 pr-4">who pays</th>
+                            <th scope="col" class="py-2 pr-4">who runs it</th>
+                            <th scope="col" class="py-2">can it be cut off?</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5 text-slate-300">
+                        <tr>
+                            <td class="py-2 pr-4 font-mono text-cyan-200">deposit</td>
+                            <td class="py-2 pr-4">the depositor (D + f)</td>
+                            <td class="py-2 pr-4">the depositor — permissionless</td>
+                            <td class="py-2">no</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 pr-4 font-mono text-cyan-200">flush</td>
+                            <td class="py-2 pr-4">the prepaid f’s — released by the covenant</td>
+                            <td class="py-2 pr-4">anyone — the keeper, PAID the surplus from the f’s</td>
+                            <td class="py-2">no — a stranded depositor can self-flush at zero fee cost</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 pr-4 font-mono text-cyan-200">withdrawal</td>
+                            <td class="py-2 pr-4">the withdrawer (PHI, sized to the real chain cost)</td>
+                            <td class="py-2 pr-4">the note holder — permissionless</td>
+                            <td class="py-2">no — the proof is the only credential</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                At the production tier ladder the flat chain costs are tiny fractions of the deposit
+                value: the flush share f is ~0.1% of the smallest tier’s D, and the withdrawal
+                fee PHI (a flat ~210,000 sats, the measured cost of the 4-tx proof chain) is ~2%
+                at the smallest tier and vanishing above it — the proof bytes do not care about the
+                amount. <span class="text-slate-400">Honest disclosure: the chipnet rehearsals ran a
+                placeholder PHI (35,000) under-sized against the real chain cost, with the rehearsal
+                wallet covering the gap — the self-funding shape (PHI sized to the measured cost,
+                the proven change output returning the release) is the implemented correction, gated
+                into the driver before the tier fleet.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- ── 06 · the honest gaps ── -->
     <section id="gaps" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">05 · the honest record</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">06 · the honest record</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
                 What Is NOT Built — Stated Plainly
             </h2>
@@ -434,7 +576,7 @@ const SOURCES = [
     <!-- ── 06 · the tornado cash lessons ── -->
     <section id="tc-lessons" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">06 · the tornado cash lessons</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">07 · the tornado cash lessons</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
                 What Not To Do — and What We Built Differently
             </h2>
@@ -465,10 +607,10 @@ const SOURCES = [
         </p>
     </section>
 
-    <!-- ── 07 · questions ── -->
+    <!-- ── 08 · questions ── -->
     <section id="faq" class="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28 sm:pb-36">
         <div class="reveal">
-            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">07 · questions</p>
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-lime-200">08 · questions</p>
             <h2 class="mt-5 font-display text-[clamp(1.9rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
                 The Hard Questions
             </h2>
@@ -511,6 +653,32 @@ const SOURCES = [
                     M1-N batching path (S6) or a different AIR, and those are honest engineering
                     costs we have scoped, measured, and not yet built. The Groth16 pool covers
                     variable-amount needs today.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>Who can withdraw my deposit — and when?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    Whoever holds the note secret — which is you, unless you gave it away. The
+                    depositing wallet is not needed at withdrawal: no signature from it, no
+                    cooperation, no permission. The payout goes to any address the withdrawer
+                    chooses at withdrawal time (a fresh address is the privacy best practice).
+                    The only wait is the chunk: your deposit becomes withdrawable once 8 deposits
+                    have accumulated and a flush has landed it in the tree — after that, forever.
+                    Multi-note holders can withdraw several notes in ONE proof (the M1-N shapes,
+                    live on chipnet), each note paying out separately.
+                </p>
+            </details>
+            <details class="gate-card reveal">
+                <summary>What happens to my deposit if no one else ever deposits?</summary>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    It waits in the queue — it is never lost and never locked. The covenant requires
+                    a full chunk to flush (a 7-of-8 flush is rejected by consensus), so a dying tier
+                    can leave up to 7 deposits queued. The rescue is permissionless: you (or anyone)
+                    can deposit the missing slots yourself — those deposits are ordinary withdrawable
+                    notes, and filling the chunk triggers a flush that lands everyone’s
+                    deposits. The flush fee was prepaid at deposit time, so even the self-rescue
+                    costs nothing beyond the rescue deposits themselves, which come back as normal
+                    notes. There is no admin to appeal to — and none needed.
                 </p>
             </details>
             <details class="gate-card reveal">
