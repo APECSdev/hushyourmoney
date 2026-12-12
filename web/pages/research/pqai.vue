@@ -30,6 +30,18 @@ const REHEARSAL = [
     { step: 'withdrawal 2', txids: ['d37f2ac6e3626276081c58802c342f88bb2e264efe83e17f4d69fec7c2205ee4', '8ab37e5b0aadca45a68d905c1aa458595da747c7e291c468cc492cd573848e98'], block: 368925, size: '91,229 + 41,705 B', note: 'note 20 against ring root 1; the nullifier set now carries BOTH keys; payout 65,000 sats public (tx0 + tx1)' },
 ]
 
+/* ── The 2026-12-12 LIVE k=3 self-funding rehearsal (the production denomination,
+      every fee prepaid by the users; all sizes/fees/outputs byte-exact the dry) ── */
+const REHEARSAL_SF = [
+    { step: 'genesis', txids: ['be8ead18abc10d9c2033e2f76e3adb2e6c41eddd116a5c5aaef42450e7844b16'], block: 371674, size: '477 B', note: 'D + W born at the production denomination: D = 1,000,000, W born at 2,000,000 = N×D' },
+    { step: 'deposits ×16', txids: ['843ad7df41620d01a6c1d690539ea18a0bfed8daca5fca91f01ed64e3d354d1c', '73a51fd11ae7a7cf2949914eefa4008d43b307eb7dccadc0035df73840942ade'], block: 371675, size: '763 B each', note: '8-deposit chunks (k=3) chained unconfirmed — every depositor prepaid D + f' },
+    { step: 'flush 0', txids: ['cc0b7df3c99a4821a010580a7ed4709d90b93160743b7673e09cf6c64bfc3884'], block: 371676, size: '66,391 B', note: 'SELF-FUNDED: the 8 prepaid f’s pay the keeper fee 70,000 + the surplus to whoever ran the flush' },
+    { step: 'flush 1', txids: ['3b2386aba4a81e175792cc21219510bd30244f92ac4560cf76edfd58751b80a5'], block: 371679, size: '66,391 B', note: 'ring slot 1; both flush roots byte-equal the offline tree' },
+    { step: 'pair withdrawal', txids: ['3874745c2bf818fa4a6abbbbaaaffbfac5864f9819c097e0f9becd33097e47f5', 'fdc72f4c289eeb1f78f1b32f802fa403c64419fbf6631fed8820de590e6d2ca3'], block: 371687, size: '4,988 + 87,445 B', note: 'TWO notes in ONE m1n2 STARK pair (notes 0,1 @ root 0); the withdrawer’s fund tx fronts the chain’s fees' },
+    { step: 'tx1 + tx2', txids: ['a28eb9516d18756b189d457b163a96e90d78040b39fe0c08bace68637414ef96', '24935460e58eae2b57fb04a7bb70410fe5b665937658609752c703ef5289febb'], block: 371688, size: '87,200 + 97,599 B', note: 'the A-tail and the B-opener of the proof chain' },
+    { step: 'tx3 — the proof', txids: ['195755b07560bc1d0993f1f73c75dd99f1cf712e79da395a0bd4130933afb88a'], block: 371689, size: '86,514 B', note: 'the B-tail + W: fees 395,171 total = 1.106 sat/B; TWO 790,000 payouts public; the PHI release returned as the proven change output 379,299 — net cost = the miner fees, exactly' },
+]
+
 /* ── The two-pool comparison (the owner's standing directive: two equally
       valuable pools, chosen by individual needs — never a migration chain) ── */
 const COMPARE = [
@@ -360,15 +372,48 @@ const SOURCES = [
                 The Chipnet Dress Rehearsal — Every Tx Confirmed
             </h2>
             <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                On 2026-12-10 the full lifecycle ran on public chipnet. Every input of every
-                broadcast transaction was VM-evaluated consensus + standard BEFORE broadcast, every
-                confirmation was merkle-verified against its block header, and every fee cleared
-                ≥ 1 sat/B. Explorer links below are live.
+                The full lifecycle ran on public chipnet TWICE. First (2026-12-10) at the demo
+                denomination; then again (2026-12-12) at the production denomination with the
+                self-funding fee model — every fee prepaid by the users, nothing subsidized, and
+                every size, fee, and output landing byte-exact the offline prediction. Every input
+                of every broadcast transaction was VM-evaluated consensus + standard BEFORE
+                broadcast, every confirmation was merkle-verified against its block header, and
+                every fee cleared ≥ 1 sat/B. Explorer links below are live.
             </p>
         </div>
 
         <div class="mt-10 space-y-3">
             <div v-for="r in REHEARSAL" :key="r.step + r.block" class="gate-card reveal flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <span class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200 sm:w-32 shrink-0">{{ r.step }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm text-slate-200">{{ r.note }}</p>
+                    <p class="mt-1 font-mono text-[0.72rem] text-slate-400">block {{ r.block }} · {{ r.size }}</p>
+                </div>
+                <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+                    <a v-for="t in r.txids" :key="t" :href="`https://explorer.selene.cash/tx/${t}?network=chipnet`" target="_blank" rel="noopener noreferrer" class="tx-btn">
+                        <span class="tx-chip">tx</span>
+                        <span class="tx-id">{{ t.slice(0, 16) }}…</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal mt-12">
+            <p class="font-mono text-[0.8rem] uppercase tracking-[0.45em] text-cyan-200">the self-funding rehearsal · 2026-12-12 · the production denomination</p>
+            <h3 class="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+                Nobody Subsidizes Anything — Proven Live
+            </h3>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                D = 1,000,000 sats, flush chunks of 8 (the measured k=3 fleet decision), PHI =
+                210,000 prepaid per note. The two payouts and the returned change below are the
+                on-chain proof of the fee model: the withdrawer paid the miner fees and nothing
+                else — the prepaid release came back as a proven change output.
+            </p>
+        </div>
+
+        <div class="mt-6 space-y-3">
+            <div v-for="r in REHEARSAL_SF" :key="r.step + r.block" class="gate-card reveal flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                 <span class="font-mono text-[0.78rem] uppercase tracking-widest text-cyan-200 sm:w-32 shrink-0">{{ r.step }}</span>
                 <div class="min-w-0 flex-1">
                     <p class="text-sm text-slate-200">{{ r.note }}</p>
@@ -538,11 +583,13 @@ the note secret            (not withdrawable          → anyone runs the       
                 value: the flush share f is ~0.1% of the smallest tier’s D, and the withdrawal
                 fee PHI (a flat ~210,000 sats, the measured cost of the 4-tx proof chain) is ~2%
                 at the smallest tier and vanishing above it — the proof bytes do not care about the
-                amount. <span class="text-slate-400">Honest disclosure: the chipnet rehearsals ran a
+                amount. <span class="text-slate-400">Honest disclosure: the 2026-12-10 chipnet rehearsal ran a
                 placeholder PHI (35,000) under-sized against the real chain cost, with the rehearsal
-                wallet covering the gap — the self-funding shape (PHI sized to the measured cost,
-                the proven change output returning the release) is the implemented correction, gated
-                into the driver before the tier fleet.</span>
+                wallet covering the gap. The correction — PHI sized to the measured cost, the
+                prepaid release returned as a proven change output — is implemented and
+                LIVE-CONFIRMED: the 2026-12-12 rehearsal above ran it end-to-end at the
+                production denomination, every fee prepaid by the users, net withdrawer cost
+                exactly the miner fees.</span>
             </p>
         </div>
     </section>
