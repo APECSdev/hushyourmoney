@@ -4962,3 +4962,69 @@ LIVE-PROVEN (the 8-deposit chunks at the production denomination); the m1n2 pair
 LIVE-PROVEN at D=1M. **The remaining ladder to mainnet: the TIER FLEET on the k=3 shape (seven tiers
 0.1–100 BCH), then MAINNET on the owner's GO.** The pusd docs are stamped (the chipnet100 README's
 live-rehearsal record, build-spec row 14, the gen-2 design stamp — commits `87f6b41` + `5406576`).
+
+### THE TIER FLEET — LIVE ON CHIPNET (2026-12-13; the owner's GO "GO!"; pusd `ea55899` + `1937406`)
+
+**SEVEN POOLS, SEVEN DENOMINATIONS, ONE DRIVER — ALL DEPLOYED AND CONFIRMED, THREE TIERS
+FLUSH-PROVEN, THE 1M TIER'S FULL SELF-FUNDING LIFECYCLE RE-PROVEN UNDER THE FLOAT ANCHOR.**
+
+**1. THE W-ANCHOR RULING (the fleet's design change, source-verified + dry-gated):** the W covenant
+has NO genesis value floor — `wcov.mjs` enforces ONLY the per-tx deltas (flush: `W' = W + BATCH·D`,
+line 94; withdrawal: `W' = W − N·D`, line 161) — and a withdrawal can never precede a flush (no
+roots exist until one lands, and the first flush puts BATCH·D = 8·D ≥ N·D into W). The M1-N "born at
+N×D" anchor was belt-and-braces that **permanently locked 2·D per pool** (wind-down returns W to
+exactly its genesis value — the anchor never comes back). The fleet default = **the FLOAT (100k, the
+library's own `genesisOutputs` default)**: W = the live backing EXACTLY at all times, fail-closed
+holds, and the mainnet ladder's anchor cost drops from **~333 BCH (≈ $83k of dead capital)** to
+**~$0.56 across the whole fleet**. Driver: `PQAI_D`/`PQAI_PHI`/`PQAI_TAG`/`PQAI_WGEN`/
+`PQAI_POOL_ANCHOR` env params; a `D ≤ PHI` withdrawal guard refuses payouts a tier cannot self-fund
+(every mainnet tier ≥ 10M ≫ PHI 210k; the chipnet small tiers simply don't rehearse withdrawals —
+their D is below the real chain cost, disclosed).
+
+**2. THE DRY GATES (both green before anything touched chain):** dry1 (k=3, D=1M, float anchor) =
+every size/fee BYTE-IDENTICAL the recorded sfk3 (fees 395,171 = 1.106 sat/B; the change 379,299)
+with W = 14.1M = 100k+16M−2M exact; dry2 (D=10k) = the per-tier dispatch live (W = 180k = 100k+8×10k)
++ **the guard FIRED correctly** (the withdrawal refused at D=10k ≤ PHI). Commit pusd `ea55899`.
+
+**3. THE LIVE FLEET (all confirmed, merkle-verified; the 1/1000th ladder — the denominations on
+chipnet are arbitrary, the wallet cannot carry real-tier deposit proofs; mainnet gets the real
+ladder {10M·50M·100M·500M·1B·5B·10B} on its own GO):**
+- SEVEN geneses (477 B each, the float-anchor change **199,499 on chain at every one**): t1
+  `636538feef663a44ff84b691aeeac34bf34a4bf95e56923c9b666e09b7aa19c7` (D=10k) · t2
+  `892b248d802d94a6889be76dd1e3f44bde25a3af343bfc51ccb97596662dd794` (50k) · t3
+  `1971f8d612e7b33b2e74f974c2db77601406bec6486b9ff27ab6286b2a4747c2` (100k) · t4
+  `ecb1c82319e93a4753912bbe5c22ea75fd9161cccb276d86b1caa4df3561f409` (500k) · t5
+  `ac413b3782b8f6ef01a6c3f32684bafc13e98f7bb77d5a98a4d9603a36a5d681` (1M) · t6
+  `8ff689cde95f4f497068d56f9be9bad4228b9750d2536031b84d144d729a7143` (5M) · t7
+  `8ca7a6443fa1e331d4321d49fdad00571df92632c0e0aca2b6a742a1158302d0` (10M).
+- **Flush-proofs on tiers 1-3** (the per-tier W dispatch LIVE on chain): t1 `c2c9efa5…` 66,389 B
+  @371826 → W 180,000 = 100k+8×10k · t2 `d1e76c4f…` 66,391 B @371828 → W 500,000 · t3
+  `31430597…` 66,391 B @371831 → W 900,000. Tiers 4/6/7 deployed, zero deposits — the real
+  mainnet state (a tier with no depositors yet).
+- **The tier-5 (1M) full self-funding lifecycle under the FLOAT anchor — the exact mainnet
+  shape:** the fund tx + 8 deposits (763 B each) → the flush `44abeb3a…` 66,391 B @371844 → the
+  m1n2 pair withdrawal (notes 0,1 @ root 0): `a0213276…` (A-opener 87,445 B) / `bcdc76d0…`
+  (A-tail 87,200 B) / `cd1f76fa…` (B-opener 97,599 B) / `ac97dbe6…` (B-tail + W, 86,514 B) —
+  **CONFIRMED @ block 371866**. Fees 96,190+95,921+107,359+95,701 = **395,171 = 1.106 sat/B**
+  (byte-identical the sfk3 class); tx3's outputs chain-verified: **the W 6,100,000 = 100k+8M−2M
+  (the float arithmetic exact)** · two 790,000 payouts · the proven change 379,299 returned. The
+  prove ran 1,137 s under the VM's other-team load (the sfk3 class was ~7 min — the load note).
+
+**4. `fleet-scan.mjs` — THE PUBLIC FLEET TABLE** (committed): the queue/flush count per tier from
+the chain alone; **the lockings are READ OFF EACH POOL'S GENESIS TX on chain (the authority)** —
+the first version derived them via `makePoolD` from the state and read EMPTY histories (the
+covenant-successor landmine AGAIN — derived lockings are not the on-chain lockings). Verified
+output: t1/t2/t3/t5 one flush each, t4/t6/t7 zero, all queues 0, 8-until-flush at every tier.
+
+**5. THE HONEST FUNDING LEDGER:** the fleet-era wallet delta = **−2,953,301 sats** (verified
+tx-by-tx via a prevout-fetched ledger). The wallet's bigger same-day drop was the SFK3 pool's own
+16.16M of locked note backing (by design — the note secrets sit in the sfk3 state, withdrawable
+anytime at ~200k fees/pair). 60 extra faucet claims (+12M) funded tier 5's round. The final wallet:
+~4.9M plain sats.
+
+**THE MAINNET LADDER (the next GO):** seven pools at {10M·50M·100M·500M·1B·5B·10B} ≈
+{$25·$125·$250·$1,250·$2,500·$12,500·$25,000} deposits, f=10k flat (0.1% at the smallest), PHI=210k
+flat (~2.1% at the smallest), k=3 (8-deposit chunks), N=2 (the m1n2 pair), the FLOAT anchors — the
+entire fleet's genesis capital ≈ 2.5M sats (~$0.56 at $250/BCH) + the per-pool fees. The deposit
+capital for a mainnet dress is the users'/owner's through-the-pool value (recoverable via
+withdrawals, net cost = the fees). **Mainnet on the owner's GO.**
