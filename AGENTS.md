@@ -4888,3 +4888,37 @@ deposits round/flush trigger/epoch sizing) = the NEXT build step once the owner 
 **THE RESEARCH PAGE (the owner's order: "IT'S CRITICAL THAT YOU EXPLAIN ALL OF THIS IN DETAIL ON OUR RESEARCH PAGES")**: `/research/pqai` gained the full section **"05 · the operator question — Who Runs the Pool? Nobody."** — the three permissionless roles (deposit anyone / flush anyone-PAID / withdraw the-note-holder), the lifecycle ASCII diagram (queue → chunk → tree-forever), the k=3 measured-decision card (the k=2 wall honestly stated), the stranding-corner relief-valve card, the honest fee-ledger table (who pays / who runs / can it be cut off — no/no/no), the honest PHI-under-sizing disclosure (the rehearsals ran the placeholder 35,000; the correction gated before the fleet), TWO new FAQ entries (who can withdraw my deposit & when; what if no one else ever deposits), the updated COMPARE rows (the self-funding costs, the 8-chunk set), and the renumbered sections (gaps → 06, TC lessons → 07, questions → 08). SFC-checked green on the VM (the docker node:22-slim + compiler-sfc recipe; the writable-/work npm-install landmine re-learned — the read-only mounts can't hold node_modules).
 
 **NEXT**: the site build + push (this page), then the live k=3 self-funding chipnet rehearsal (the faucet top-up first — the wallet holds 895,289 sats; the D=1M rehearsal needs ~20M sats ≈ 100 claims), then the tier fleet.
+
+### THE QUEUE-VISIBILITY TRANCHE + THE SITE RELEASES (2026-12-12, later — the owner's ask: "is there any way to know what the current FLUSH QUEUE is?")
+
+**THE ANSWER, VERIFIED LIVE**: the flush queue is FULLY PUBLIC on chain, by design. Every deposit is a
+plain transaction at the pool's PUBLISHED D-covenant locking, and every flush spends BOTH the D and the
+W state UTXOs — so anyone counts the queued deposits since the last flush with nothing but the registry's
+lockings + a public electrum. **The probe `queue-scan.mjs` (committed pusd `d5c66de`, in chipnet100/)** does
+exactly this and was verified against the LIVE m1n2 pool: **16 deposits counted from the chain alone, the
+queue 0, matching the operator state exactly** (deposits-until-flush = 2^k − queued). The covenant keeps the
+same books — the D covenant's NFT commitment binds SHA-256(len ‖ chain) of the whole queue and every flush
+RE-DERIVES it on chain (the flushBlob's SHA-256(0x10 ‖ chain) check) — so the public count and the
+covenant's accounting can never disagree. The wallet UX = a queue-depth indicator over the same scan; a block
+explorer's address page shows it with zero tools.
+
+**EN-ROUTE LANDMINES (recorded)**: (1) the naive single-chunk JSON.parse TCP probe silently never resolves —
+the electrum frames MUST buffer on newlines (the queue-scan v2 framing); (2) **the D/W lockings are NOT
+derivable from the state's small params alone** — makePoolD with only {CAT, R, nIn, wIdx, D, FEE, N}
+produces WRONG lockings (each covenant PINS ITS SUCCESSORS — the full plan/vk is required); the public
+consumes the lockings from the REGISTRY, never re-derives them — the on-chain genesis outputs are the
+authority (the m1n2 pool's real lockings: D `aa205321807f…`, W `aa2060b8967a…`, read off the genesis tx).
+
+**THE SITE RELEASES (the self-funding page, cumulative)**: the research page's operator-question section
+built + smoked + pushed as image `12494e10c547` (hush `fba1099` — the architecture diagram modernized to
+the gen-2 shape: 763-B deposits, the self-funded 66.4-KB flush, 2^k chunks at 6 workers, the 4-tx
+SELF-FUNDING withdrawal, the absence-proven nullifier set); then the queue-visibility FAQ built + pushed as
+image `287594b6b9eb` (hush `fdf1d01`; digest `sha256:287594b6b9eb…` — "Can I see how many deposits are
+queued?" + the queue-scan.mjs pointer). **Flux PENDING for both (the queue pattern — the live site still
+served the pre-self-funding build at the last poll); verify live `/research/pqai` carries
+"Who Runs the Pool? Nobody" before declaring either live.**
+
+**The docs sweep (the owner's follow-up ask)**: pusd `8c7f715` — the chipnet100 README's public-probe
+section + the gen-2 design's QUEUE VISIBILITY property; this AGENTS record. The standing queue of
+deployments: the live k=3 self-funding chipnet rehearsal (the faucet top-up first — the wallet holds
+895,289 sats; the D=1M scale needs ~20M ≈ 100 claims), then the tier fleet, then mainnet on the owner's GO.
