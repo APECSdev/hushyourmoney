@@ -300,8 +300,10 @@ wholesale into context.
    — our deliverable is the honest cost picture only: ~$0.56 genesis, recoverable deposit
    capital, fees the net cost).
 5. **Nito's browser acceptance + funded-mainnet acceptance** (theirs; support on ask).
-6. **Pending owner decisions**: the stray untracked `script.mjs` (delete/keep); the untracked
-   `circuits/poseidon_bls12381_constants.json` (pusd); the 182-PUSD v4h recovery (PARKED — the
-   Nov-29 state sits at `~/cov/role2-pool4-state.mainnet-v4h.json` on the VM, ~82 recoverable /
-   ~95 permanently dead); the `/ecash-fusion` site page GO; the live `/research/pqai` marker
-   check.
+6. **Pending owner decisions**: the untracked `circuits/poseidon_bls12381_constants.json` (pusd);
+   the 182-PUSD v4h recovery (PARKED — the Nov-29 state sits at
+   `~/cov/role2-pool4-state.mainnet-v4h.json` on the VM, ~82 recoverable / ~95 permanently dead);
+   the `/ecash-fusion` site page GO; the live `/research/pqai` marker check.
+   (RESOLVED 2026-12-14, the owner's call: the stray `script.mjs` — DELETED; verified first as a
+   byte-identical duplicate of the committed `pusd-shielded-pool/bls12-381/verifier-build/script.mjs`,
+   with the blob also preserved in pushed history at `d81e867`. The working tree is now fully clean.)
