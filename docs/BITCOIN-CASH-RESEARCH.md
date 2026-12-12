@@ -219,8 +219,8 @@ each, every root = the offline tree) → THE PAIR WITHDRAWAL — a fresh ds=0/ds
 pair against the real note and root, the 4-tx receipt-chain plan, 273,342 B, every input
 VM-verified before broadcast, all four txs merkle-confirmed, the 65,000-sat payout
 executed publicly — the first ×2 domain-separated withdrawal verified by a live network.**
-**M1-N — MULTI-NOTE WITHDRAWALS (N = 2, 4) — BUILT AND GATED through the covenant
-(the owner's GO executed; the driver --notes flow + the chipnet rehearsal remain):
+**M1-N — MULTI-NOTE WITHDRAWALS (N = 2, 4) — COMPLETE AND LIVE ON CHIPNET
+(built, gated, dry-green, and the real rehearsal CONFIRMED end-to-end):
 the sequential-blocks M1N100Air (the sketch's one-hot interleaving rejected with cause
 — the shipped layout keeps the 15-column periodic table untouched and the same 8
 quotient chunks), the proofs at m1n2 106,746 B / m1n4 107,938 B with the exhaustive
@@ -232,9 +232,17 @@ unlimited-VM true-op instrument + the sized pads buy the budget at ~799 op/B; bo
 grades green: 344,203 B / 360,147 B over 4 txs; the N=1 shapes byte-identical), and the
 W covenant's N-insert branch (N chained SMT absence walks — the chain itself rejects a
 duplicated key on chain; the pairwise NF checks; the battery green at N=2 and N=4; the
-pair gates with the live W: 358,692 / 366,246 B).** ~64-bit describes
+pair gates with the live W: 358,692 / 366,246 B), and THE DRIVER + THE REAL REHEARSAL
+(the deposits-index bug found by the dry — the row-10 notes were degenerate; fixed, distinct this
+time): a fresh N=2 pool (thread `cfe4c6b2…`, pool `c99e0809…`), genesis
+`04f508869d5f7625c17dcf2b2ab8242adb0593374dd305f4585664204c8ec47f` @370869, 16 distinct
+deposits @370872, the flush `41113e8a…` (66,577 B) @370874, then **the first N=2 domain-separated
+post-quantum STARK withdrawal on a live network** — the m1n2 pair proved in 231 s, the 4-tx chain
+`e8003246…` → `40c89922…` → `0e991696…` → `d08892ab…` (358,724 B + the fund), CONFIRMED @370887,
+2 payouts of 65,000 sats executed publicly, the W N-insert advanced on chain with both nullifier
+keys, the receipt chain complete — both proofs verified by the network.** ~64-bit describes
 the zero-value testnet rehearsal pool ONLY — **mainnet ships on the Q100 build, on the
-owner's go, after the M1-N driver flow + its chipnet rehearsal.** The record is at
+owner's go.** The record is at
 **https://hushyourmoney.com/research/pqai**.
 
 ## What we disclosed on the way here

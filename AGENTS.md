@@ -4789,3 +4789,48 @@ rehearsal + the M1-N paragraph + the corrected close; the site `/research/pqai` 
 "not built" to "built and gated through the covenant — the driver + rehearsal remain"). The SITE source
 row is committed but NOT yet built/released — the next site release ships it WITH the rehearsal record
 (one build).
+
+### THE M1-N CHIPNET REHEARSAL — COMPLETE AND CONFIRMED (2026-12-12, the GO session)
+
+**THE MOMENT: THE FIRST N=2 MULTI-NOTE DOMAIN-SEPARATED POST-QUANTUM STARK WITHDRAWAL IS LIVE ON
+CHIPNET — the M1-N program (the owner's GO 2026-12-11) is COMPLETE: built, gated, dry-green, and
+now rehearsed end-to-end on the real chain.** All merkle-verified:
+
+- **A FRESH N=2 POOL**: thread category `cfe4c6b2e41351dd17beed11d21ca8d2502b79a11d7c3ca6e477f1ca7d2c7346`,
+  pool category `c99e08096817a7733223861564871eb9beca67050bfd5367171f8e794499a480`. Genesis (D + the
+  N=2 W covenant born at 2×D) `04f508869d5f7625c17dcf2b2ab8242adb0593374dd305f4585664204c8ec47f`
+  @370869; the R 177 B (nIn 12, wIdx 11 — the N=2 plan shape), thread mint `b00f5890…`.
+- **16 DISTINCT deposits** @370872 (763 B each) — the deposits-index bug FIXED (the row-10 set was
+  degenerate; this set is fully distinct, verified in the state file).
+- **The flush** `41113e8a9c4676b4bea7e15c8d11f5241cf53fc8dd9a8dcc41b0e008b567d1ce` (66,577 B) @370874 —
+  the flush root == the offline tree ✓, slot 0.
+- **THE 2-NOTE WITHDRAWAL**: the m1n2 pair proved in 231 s (the VM idle-fast); the fund
+  `d331444c…` (5,270 B); the 4-tx chain **`e8003246700e3119dc883d36b58c41baff7774fd3f2d422adf7e7aceff6a3afd`
+  (87,445 B) → `40c899228338c4e3ef3c4bdb8303d5e942e17adc6a440f01be5f5314f30a7665` (87,200) →
+  `0e991696de83002a753a40026f2763611fc7b4b90d4edd97c431b67bf17ed9c4` (97,599) →
+  `d08892ab0666ffb60319cc449d7fe5be5a47175c4840f0dcb0c71f3014fb93b5` (86,480 — the B-tail + the W
+  N-insert)** = 358,724 B over 4 txs, CONFIRMED @370886/370887. **2 payouts of 65,000 sats executed
+  publicly** at the ops wallet. The W advanced to `d08892ab…:0` with BOTH nullifier keys in the state;
+  the receipt chain NFT_1A → NFT_2B → NFT_3B — both proofs verified on chain.
+- **The funding**: 12 faucet claims (2.4M sats; the PoW faucet at chipnet.bch.ninja, ~1 s/claim) on top
+  of the wallet's 811,587 → 3,211,587 before the run; the full lifecycle consumed ~2.4M.
+
+**THE "ELECTRUM OUTAGE" WAS OUR OWN PROBE BUG — RETRACTED, recorded as a standing landmine**: the raw
+`/dev/tcp` probes sent PLAINTEXT at TLS ports (50002) — a TLS server never answers plaintext BY
+DESIGN; and the first Node probe passed the BOOLEAN `true` instead of the recorded STRING
+`'include_tokens'` — the exact 2026-11-28 landmine, hit again. The electrum was NEVER down (ninja
+answered `server.version Fulcrum 2.1.3` the moment the probes were correct). Rule: probe electrum with
+REAL TLS (tls.connect) + the string-typed token flag; plaintext raw-TCP "connects but no answer" at a
+TLS port is EXPECTED, not an outage.
+
+**The records committed**: pusd — the build-spec row 11 CLOSED (steps 1–5 all DONE) + the chipnet100
+README (the full rehearsal record) + the state file mirrored (mode 600, untracked — the 16 notes'
+nk/r lanes); hush — `docs/BITCOIN-CASH-RESEARCH.md` (the M1-N paragraph → COMPLETE AND LIVE with the
+txids) + `web/pages/research/pqai.vue` (the S6 GAPS row → the driver + rehearsal DONE, the live
+tx facts) + this AGENTS. The site image ships WITH this record (one build — the GAPS row was already
+committed to source last session; this build carries both).
+
+**Where M1-N stands**: N=2 is LIVE; m1n4 stays bench-proven (the same driver with `--n 4`); the next
+stops on the program are the tier fleet (k=2) and then MAINNET on the owner's GO. The two-pool
+directive is unchanged: the BLS12-381 Groth16 pool (mainnet, real PUSD) and the PQAI STARK pool stand
+side by side.
