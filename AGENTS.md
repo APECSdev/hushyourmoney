@@ -5028,3 +5028,55 @@ flat (~2.1% at the smallest), k=3 (8-deposit chunks), N=2 (the m1n2 pair), the F
 entire fleet's genesis capital ≈ 2.5M sats (~$0.56 at $250/BCH) + the per-pool fees. The deposit
 capital for a mainnet dress is the users'/owner's through-the-pool value (recoverable via
 withdrawals, net cost = the fees). **Mainnet on the owner's GO.**
+
+### THE WALLET GO + THE $83k CLARIFICATION + THE FUND-RAISE (2026-12-13, later; the owner's directives)
+
+**1. THE $83k CLARIFICATION (the owner's question: "EIGHTY-THREE THOUSAND DOLLARS???").** The
+figure was the PROJECTED permanent lock of the OLD M1-N anchor design AT MAINNET SCALE — 2·D per
+pool × the seven real tiers {10M·50M·100M·500M·1B·5B·10B} = 33.32B sats = **333.2 BCH ≈ $83k at
+$250/BCH** — value the W covenant would NEVER release (wind-down returns W to exactly its genesis
+value; there is no branch that pays the anchor out). **NEVER SPENT, NEVER INCURRED**: the fleet
+scoping found it, the covenant-source audit proved no floor exists (wcov enforces only
+W' = W+BATCH·D / W−N·D; no withdrawal can precede a flush, which over-funds 8×), and the
+FLOAT-ANCHOR RULING — live on all seven chipnet pools — removed it. **The entire seven-tier
+mainnet fleet's genesis capital is now ~2.5M sats ≈ $0.56.** No fund-raise dollar is needed for
+anchors.
+
+**2. THE MAINNET GO + THE WALLET DIRECTIVE (the owner: "okay, PERFECT! let's implement this in
+the Nito Cash wallet, which is still on Chipnet").** THE FIRST AUTHORIZED nito.cash WORK UNDER
+THE REPO-SCOPE RULE (the owner named the action — the standing exception exercised). **PHASE 1
+SHIPPED: nito.cash `4c23929`** (`apps/web/src/lib/pool/pqai/`):
+- `registry.js` — the seven chipnet tier pools (the D/W lockings read VERBATIM off each genesis
+  tx — the authority), the staged mainnet ladder, the self-funding params (f 10k / PHI 210k /
+  BATCH 8 / N 2), `tierCanWithdraw` (D > PHI) + `depositCost` (D + f) helpers.
+- `queue.js` — the public flush-queue indicator over the wallet's existing FulcrumCluster: per
+  tier the queue depth, until-flush, the flushes, the withdrawable flag — public chain only.
+- `hash.js` — the note crypto family ported VERBATIM from the engine (the width-12
+  Poseidon2-Goldilocks, constants inlined for the browser, the genesis-parity oracle noted) +
+  the OS-CSPRNG note-secret convention (the demo tag NEVER ships in the wallet).
+- `README.md` — the phased plan: **PHASE 2 = DEPOSITS (NO PROVER NEEDED — the deposit is a
+  plain 763-B covenant spend; the wallet's FIFO queue position becomes the note's leaf index
+  at flush; the note becomes withdrawable only after the flush lands it in the tree)**;
+  **PHASE 3 = WITHDRAWALS = THE S6 BROWSER PROVER — THE NAMED NOT-YET-BUILT ITEM (the Q100 Rust
+  prover → WASM; until S6 ships the wallet must NOT offer a withdrawal button)**.
+
+**3. THE FUND-RAISE CONTEXT (the owner: "we will have to FUND RAISE FOR THE MAINNET LAUNCH").**
+The honest mainnet cost picture: (a) the fleet's genesis capital ≈ 2.5M sats (~$0.56) — trivial;
+(b) the deposit/liquidity capital pushed through the pools for the launch dress — RECOVERABLE via
+withdrawals (the net cost = the fees: ~30-50k sats per tier rehearsed end-to-end, and the
+capital through the pools scales with the dress ambition); (c) the operational runway (the
+owner's call). The fund-raise is for (b)+(c), NOT anchors.
+
+**4. A COMMIT-ATTRACTION CORRECTION (recorded honestly):** pusd `1937406` carried ONLY
+fleet-scan.mjs — its `git add` list included a file that did not exist locally yet (fleet-scan
+was being fetched from the VM in the same command), the failed add was silenced by `2>/dev/null`,
+and the build-spec row 15 + the chipnet100 README fleet section sat UNSTAGED until this turn's
+`573e5f4` landed them. THE LESSON (added to the standing landmines): **never silence a git add's
+stderr, and never list a not-yet-fetched file in the same add as real edits — add files in
+existence-verified order, then verify the commit's stat before pushing.**
+
+**NEXT (in order): Phase 2 — the wallet deposit flow (the covenant-arg port: the leaf lanes +
+the queue-chain fold; the note vault via the wallet's sealed store; the UI tier picker with the
+live queue indicators). Then Phase 3 — the S6 browser prover tranche (the Rust Q100 prover →
+WASM + the worker UX), which unlocks withdrawals in the wallet. Then the mainnet fleet on the
+owner's GO (the fund-raise's close).**
