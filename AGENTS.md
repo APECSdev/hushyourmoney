@@ -5080,3 +5080,38 @@ the queue-chain fold; the note vault via the wallet's sealed store; the UI tier 
 live queue indicators). Then Phase 3 — the S6 browser prover tranche (the Rust Q100 prover →
 WASM + the worker UX), which unlocks withdrawals in the wallet. Then the mainnet fleet on the
 owner's GO (the fund-raise's close).**
+
+### THE NITO PHASE-1 REVIEW — RECEIVED, VERIFIED, AND ANSWERED (2026-12-14; commit `72dafc9` + this one)
+
+The Nito team's review `docs/PQAI-PHASE1-REVIEW-2026-12-14-NITO.md` (committed as received): a
+high-quality audit of our Phase-1 wallet foundation (nito.cash `4c23929`) — **all three findings
+real, all three OURS**: F0 (my `queue.js` called libauth's `sha256` hash OBJECT as a function —
+dead on first call; their `sha256.hash` fix correct, complete), F1 (my "tiers 1-4" prose in THREE
+places was an arithmetic slip — the covenant floor `D > PHI` excludes tiers **1–3** only; **tier
+4 (500k > 210k) CAN withdraw on chain**, fee-heavy ~44% — the chipnet-only awkward band; THE
+CODE STANDS, the docs fixed), F2 (`lastFlushHeight` reported the genesis height at zero flushes —
+blessed their fix: null unless `flushes > 0`, the genesis excluded BY TXID). Their F3 process
+finding acknowledged without reservation: Phase 1 shipped spec-less and turned their master RED
+(their +19-test backfill `ad72fbd` made it green) — **STANDING RULE ADOPTED: every future PQAI
+tranche in nito.cash lands WITH its specs in the same commit.**
+
+The six resolution asks, all ruled with covenant citations in
+`docs/PQAI-PHASE1-REVIEW-RESPONSE-2026-12-14.md`:
+1. **F1** — the code stands; tier 4 renders WITHDRAWABLE + the fee disclosed (~44%); tiers 1–3 deposits-only.
+2. **F2** — blessed (a): `flushList = both.filter(f => f.tx_hash !== pool.genesis)`; `lastFlushHeight` = max over that list, null when empty.
+3. **C1** — **flushes are ALWAYS exactly BATCH** (`dcov100.mjs:35` pins len = 0x10/0x08; `:254` bounds deposits `0 ≤ len < BATCH`; the premature-flush test class the executable proof); misdirected D-locked payments are POSSIBLE but TOKENLESS — never consumable (the deposit branch requires the pool-category NFT; no minting capability exists) — the canonical wallet filter = the pool-category NFT on the D-locking output.
+4. **C3** — `leafIndex = flushes_before × BATCH + queuePosition`; the position captured at deposit time, verified by walking the PUBLIC DEPOSIT CHAIN (each deposit's input = the previous deposit's outpoint — a linked list the covenant enforces; only the chain HEAD appears in the flush's inputs).
+5. **C4** — a second, NETWORK-KEYED `PQAI_POOLS[networkId]` list (a mainnet tier is a different POOL — own category/lockings/genesis, not a denomination parameter); the seam locked cheap; mainnet itself parked per the owner.
+6. **F3** — acknowledged: specs with every tranche, same commit, from here on.
+
+C2 confirmed (no parallel note store from us — everything routes through their seal.js stack);
+C5 blessed (the Promise.all fleet scan, folded in with their UI wiring). Their lane is FULLY
+UNBLOCKED (their words: "ready to build the moment the six items are answered" — all six
+answered). The next event on our side: their Phase-2 deposit-flow review cycle + the S6 tranche.
+
+The Hush-docs sweep that followed (this commit): the SITE checked CLEAN (no per-tier
+withdrawability claim, no "tiers 1-4" anywhere — no rebuild needed); `docs/BITCOIN-CASH-RESEARCH.md`
+checked CLEAN; `pool-registry.json` — the tiers-1-3 + tier-4 fee corrections landed with the
+response (commit `72dafc9`) PLUS the precision fields now updated here: `queueVisibility` gains
+the misdirect filter (the pool-category NFT), `walletHandoff` gains the leaf-index formula + the
+specs rule + the response-doc pointer.
