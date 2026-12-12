@@ -5060,12 +5060,12 @@ SHIPPED: nito.cash `4c23929`** (`apps/web/src/lib/pool/pqai/`):
   **PHASE 3 = WITHDRAWALS = THE S6 BROWSER PROVER — THE NAMED NOT-YET-BUILT ITEM (the Q100 Rust
   prover → WASM; until S6 ships the wallet must NOT offer a withdrawal button)**.
 
-**3. THE FUND-RAISE CONTEXT (the owner: "we will have to FUND RAISE FOR THE MAINNET LAUNCH").**
-The honest mainnet cost picture: (a) the fleet's genesis capital ≈ 2.5M sats (~$0.56) — trivial;
+**3. THE FUND-RAISE — ANOTHER TEAM'S LANE (corrected per the owner 2026-12-13: "the fund-raise
+context is NOT built yet — that is another team, in another session").** The fund-raise itself is
+NOT ours and NOT built. OUR deliverable to that team is the honest cost picture ONLY: (a) the
+fleet's genesis capital ≈ 2.5M sats (~$0.56) — trivial, no fund-raise dollar needed for anchors;
 (b) the deposit/liquidity capital pushed through the pools for the launch dress — RECOVERABLE via
-withdrawals (the net cost = the fees: ~30-50k sats per tier rehearsed end-to-end, and the
-capital through the pools scales with the dress ambition); (c) the operational runway (the
-owner's call). The fund-raise is for (b)+(c), NOT anchors.
+withdrawals (the net cost = the fees); (c) the operational runway (the owner's call).
 
 **4. A COMMIT-ATTRACTION CORRECTION (recorded honestly):** pusd `1937406` carried ONLY
 fleet-scan.mjs — its `git add` list included a file that did not exist locally yet (fleet-scan
