@@ -4834,3 +4834,47 @@ committed to source last session; this build carries both).
 stops on the program are the tier fleet (k=2) and then MAINNET on the owner's GO. The two-pool
 directive is unchanged: the BLS12-381 Groth16 pool (mainnet, real PUSD) and the PQAI STARK pool stand
 side by side.
+
+### THE K-PORT — THE TIER FLEET'S FLUSH CHUNK (the "proceed as you were" tranche) — k=3 GREEN, THE k=2 WALL MEASURED (pusd `e27ab4c` + docs `6c6655b`)
+
+**The tranche**: the gen-2 design §3's k=2 (4-deposit flush chunks) — the K-parameterization of the whole
+D/W/worker covenant stack, the gates re-run at every k, and the honest measurement of what fits.
+
+**What was built** (`e27ab4c`, all pushed): `PQAI_K_LOG` (2/3/4; k=4 = the deployed default) across dcov100
+(K_LOG/BATCH/PATH_LO/NLEVEL/MAX_COUNT derived; the W1/W2/W3 subtree templates BUILT per k via a subTree
+recursion that reproduces the recorded k=4 token lists exactly; the mid names dynamic: A{BATCH/2}/B{BATCH/2}/
+X{BATCH} + H{cuts}; **the finish() io header size-aware MINIMAL** — 0x4c under 256 B / 0x4d above, with the raw
+length byte built via NUM2BIN(2)+SPLIT because the VM numbers are SIGNED-minimal: 128-255 need 2 bytes as a
+NUMBER but 1 as a raw header byte; CUTS_TABLE per k), wcov (the W's flush-branch value dispatch +2^k·D), and
+flushPlan/test-d100/smoke-d100 fully BATCH-derived (the queue texts, the count deltas, the frontier levels from
+the count's set bit, the wrap's per-k note triples, the edge synth).
+
+**THE GATES**: **k=4 73/73 with the outcomes IDENTICAL to the recorded oracle** (the flush bytes
+66,391→66,505 = the size-aware finish's +114 B, honestly re-measured; the workers ~89%, w3 90%). **k=3 73/73
+GREEN** — the flush 66,201/66,203 B, w3 89.98%, w4-6 ~89%, the D 20.07%, the seq/wrap/edge families all green.
+**k=2 = THE MEASURED WALL — GEOMETRICALLY IMPOSSIBLE on the six-worker shape**: the 28-level path (2 levels
+longer than k=4's 26) needs 28 compress-levels at ~1.0M op each; every 8-level segment ≈ 8.15M > the 8.03M
+per-input budget; 6+7+7+7 = 27 < 28; and the 7/7/7/7 cut [9,16,23] blew worker 3 (89.3% + one level). The
+options: **k=3 (8-deposit chunks — the measured best on the current shape)** or the 7-worker flush surgery
+(+1 worker = +8.03M capacity — the multi-day tx-shape change). **THE OWNER'S DESIGN DECISION PENDING: the
+fleet's flush granularity = 8 (k=3, ~8,275 sats/deposit flush cost) vs 16 (k=4, the deployed, ~4,150).**
+
+**The debugging journey (recorded for the landmine register)**: the k=2 port went through FIVE real bugs in
+sequence, each found by instrumenting one layer deeper — (1) the JS flushPlan's hardcoded A8/B4/C4/X16 subtree
+split (the k=4 16-leaf layout) — mirrored per k; (2) **the W covenant's own hardcoded BATCH=16** (the flush
+value dispatch +16·D — the k=2 flush fell to the withdraw branch and died at 1.16%); (3) **the minimal-push
+standardness rule**: the covenant's finish() hardcoded the PUSHDATA2 (0x4d) io header — at k=2 the 124-B W1/W2
+IOs need PUSHDATA1 (0x4c) — fixed on BOTH sides (the JS minimal + the covenant size-aware); (4) **the
+SIGNED-minimal VM number trap**: the size-aware header's NUM2BIN(1) failed for io sizes 128-255 (208 at k=3)
+because VM numbers are sign-minimal — the raw length byte built via NUM2BIN(2)+SPLIT+DROP instead; (5) the
+test harness's stale `plan.mid.A8` + the wrap's k=4-entangled note indices [5,9,11] (the seq's flush-0
+withdrawal collides at k=3) — derived per k. PLUS the instrumentation trap that cost the most time: **`s.emit(0x61)`
+pushes the NUMBER 97, NOT OP_NOP** — my first marker builds corrupted the stack and produced a false
+early-death reading (the dispatch DEPTH check) that sent the debug down a wrong path for hours; the correct
+marker = `s.emit('NOP')`. And the recorded lesson re-learned: the density-limited VM's op reading is
+death-censored — the per-worker TRUE ops measured on r100uCons (the unlimited VM) settled the k=2 wall.
+
+**The standing record**: the deployed chipnet pools (the row-10 N=1 pool + the m1n2 pool) run the k=4 shape —
+UNTOUCHED by the k-port (the k=4 covenant bytes changed only by the size-aware finish: the +114-B flush — a
+new deployment would need fresh lockings; the live pools are unaffected). The driver's `--k` tranche (the
+deposits round/flush trigger/epoch sizing) = the NEXT build step once the owner picks k=3 vs k=4 for the fleet.
