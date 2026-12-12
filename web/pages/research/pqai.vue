@@ -256,23 +256,24 @@ const SOURCES = [
         │  the PQAI STARK pool — one category, two state UTXOs, no ceremony   │
         └──────────────────────────────────────────────────────────────────────┘
 
-   deposit (645 B class, permissionless)          flush (42.1 KB, permissionless keeper)
-   ┌────────────┐   leaf + D + f   ┌────────────┐  16 leaves  ┌──────────────────┐
-   │ any user   │ ───────────────▶ │  D-state   │ ──────────▶ │  4 worker inputs │
-   └────────────┘                 │ SHA-256    │             │  41 Poseidon2    │
-                                  │ queue      │             │  compressions    │
-                                  │ (16 max)   │             │  computed IN     │
+   deposit (763 B class, permissionless)          flush (66.4 KB, self-funded keeper)
+   ┌────────────┐   leaf + D + f   ┌────────────┐  2^k leaves ┌──────────────────┐
+   │ any user   │ ───────────────▶ │  D-state   │ ──────────▶ │  6 worker inputs │
+   └────────────┘                 │ SHA-256    │  (8 at k=3) │  the Poseidon2   │
+                                  │ queue      │             │  tree fold       │
+                                  │ (2^k max)  │             │  computed IN     │
                                   └────────────┘             │  SCRIPT          │
                                                                   └────────┬─────────┘
                                         new root (equals the offline tree)  │
                                                                            ▼
-   withdrawal (2 txs, ≈133 KB)      ┌────────────────────────────────────────────┐
-   ┌────────────┐  spend note       │  W-state                                      │
-   │ note owner │ ────────────────▶ │  · nullifier set: SHA-256 SMT, depth 64      │
-   └────────────┘  + STARK proof    │  · root ring: 16 slots (a 256-deposit        │
-        Plonky3 M1                    │    validity window per root)                  │
-        nk · r · 30 siblings          │  · holds the pool's backing                 │
-        CTX = SHA-256(tx1 outputs)  └────────────────────────────────────────────┘
+   withdrawal (4 txs, ≈179–359 KB, ┌────────────────────────────────────────────┐
+   SELF-FUNDING — PHI pays)        │  W-state                                      │
+   ┌────────────┐  spend note      │  · nullifier set: SHA-256 SMT, absence-proven │
+   │ note owner │ ───────────────▶ │  · root ring: 16 slots (16 flushes deep)     │
+   └────────────┘  + STARK proof    │  · holds the pool's backing                 │
+        Plonky3 M1                    │                                              │
+        nk · r · 30 siblings          └────────────────────────────────────────────┘
+        CTX = SHA-256(outputs[1..])
            │                    ▲
            ▼                    │ R: the 118-B engine checks the proof
         ┌────────────────────────────────┐        (12-input-class layout,
