@@ -4922,3 +4922,43 @@ served the pre-self-funding build at the last poll); verify live `/research/pqai
 section + the gen-2 design's QUEUE VISIBILITY property; this AGENTS record. The standing queue of
 deployments: the live k=3 self-funding chipnet rehearsal (the faucet top-up first — the wallet holds
 895,289 sats; the D=1M scale needs ~20M ≈ 100 claims), then the tier fleet, then mainnet on the owner's GO.
+
+### THE LIVE k=3 SELF-FUNDING CHIPNET REHEARSAL — COMPLETE (2026-12-12, later; the owner's GO: "YES! please proceed")
+
+**THE FULL LIFECYCLE AT THE PRODUCTION PARAMETERS, LIVE-CONFIRMED ON PUBLIC CHIPNET — EVERY SIZE,
+FEE, AND OUTPUT BYTE-EXACT THE DRY PREDICTION.** The 100-claim faucet top-up (20M sats; the wallet
+955,289 → 20,955,289) funded the whole run at D = 1,000,000 / PHI = 210,000 / k=3 (PQAI_K_LOG=3) / the
+m1n2 pair (N=2). All txs merkle-verified; every input VM-eval'd consensus + standard pre-broadcast
+(the driver's own gates); all fees ≥ 1 sat/B.
+
+- **Genesis** `be8ead18abc10d9c2033e2f76e3adb2e6c41eddd116a5c5aaef42450e7844b16` (477 B, block
+  **371674**) — the thread mint (baton) `eaf6302c…` (253 B); D born 1,000 sats at
+  `aa20faa04c1808152b67a09a568c73fb821ca8fb320c1714f3a59dff1df8eba975c387`; W born 2,000,000 = N×D
+  at `aa202d4e4892d8b90a8f9cd4e5f881c66a0be77210feecb7adaf38ae4f683a33f59e87`.
+- **16 chained deposits** (763 B each, 8+8) via the fund txs `55c861c5…`/`20f752ef…` (6,097 B, 8 × 1,013,500).
+- **Flush 0** `cc0b7df3c99a4821a010580a7ed4709d90b93160743b7673e09cf6c64bfc3884` (block **371676**) +
+  **flush 1** `3b2386aba4a81e175792cc21219510bd30244f92ac4560cf76edfd58751b80a5` (block **371679**) —
+  **both 66,391 B** (the k=3 measured class; the D 20.06%, the workers 89.48% on the VM pre-pass),
+  both flush roots byte-equal the offline tree.
+- **THE m1n2 PAIR WITHDRAWAL (notes 0,1 @ root 0)**: the fund tx `3874745c…` (4,988 B) fronts the
+  chain's fees → tx0 (A-opener) `fdc72f4c289eeb1f78f1b32f802fa403c64419fbf6631fed8820de590e6d2ca3`
+  (87,445 B) @ **371687** → tx1 (A-tail) `a28eb9516d18756b189d457b163a96e90d78040b39fe0c08bace68637414ef96`
+  (87,200 B) @ **371688** → tx2 (B-opener) `24935460e58eae2b57fb04a7bb70410fe5b665937658609752c703ef5289febb`
+  (97,599 B) @ **371688** → tx3 (B-tail + W) `195755b07560bc1d0993f1f73c75dd99f1cf712e79da395a0bd4130933afb88a`
+  (86,514 B) @ **371689**.
+- **THE SELF-FUNDING PROOF, LIVE**: fees 96,190 + 95,921 + 107,359 + 95,701 = **395,171 = 1.106 sat/B**
+  (the exact dry figures); **tx3's outputs chain-verified: the W 160,000 · two 790,000 payouts publicly
+  at the ops wallet · THE PROVEN CHANGE OUTPUT 379,299 returned** — byte-exact the dry. The net
+  withdrawer cost = the miner fees (~400k all-in = the m1n2 measured class); the prepaid PHI covered
+  it with margin. **NO operator subsidy anywhere in the run.**
+- The pool: category `e909932963d147d54783…`, thread `e4db0753e6e631306e14…`; 16 notes, 2 roots,
+  count 16, queue 0. **The public queue-scan reproduces the books from the chain alone** (16 deposits,
+  2 flushes, queue 0, deposits-until-next = 8) — the owner's queue-visibility answer demonstrated on
+  the fresh pool.
+- State `pqai100-sfk3-chipnet-state.json` (600); the run log `/tmp/sfk3-live.log` (VM).
+
+**WHAT THIS CLOSES**: the self-funding fee model is LIVE-PROVEN (not dry-proven); the k=3 shape is
+LIVE-PROVEN (the 8-deposit chunks at the production denomination); the m1n2 pair withdrawal is
+LIVE-PROVEN at D=1M. **The remaining ladder to mainnet: the TIER FLEET on the k=3 shape (seven tiers
+0.1–100 BCH), then MAINNET on the owner's GO.** The pusd docs are stamped (the chipnet100 README's
+live-rehearsal record, build-spec row 14, the gen-2 design stamp — commits `87f6b41` + `5406576`).
