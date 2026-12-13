@@ -304,11 +304,19 @@ wholesale into context.
 6. FLUX: queue-pending by default; do NOT declare live until the live pages carry the markers.
    App facts: `hushyourmoney`, owner `1JmYudcWEfTPNURBQZ2vDaxMKwNNVnexxR`, 3 instances,
    ports 31337→3000, `:latest` tag.
-- **Current site state**: live == source == image `88feeddcd9a7` (the F1-fix gen-4 release,
-  Flux-rolled + verified 2026-12-13; the site + BCR checked clean in the 2026-12-14 sweep).
-  The PQAI-page images pushed 12-10→12-12 (the TC-lessons, the ~64-bit correction, the
-  build-state cards, the operator-question section, the queue FAQ) were Flux-PENDING at their
-  record points — **verify live `/research/pqai` markers before treating that page as current**.
+- **Current site state**: at the 2026-12-13 session start live was FOUND to be the `c96d98d2`
+  build (the 12-12 PQAI image rolled UNRECORDED — live `/research/pqai` 200 @ 145,007 B, live
+  shielded-pool 257,962 B with the integrator record; the prior "live == 88feeddc" line was
+  stale). THIS SESSION shipped source `a3654e1` as image **`1183a4f1f118`** (digest
+  `sha256:1183a4f1f1187a9d25f089daa94c44b9dcc076dd8e262b48a2d2e12900714002`, Hub `last_updated`
+  2026-12-13T08:58:18Z) — the multi6 ENVELOPE acceptance on `/research/shielded-pool`:
+  266,108 B, every new marker SSR-verified (the design-v2 RESULTS row, the eight-leg RESULTS
+  row, the env-pool card, every txid), regression markers intact, stale 0; 9 routes 200,
+  redirects + sitemap (21 locs) + `/api/wallet` green; `hush-local` :3100 refreshed
+  byte-identical. **FLUX QUEUE-PENDING at record time** (11 polls 09:00–09:37Z all served
+  `c96d98d2`) — do NOT declare live until live `/research/shielded-pool` carries
+  `chipnet-multi6-envelope` (266,108 B); the owner dashboard nudge at cloud.runonflux.io if it
+  stalls (no Flux credential here).
 
 ## Repo identity + plumbing (the durable facts)
 - Path `/Workspace/apecsdev/hushyourmoney`; remote `git@github.com:APECSdev/hushyourmoney.git`,
@@ -351,7 +359,9 @@ wholesale into context.
 6. **Pending owner decisions**: the untracked `circuits/poseidon_bls12381_constants.json` (pusd);
    the 182-PUSD v4h recovery (PARKED — the Nov-29 state sits at
    `~/cov/role2-pool4-state.mainnet-v4h.json` on the VM, ~82 recoverable / ~95 permanently dead);
-   the `/ecash-fusion` site page GO; the live `/research/pqai` marker check.
+   the `/ecash-fusion` site page GO.
    (RESOLVED 2026-12-14, the owner's call: the stray `script.mjs` — DELETED; verified first as a
    byte-identical duplicate of the committed `pusd-shielded-pool/bls12-381/verifier-build/script.mjs`,
    with the blob also preserved in pushed history at `d81e867`. The working tree is now fully clean.)
+   (RESOLVED 2026-12-13, this session: the live `/research/pqai` marker check — the `c96d98d2` build
+   IS live: `/research/pqai` 200 @ 145,007 B with the fleet markers; that page is current.)
