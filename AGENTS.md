@@ -313,10 +313,11 @@ wholesale into context.
   266,108 B, every new marker SSR-verified (the design-v2 RESULTS row, the eight-leg RESULTS
   row, the env-pool card, every txid), regression markers intact, stale 0; 9 routes 200,
   redirects + sitemap (21 locs) + `/api/wallet` green; `hush-local` :3100 refreshed
-  byte-identical. **FLUX QUEUE-PENDING at record time** (11 polls 09:00–09:37Z all served
-  `c96d98d2`) — do NOT declare live until live `/research/shielded-pool` carries
-  `chipnet-multi6-envelope` (266,108 B); the owner dashboard nudge at cloud.runonflux.io if it
-  stalls (no Flux credential here).
+  byte-identical. **FLUX LIVE (the queue drained on its own — no dashboard action)**: live
+  `/research/shielded-pool` = 266,108 B **byte-identical to the smoke (md5 `0ef7d720…`)** with
+  every envelope marker verified (the design-v2 row, the eight-leg row, the env-pool card, every
+  txid) + regressions intact; live `/` 200, live `/research/pqai` 200 @ 145,007 B, retired 301s
+  intact. live == source == image `1183a4f1f118`.
 
 ## Repo identity + plumbing (the durable facts)
 - Path `/Workspace/apecsdev/hushyourmoney`; remote `git@github.com:APECSdev/hushyourmoney.git`,
