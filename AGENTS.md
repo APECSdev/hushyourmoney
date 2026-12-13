@@ -37,7 +37,10 @@ wholesale into context.
    per-category conservation enforced in-circuit (the proven anti-converter); the fee carved from
    the actor's own in-pool notes INSIDE the proof (transfers = signature-free 7-in/8-out, no fee
    input, no operator output); NO operator anywhere (the only mint = the one-time genesis NFT —
-   no blanks, no vending, no guard). **LIVE ON MAINNET with real PUSD; live on chipnet.**
+   no blanks, no vending, no guard). **LIVE ON MAINNET with real PUSD; live on chipnet (two
+   pools: our deployed generation + Nito's ENVELOPE revision — design v2, the in-action
+   note-delivery carrier: atomic delivery, seed-only recovery; the wallet's chipnet default,
+   accepted end-to-end incl. the destructive-restore wipe).**
 2. **Pool 2 — the PQAI STARK pool**: hash-only assumptions, NO trusted setup, fixed
    denominations; the flush = a permissionless paid public duty; withdrawals self-funding (the
    PHI release returns as a proven change output); the queue fully public. **LIVE ON CHIPNET as a
@@ -113,6 +116,45 @@ wholesale into context.
   a standalone two-token action) — recorded in the design doc + registry.
 - Multi-leg-per-category is covenant-legal: scans track a SET of holdings legs per category.
 
+### Chipnet multi6 ENVELOPE revision (design v2 — NITO's deployment; the wallet's chipnet DEFAULT; accepted end-to-end)
+- The in-action note-delivery envelope: the three out-note packets (NP02: epk 32 ‖ ct 168)
+  ride the FLOAT input-6 scriptSig (present in EVERY class) as a 605-B payload — the 653-B
+  unlocking = `4d5d02` (pushdata2) ‖ magic `NE02` ‖ ver `01` ‖ 3 packets ‖ the H-redeem push
+  (a 6-B `OP_INPUTINDEX OP_6 NUMEQUAL IF DROP ENDIF` self-selector prefix + the deployed
+  tail — the tokH input 7 executes it identically; the redeem embeds the category LE + sign
+  byte). The hook's M-env block (+108 B: program 7,671 B sha `f8601793…`) pins presence +
+  shape (header/magic/ver/total-size/redeem-tail); the packet CONTENT is never hashed —
+  opaque, tamper dies at trial-decrypt. Circuit/ceremony/assets UNTOUCHED (zkey `f58b336d…`
+  reused; the witness is envelope-blind); genesis commitment byte-identical `9748c184…`; walk
+  scripts = the deployed generation's construction, category-pinned (walkA `aa20e0144cf3…`,
+  walkB `aa20e7d68f83…` — read off the deploy; NOT the 7593befd pool's, the walks pin the
+  category); program locking `aa205cdd…`; env H `aa20ef09ddba…`; design of record: pusd
+  `MULTI6-ENVELOPE-CARRIER-DESIGN.md` (the owner's ruling: THE ONLY PATH).
+- Deployed by Nito @ b372,625 (blocktime 2026-12-13 06:35 UTC): anchor/category
+  `a7c68a3ced4e78bb62a847b1a26099e4b596f64f7b25574a8be6338b7c24c26b` → mint
+  `2878b8678384b348c42ff048b2aaf363f7f4bdaabcb1c1f70b98e72adec4bddd` → deploy
+  `a606d2be06bc371aeb7e0faec308d0550ebd0e73eafbc09162ce68b631a7ca34` (733 B; float 300,000 @
+  deploy:6; NO holdings at genesis — the first DS spawned the category). Bench (both VM
+  modes): 7 positive shapes + the 21 original gates + the 6-gate envelope battery (5
+  shape/presence REJECTED, content swap ACCEPTED — the opacity window) · liveness 64/64
+  (envelope op cost 0.5% of the float budget, 99.50% margin) · red team 73/73.
+- THE EIGHT-LEG ACCEPTANCE (all CONFIRMED; every txid+block re-verified by us via
+  chipnet.bch.ninja this session): DS 1,000 tPUSD `b7ac09c4…` @372651 · DE 500 `5e37bb89…`
+  @372654 · T 130k `6c678998…` @372657 · E 300→wallet B `1233c076…` @372661 · U 300 public
+  `b01f96ef…` @372665 · breceive (B seed-only in a FRESH session — RECEIVED BY SCAN, the E's
+  packet trial-decrypted from the confirmed action tx) · THE DESTRUCTIVE WIPE (14,111 B → 0,
+  real reload, seed-only restore — the scan returned EVERY note: 14 notes, values + spend-state
+  exact vs the pre-wipe oracle, in-pool BCH 9,000, sealed re-formed) · bcheck (the received
+  note resumed across the session break). The m6Outbox stayed EMPTY — delivery ATOMIC, the
+  out-of-band export RETIRED. Client: nito.cash `5d848a8` → `dc77f94` → `21debdf` →
+  `115504c` (139 files / 1,379 tests, 89.89% statements).
+- THEIR ASKS: (1) review the M-env block vs our covenant expectations (their bench sources
+  `pool-hook-multi6-env.mjs` + `envelope-multi6.mjs`, in the bench-multi6 mirror); (2) their
+  mainnet envelope deployment is their stated next step (a fresh category, the same
+  acceptance). The receipts: `docs/MULTI6-ENVELOPE-ACCEPTANCE-2026-12-15-NITO.md` (their doc
+  date runs ahead of the clock — the on-chain facts are all 2026-12-13; the heights are the
+  authority). The registry's env entry carries `walletProverCompatible: true`.
+
 ### Generation-3 pools (superseded from the product path per the owner's ruling; kept as live records)
 - BLS12-381 single-asset MAINNET: category `49d9b3ee…`, deploy `1a379ddb…`, matrix
   `a3dfd7aa…`/`a84c299c…`/`3ed049e6…` @h980798, K=16 guard — **operator-pinned supply: retired
@@ -187,10 +229,13 @@ wholesale into context.
   VPS `/root/bls-test/` — locations only, NEVER in any repo; testnet/dev-grade keys outside repos.
 
 ## The Nito Cash relationship
-- Their lane: the chipnet browser acceptance (`walletProverCompatible` flips on a clean pass);
-  the funded-mainnet acceptance (their timing — "nothing on mainnet until next week at the
-  earliest", 2026-12-12); their multi6 scan is pre-proven (all six mainnet roots reproduced from
-  the published carriers alone — 68/68 live chain checks, APPROVED for planning).
+- Their lane: the chipnet browser acceptance IS DONE — the eight-leg pass on their ENVELOPE
+  pool (the Notes handling complete: breceive/wipe/bcheck; the m6Outbox retired; the registry's
+  env entry carries `walletProverCompatible: true`); remaining: the funded-mainnet acceptance
+  (their timing — "nothing on mainnet until next week at the earliest", 2026-12-12) + their
+  mainnet ENVELOPE deployment (their stated next step); their multi6 scan is pre-proven (all
+  six mainnet roots reproduced from the published carriers alone — 68/68 live chain checks,
+  APPROVED for planning).
 - OUR authorized lane (nito.cash, the PQAI wallet): **Phase 1 SHIPPED** (`4c23929`:
   `apps/web/src/lib/pool/pqai/` — registry.js / queue.js / hash.js / README.md) → their review
   received + answered (their F0/F1/F2 all real, all ours; the F1/F2/C4 patches landed
@@ -283,7 +328,8 @@ wholesale into context.
 - The exception repo `/Workspace/apecsdev/pusd-shielded-pool`: `bench-multi6/` (the gates +
   reports), `bls12-381/` (the tooling/fixtures/params + op-tooling), `circuits/` (the frozen
   sources), `pqai-chipnet/` (the drivers, the fleet tools, the Q100 engine mirror, the design
-  docs + the soundness write-up), `MULTI6-COVENANT-PORT-DESIGN.md`.
+  docs + the soundness write-up), `MULTI6-COVENANT-PORT-DESIGN.md`,
+  `MULTI6-ENVELOPE-CARRIER-DESIGN.md` (design v2 — deployed + accepted).
 
 ## Current missions (the order, as of 2026-12-14)
 1. **The publication** (the owner's lane): the drafts at `/Workspace/apecsdev/hush-drafts/` —
@@ -299,7 +345,9 @@ wholesale into context.
 4. **The STARK fleet mainnet** on the owner's GO (staged; the fund-raise is another team's lane
    — our deliverable is the honest cost picture only: ~$0.56 genesis, recoverable deposit
    capital, fees the net cost).
-5. **Nito's browser acceptance + funded-mainnet acceptance** (theirs; support on ask).
+5. **The Nito follow-ups**: review their envelope M-env block vs our covenant expectations
+   (their ask #1) + support their mainnet ENVELOPE deployment + the funded-mainnet acceptance
+   (theirs; the chipnet browser acceptance is DONE — the eight-leg pass on their env pool).
 6. **Pending owner decisions**: the untracked `circuits/poseidon_bls12381_constants.json` (pusd);
    the 182-PUSD v4h recovery (PARKED — the Nov-29 state sits at
    `~/cov/role2-pool4-state.mainnet-v4h.json` on the VM, ~82 recoverable / ~95 permanently dead);

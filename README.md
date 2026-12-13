@@ -33,7 +33,17 @@ No accounts. No custodians. No permission.
   Bitcoin Cash mainnet** and has run its **complete five-class action matrix
   with real PUSD** (the CashToken USD stablecoin): deposit-spawn → transfer →
   the miner fee carved inside the proof → public unshield → deposit-existing,
-  conservation exact on every action, all confirmed on chain.
+  conservation exact on every action, all confirmed on chain. The wallet
+  integration's **notes handling is complete and accepted on chain**: the
+  note-delivery ENVELOPE revision — every action's three encrypted out-note
+  packets ride the float input's scriptSig inside the action transaction
+  itself (presence + shape enforced on-chain, packet content never hashed,
+  opaque; circuit, ceremony and proving assets untouched) — is deployed as
+  a second chipnet pool, the wallet's chipnet default, and passed the
+  eight-leg acceptance including the destructive-restore wipe (the whole
+  store wiped, a seed-only restore brought every note back, values and
+  spend-state exact). Delivery is atomic; recovery is seed-only by scan;
+  the out-of-band export is retired.
   The full record — architecture, measurements, every transaction — is at
   [`/research/shielded-pool`](https://hushyourmoney.com/research/shielded-pool);
   the protocol repo is

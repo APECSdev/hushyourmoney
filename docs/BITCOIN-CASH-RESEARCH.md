@@ -150,6 +150,21 @@ the full public ceremony (below) are still ahead of it.
   by an integrator), and its scan finding is now the documented
   integration rule: holdings are the live UTXO set at the H-locking,
   never the tip transaction's outputs.
+- **The wallet's NOTES HANDLING is now complete — accepted on chain.** The
+  note-delivery ENVELOPE revision (design v2: every action's three
+  encrypted out-note packets ride the BCH-float input's scriptSig inside
+  the action transaction itself — presence + shape enforced by the hook's
+  M-env block, packet content never hashed, opaque; the circuit, the
+  ceremony and the proving assets untouched — the witness is
+  envelope-blind) is deployed as a second chipnet pool and passed the
+  eight-leg acceptance: the five action classes, a seed-only receive BY
+  SCAN in a fresh session, **the destructive-restore wipe** — the whole
+  store wiped to zero, a seed-only restore brought EVERY note back
+  (values and spend-state exact against the pre-wipe oracle) — and the
+  cross-session resume. Delivery is atomic in the action transaction
+  (zero reveal lag); recovery is seed-only by scan; the out-of-band
+  note export is retired. The pool is the Nito wallet's chipnet default;
+  every txid and block re-verified on chain by us.
 - **It runs on BCH mainnet now:** the current generation's five-class matrix
   (DS → T → E → U → DE) is confirmed on mainnet with real PUSD; the earlier
   generations' mainnet records and the full generational history are on the
